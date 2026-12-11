@@ -79,4 +79,4 @@ Read the wiring whole: it is small. Do not read every test.
 
 A check that has never failed is unproven. Where the host keeps run history, look: `gh run list --workflow <name> --status failure --limit 5`. No failed run in a long history, on a suite that covers code which changes, is worth one line in *Gaps*.
 
-Run a suite yourself only when it is cheap, local and needs no service. Never run one that deploys, costs money or calls a paid model. Whatever was not run goes under *Not verified*.
+Run a suite yourself only when it is cheap, local, needs no service and writes no file (no coverage report, cache or generated fixture); otherwise ask the user first. Never run one that deploys, costs money or calls a paid model. Whatever was not run goes under *Not verified*.

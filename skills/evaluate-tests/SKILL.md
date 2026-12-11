@@ -51,7 +51,7 @@ A request about one goal only still runs steps 1 to 3: every answer rests on wha
 
 ### Verdicts: whether a gap matters
 
-- `significant`: the repository has the surface, **and** evidence shows it would have mattered: an escaped failure in history, a written rule no check enforces, a weakened check, or outside consumers and no check.
+- `significant`: the repository has the surface, **and** evidence shows it would have mattered: an escaped failure in history, a written rule no check enforces that history shows broken, a weakened check, or outside consumers and no check.
 - `minor`: the surface exists, no evidence yet.
 - `not applicable`: the surface does not exist. All of these share one line.
 
@@ -87,7 +87,7 @@ A proposal is one entry: the check, the edge it gates, the rung it must reach, a
 
 ## Ordering rules
 
-- **Gate before tests.** A check that is `advisory` or lower is raised to `blocks` before any new test is proposed.
+- **Gate before tests.** A check that should gate an edge and is `advisory` or lower is raised to `blocks` before any new test is proposed.
 - **Protect the gate from the author.** Tests, their expected outputs and the CI configuration need an approver other than the change's author.
 - **Do not automate an edge with an open gate.** `Automatable now` is `no` while a `significant` gap sits on that edge or a lower one. Name the gaps to close first.
 - **A check that never failed is unproven.** The seeded fault shows the check fails when it should.

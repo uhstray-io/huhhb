@@ -251,3 +251,17 @@ A session that plans work reads this file and the `docs/MISTAKES.md` Index befor
   was reworded, it passed 3 of 3 and 2 of 3 at `4608518f`.
 - **APPLIES TO:** `tests/bench/<skill>.json` for a skill whose task the model already does, and
   the description of any skill benched with a phrasing variant.
+
+### L-019 · 2026-12-11 · skill review
+
+- **ACCEPTED:** the `/simplify` and `/security-review` results on the evaluate-tests batch diff,
+  batch test-evaluation (HUHHB-206).
+- **DERIVED:** The `/security-review` skill's false-positive filter drops findings in markdown
+  ("insecure documentation") and in content given to a model. In this repo a skill's markdown is
+  what the agent runs. On the batch diff the run reported no findings, and the one candidate its
+  filter dropped (confidence 3 of 10) held a real defect: `skills/evaluate-tests/references/inventory.md:82`
+  let the agent run the evaluated repository's suites unasked, against the skill's own read-only
+  rule. It was fixed in `74b086d1`. A run on skill files is read with its dropped candidates, not
+  only its final report.
+- **APPLIES TO:** any `/security-review` run on a diff under `skills/`, and any brief that sorts its
+  results.

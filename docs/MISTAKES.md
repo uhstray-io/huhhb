@@ -20,9 +20,10 @@ entry's `Occurrences` count and adds a dated note; it never opens a second entry
 
 | # | Summary | Class | Count | Enforced by |
 |---|---|---|---|---|
-| 1.1 | PR body listed test cases and lockfiles from memory; both lists were wrong | Unverified claim | 10 | `hooks/pr-claim-check.sh` (Bash `gh` path only; deny until acknowledged) |
+| 1.1 | PR body listed test cases and lockfiles from memory; both lists were wrong | Unverified claim | 11 | `hooks/pr-claim-check.sh` (Bash `gh` path only; deny until acknowledged) |
 | 1.2 | Scenario note gave a cause for a baseline difference that no run had isolated; a controlled run contradicted it | Unverified claim | 2 | `Convention` |
 | 1.3 | A re-judge reported as the bench's judge scored whole answers; the bench judged only the first 2,000 characters | Unverified claim | 1 | `Convention` (this case: `tests/test_evolve.test.ts`, PR #72) |
+| 1.4 | A DONE WHEN grep forbade text the file already held; it was not run on the base before the dispatch | Unverified claim | 1 | `Convention` |
 | 2.1 | PR #60 merged with 4 CodeRabbit findings unanswered | Process | 1 | `hooks/pr-merge-guard.sh` (deny until acknowledged; fails open) |
 | 2.2 | PR #77 was merged by another admin before its two review rounds ran on the final head | Process | 1 | `Convention` (the `main` ruleset requires a PR with 0 approvals; any ruleset change is Joseph's) |
 | 3.1 | Grounding spec accepted "merges count as work" as rare; merging `dev` is routine, so the only line nudge was a false positive | Design assumption | 1 | `tests/test_grounding_hook.test.ts` (merge and fast-forward cases) |
@@ -36,7 +37,7 @@ entry's `Occurrences` count and adds a dated note; it never opens a second entry
 
 ### 1.1 PR body described the test suite and lockfile list from memory
 
-**Occurrences: 10** — 2026-11-13, 2026-11-13, 2026-11-13, 2026-11-13, 2026-11-20, 2026-11-22, 2026-11-26, 2026-11-26, 2026-11-26, 2026-11-27
+**Occurrences: 11** — 2026-11-13, 2026-11-13, 2026-11-13, 2026-11-13, 2026-11-20, 2026-11-22, 2026-11-26, 2026-11-26, 2026-11-26, 2026-11-27, 2026-12-11
 
 **What happened.** Opening PR #59 (grounding line threshold, HUHHB-156), the
 body listed the 10 cases in `tests/test_grounding_hook.test.ts` and the
@@ -168,6 +169,23 @@ entry's facts about a PR are read from that PR (its comments, timeline and
 checks through `gh api`) in the session that writes the entry, before the
 commit.
 
+**Occurrence 11 — 2026-12-11.** In batch test-evaluation (HUHHB-205), the coordinator
+session wrote two figures from recall into its plan and its findings: that the fixture built by
+`red/mkfixture.sh` has 28 files, and that every Opus baseline run on that fixture found all ten
+planted faults. Building the fixture and running `git ls-files | wc -l` in it prints 23. Read
+against `red/planted-facts.md`, two of the four Opus fixture answers (`base-v1-a`, `base-v2-b`)
+name all ten faults; the other two (`base-v1-b`, `base-v2-a`) name nine and describe F4 only in
+part: they say the handler test checks for "999" without saying that 999 is the value of the
+test's own stub. The wrong figures stood in Drafts 1 and 2 of the batch plan, in
+`red/findings.md`, and, by the coordinator's report, in the D1 decision question Joseph answered.
+They were corrected in `red/findings.md`, the plan generator, the rebuilt plan and the committed
+plan before its commit, and the plan's Draft 2 change note records the correction. Joseph's
+decision question carried two wrong figures. The coordinator reads the corrected figures as not
+changing which option the evidence supports, and tells Joseph in its report; he has not said so
+himself. Neither went through `gh`, so
+`hooks/pr-claim-check.sh` did not see them. The rule covers a plan and a decision question as it
+covers a PR body: every count in them comes from a command run in the session that writes it.
+
 ### 1.2 A scenario note stated why two baselines differed, from runs that isolated nothing
 
 **Occurrences: 2** — 2026-11-20, 2026-11-20
@@ -239,6 +257,34 @@ relays such a check to Joseph reads that path itself first.
 **Enforced by.** `Convention`. Since PR #72 (HUHHB-195) the B3 judge scores the
 whole answer, and `test_the_b3_judge_receives_the_whole_answer` in
 `tests/test_evolve.test.ts` checks it. That closes this case only.
+
+### 1.4 A DONE WHEN grep forbade text that the file already held
+
+**Occurrences: 1** — 2026-12-11
+
+**What happened.** The owner of batch test-evaluation's row 3 (HUHHB-207)
+added a DONE WHEN item to its `doc-writer` brief: `grep -nE
+'handoffs|plan\.html|draft/|bench-shim'` on
+`plans/development/2026-12-11-evaluate-tests-skill.md` prints nothing. It was
+meant to keep new text from linking outside the repository. The plan already
+held `$DRAFT/bench-shim` on five lines of its tasks, which the same brief told
+the executor not to rewrite. The executor read the brief, ran the grep, and
+stopped under the deviation rule before any edit. One dispatch was spent on
+the stop, and the item was rewritten to grep only the lines the diff adds.
+
+**Root cause.** The owner wrote the check from what the new text must not
+hold and did not run it on the base file before the dispatch. A check that
+names a whole file tests the file's old lines too.
+
+**The rule.** Run every DONE WHEN command on the base before the dispatch and
+read its output. A check on what a change adds reads the change against the
+base, with the file named, and leaves out the diff's file headers:
+`git diff -U0 <base> -- <file> | grep '^+' | grep -v '^+++'`, where `<base>`
+is the commit checked out before the executor started. That covers staged
+and committed lines. A new file is untracked until it is added, and
+`git diff` does not show it, so add it first (`git add -N <file>`).
+
+**Enforced by.** `Convention`.
 
 ## 2. Merging before the review was finished
 

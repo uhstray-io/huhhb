@@ -3,7 +3,7 @@
   "publisher": "uhstray-io",
   "displayName": "Uhstray Skills Hub",
   "description": "Uhstray.io's curated Claude Code skills marketplace — workflows and automation for engineering teams.",
-  "version": "0.9.34",
+  "version": "0.9.35",
   "homepage": "https://github.com/uhstray-io/huhhb",
   "license": "MIT",
   "skills": [
@@ -617,6 +617,19 @@
         "writing",
         "prose",
         "editing"
+      ],
+      "version": "0.1.0"
+    },
+    {
+      "name": "evaluate-tests",
+      "path": "skills/evaluate-tests/SKILL.md",
+      "description": "Use when a repository's testing needs evaluating as a whole, to find which gaps matter and what to change — \"evaluate the tests in this repo\", \"audit the testing\", \"what testing is missing here\", \"is CI protecting main\", \"is CI a real gate or only advisory\", \"can promotion or a release run by itself\", \"agents keep weakening the tests\". Not for cutting tests that guard nothing (use prune-tests), writing a test (use test-driven-development) or a failing or flaky test (use systematic-debugging).",
+      "category": "review",
+      "tags": [
+        "review",
+        "testing",
+        "tests",
+        "ci"
       ],
       "version": "0.1.0"
     }

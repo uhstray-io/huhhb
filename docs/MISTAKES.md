@@ -277,8 +277,12 @@ hold and did not run it on the base file before the dispatch. A check that
 names a whole file tests the file's old lines too.
 
 **The rule.** Run every DONE WHEN command on the base before the dispatch and
-read its output. A check on what a change adds reads the change
-(`git diff -U0 | grep '^+'`), not the whole file.
+read its output. A check on what a change adds reads the change against the
+base, with the file named, and leaves out the diff's file headers:
+`git diff -U0 <base> -- <file> | grep '^+' | grep -v '^+++'`, where `<base>`
+is the commit checked out before the executor started. That covers staged
+and committed lines. A new file is untracked until it is added, and
+`git diff` does not show it, so add it first (`git add -N <file>`).
 
 **Enforced by.** `Convention`.
 

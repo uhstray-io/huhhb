@@ -230,3 +230,24 @@ A session that plans work reads this file and the `docs/MISTAKES.md` Index befor
   version matches four octets, `([0-9]{1,3}\.){3}[0-9]{1,3}`, and a scrub that must find a known
   fragment (L-015) compares each match against that value instead of requiring empty output.
 - **APPLIES TO:** any brief whose DONE WHEN greps a document for IP addresses.
+
+### L-018 · 2026-12-11 · skill bench
+
+- **ACCEPTED:** the `evaluate-tests` skill with its bench scenarios, batch test-evaluation
+  (HUHHB-205).
+- **DERIVED:** When the model already does a skill's task, the bench measures the shape of the
+  answer, not its findings. Four clean `claude-opus-5-5` baseline sessions on a fixture with ten
+  planted faults each found nine or all ten, tied the gaps to the commits behind them and said the
+  gate must block before promotion is automated. None used the four-stage framework unasked,
+  bounded its proposals, said that a check's power to block was unknown on a repository with no
+  remote, or produced the same report shape as another
+  (`plans/development/2026-12-11-evaluate-tests-skill.md`, *What was measured before the skill
+  was written*). Both positive scenarios therefore assert the report: its headings, one to seven
+  numbered proposals, the word `unknown` and a not-applicable line. The judge rubric carries the
+  findings. Each prompt failed that assert in 3 of 3 clean baseline runs, and the baseline arm
+  completed 0 of 2 in every bench run, so the ratio gates never ran. A scenario worded without the
+  task's name also measures activation: at `853496a0` it passed 0 of 3, and in a later diagnostic
+  the skill loaded in 1 of 3 sessions. After the description named its question and the prompt
+  was reworded, it passed 3 of 3 and 2 of 3 at `4608518f`.
+- **APPLIES TO:** `tests/bench/<skill>.json` for a skill whose task the model already does, and
+  the description of any skill benched with a phrasing variant.

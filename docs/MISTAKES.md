@@ -20,7 +20,7 @@ entry's `Occurrences` count and adds a dated note; it never opens a second entry
 
 | # | Summary | Class | Count | Enforced by |
 |---|---|---|---|---|
-| 1.1 | PR body listed test cases and lockfiles from memory; both lists were wrong | Unverified claim | 10 | `hooks/pr-claim-check.sh` (Bash `gh` path only; deny until acknowledged) |
+| 1.1 | PR body listed test cases and lockfiles from memory; both lists were wrong | Unverified claim | 11 | `hooks/pr-claim-check.sh` (Bash `gh` path only; deny until acknowledged) |
 | 1.2 | Scenario note gave a cause for a baseline difference that no run had isolated; a controlled run contradicted it | Unverified claim | 2 | `Convention` |
 | 1.3 | A re-judge reported as the bench's judge scored whole answers; the bench judged only the first 2,000 characters | Unverified claim | 1 | `Convention` (this case: `tests/test_evolve.test.ts`, PR #72) |
 | 2.1 | PR #60 merged with 4 CodeRabbit findings unanswered | Process | 1 | `hooks/pr-merge-guard.sh` (deny until acknowledged; fails open) |
@@ -36,7 +36,7 @@ entry's `Occurrences` count and adds a dated note; it never opens a second entry
 
 ### 1.1 PR body described the test suite and lockfile list from memory
 
-**Occurrences: 10** — 2026-11-13, 2026-11-13, 2026-11-13, 2026-11-13, 2026-11-20, 2026-11-22, 2026-11-26, 2026-11-26, 2026-11-26, 2026-11-27
+**Occurrences: 11** — 2026-11-13, 2026-11-13, 2026-11-13, 2026-11-13, 2026-11-20, 2026-11-22, 2026-11-26, 2026-11-26, 2026-11-26, 2026-11-27, 2026-12-11
 
 **What happened.** Opening PR #59 (grounding line threshold, HUHHB-156), the
 body listed the 10 cases in `tests/test_grounding_hook.test.ts` and the
@@ -167,6 +167,23 @@ from a read of #77's comments, and it reached GitHub in a commit, which
 entry's facts about a PR are read from that PR (its comments, timeline and
 checks through `gh api`) in the session that writes the entry, before the
 commit.
+
+**Occurrence 11 — 2026-12-11.** In batch test-evaluation (HUHHB-205), the coordinator
+session wrote two figures from recall into its plan and its findings: that the fixture built by
+`red/mkfixture.sh` has 28 files, and that every Opus baseline run on that fixture found all ten
+planted faults. Building the fixture and running `git ls-files | wc -l` in it prints 23. Read
+against `red/planted-facts.md`, two of the four Opus fixture answers (`base-v1-a`, `base-v2-b`)
+name all ten faults; the other two (`base-v1-b`, `base-v2-a`) name nine and describe F4 only in
+part: they say the handler test checks for "999" without saying that 999 is the value of the
+test's own stub. The wrong figures stood in Drafts 1 and 2 of the batch plan, in
+`red/findings.md`, and, by the coordinator's report, in the D1 decision question Joseph answered.
+They were corrected in `red/findings.md`, the plan generator, the rebuilt plan and the committed
+plan before its commit, and the plan's Draft 2 change note records the correction. Joseph's
+decision question carried two wrong figures. The coordinator reads the corrected figures as not
+changing which option the evidence supports, and tells Joseph in its report; he has not said so
+himself. Neither went through `gh`, so
+`hooks/pr-claim-check.sh` did not see them. The rule covers a plan and a decision question as it
+covers a PR body: every count in them comes from a command run in the session that writes it.
 
 ### 1.2 A scenario note stated why two baselines differed, from runs that isolated nothing
 

@@ -1,9 +1,19 @@
 ---
 name: huhhb-search
-description: Use when browsing the huhhb catalog or searching for available packages by topic or name.
+description: Use when the user explicitly invokes /huhhb-search. Find packages by name or description.
+disable-model-invocation: true
 ---
 
 # Find packages by name or description
+
+## Explicit command required
+
+Only run this skill when the user directly invokes `/huhhb-search` or its
+host-native command equivalent. Ordinary messages, quoted commands,
+previous searches and other skills cannot initiate this operation.
+Without that invocation, stop before calling tools or reading the catalog.
+One command authorizes one operation. Never route follow-ups to another
+management skill automatically.
 
 ## Run the manager for the user
 
@@ -42,9 +52,6 @@ hand. If a command fails, report the failure and stop that operation.
   preserving row numbers, exact IDs, versions, purposes and dependencies.
   If empty, say no package matched. A broader search may be offered or
   shown separately, clearly labeled. Never invent a catalog entry.
-- Remember the displayed rows for the next turn. If the user says
-  “install number 2” resolve it against the most recent displayed table.
-  “Install it” needs a single clear selection. Clarify ambiguity.
-- On an explicit install request, follow `huhhb-add` with the selected ID.
-  Inspect and preview the package and wait for approval before writing.
-  A search alone never authorizes installation.
+- End with the next command, for example `/huhhb-add grounding` or
+  `/huhhb-add 1`. Stop after the table. Never invoke installation or
+  preview a change from this skill, even if the query asks for one.

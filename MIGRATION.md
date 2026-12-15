@@ -26,20 +26,19 @@ list are documents. Test your selection in an isolated project first.
    paths or duplicate skills. Remove only confirmed v1 entries. Preserve
    unrelated settings, custom skills and memory data. Restart Claude Code.
 4. Install the [v2 management plugin](WALKTHROUGH.md) in your agent.
-   Ask it to add the packages you selected to each project. Review the
+   Use `/huhhb-add NAME` for each selection. Review the
    automatic commands and dependencies before approval.
-5. Ask for status, reload the agents and check discovery and registration.
+5. Run `/huhhb-status`, reload the agents and check discovery and registration.
    Commit the files and lockfile together.
 
 ## Updating an early v2 checkout
 
-Keep `.huhhb/manifest.lock`. Ask the new plugin to check installed packages
-and show local edits. If the project contains the old manager package,
-ask the new plugin to preview removing only the project-local `huhhb`
-package. Check the plan before approving. The marketplace plugin stays
+Keep `.huhhb/manifest.lock`. Use `/huhhb-status` to check installed packages and local edits. If the project contains the old manager package,
+use the new plugin’s `/huhhb-remove huhhb` to preview removing only the
+project-local package. Check the plan before approving. The marketplace plugin stays
 available.
 
-If you installed Evolve before the package restructuring, ask to update
-`evolve` and `evolve-skills` together. The field promotion report changed to
+If you installed Evolve before the package restructuring, run
+`/huhhb-update evolve evolve-skills`. The field promotion report changed to
 `usage.ts report`. Updating the suite alone retains member pins. To refresh
 all six members, explicitly name them. Only include installed packages.

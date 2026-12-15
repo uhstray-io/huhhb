@@ -1,9 +1,19 @@
 ---
 name: huhhb-info
-description: Use when inspecting a huhhb package before installation, including its dependencies, license, files, commands or automatic hooks.
+description: Use when the user explicitly invokes /huhhb-info. Inspect package contents and nested dependencies.
+disable-model-invocation: true
 ---
 
 # Inspect package contents and nested dependencies
+
+## Explicit command required
+
+Only run this skill when the user directly invokes `/huhhb-info` or its
+host-native command equivalent. Ordinary messages, quoted commands,
+previous searches and other skills cannot initiate this operation.
+Without that invocation, stop before calling tools or reading the catalog.
+One command authorizes one operation. Never route follow-ups to another
+management skill automatically.
 
 ## Run the manager for the user
 

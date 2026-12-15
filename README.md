@@ -1,7 +1,8 @@
 # huhhb
 
-Install **huhhb** once in Codex or Claude Code. Open a project and ask your
-agent to find and install skills, hooks or suites. Your agent runs the manager
+Install **huhhb** once in Codex or Claude Code. Start every hub operation
+with an explicit command. Ordinary requests like “install pstack” leave
+the hub idle, even after a search. Your agent runs the manager
 and shows you a plan. You choose what goes into the project.
 
 ## Get the hub
@@ -9,7 +10,7 @@ and shows you a plan. You choose what goes into the project.
 Once v2 is published on the default branch, ask your agent:
 
 > Add the marketplace from `uhstray-io/huhhb` and install the
-> `huhhb@uhstray` plugin for me. Show me the available huhhb skills.
+> `huhhb@uhstray` plugin for me.
 
 For a local review before publication, use the [local instructions](WALKTHROUGH.md#try-this-branch-before-publication).
 If you use both agents, install the manager in each one where you want to
@@ -17,12 +18,18 @@ invoke it. Each installation provides the same eight management skills.
 
 ## Try it in a project
 
+The examples use short slash commands. Claude Code may show
+`/huhhb:huhhb-search`. In Codex, explicitly select the matching skill
+with the `$` picker for each operation.
+
 > /huhhb-search Find me a package for long sessions.
 
 Pick a package from the numbered results table. If your host uses
 namespaced skills, select `huhhb:huhhb-search` in the skill picker.
 
-> Install Grounding.
+> /huhhb-add install grounding
+
+Review the exact package, dependencies, hooks and files before confirming.
 
 > Yes, approve that plan.
 

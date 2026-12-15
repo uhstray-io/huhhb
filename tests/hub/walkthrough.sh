@@ -13,14 +13,26 @@ version=$(awk -F'|' '$1=="package" {print $3}' "$root/packages/huhhb/manifest")
 node <<'JS'
 const assert = require('node:assert/strict')
 const root = process.env.HUHHB_SOURCE
+const fs = require('node:fs')
 const market = require(root + '/.claude-plugin/marketplace.json')
 assert.equal(market.name, 'uhstray')
 assert.deepEqual(market.plugins, [{name:'huhhb',source:'./packages/huhhb'}])
 const plugin = require(root + '/packages/huhhb/.claude-plugin/plugin.json')
 assert.equal(plugin.name, 'huhhb')
-const manifest = require('node:fs').readFileSync(root + '/packages/huhhb/manifest','utf8')
+const manifest = fs.readFileSync(root + '/packages/huhhb/manifest','utf8')
 assert.equal(plugin.version, manifest.split('|')[2])
 assert.equal(manifest.match(/^skill\|/gm).length, 8)
+for (const row of manifest.split('\n').filter(line => line.startsWith('skill|'))) {
+  const path = row.split('|')[2]
+  const name = path.split('/')[1]
+  const skill = fs.readFileSync(root + '/packages/huhhb/' + path, 'utf8')
+  assert.ok(skill.split('\n---\n')[0].split('\n').includes('disable-model-invocation: true'), name)
+  const config = 'skills/' + name + '/agents/openai.yaml'
+  assert.ok(manifest.includes('config|huhhb|' + config + '|'), name)
+  assert.equal(fs.readFileSync(root + '/packages/huhhb/' + config, 'utf8'),
+    'policy:\n  allow_implicit_invocation: false\n', name)
+}
+console.log('All eight management skills require explicit invocation on both hosts')
 JS
 manager="$root/packages/huhhb/bin/hub.sh"
 other=$manager
@@ -48,6 +60,7 @@ if [[ ${1:-} == --discovery ]]; then
       installed="${runtime%/bin/hub.sh}/skills/${skill##*/}"
       cmp "$skill/SKILL.md" "$installed/SKILL.md"
       cmp "$runtime" "$installed/../../bin/hub.sh"
+      cmp "$skill/agents/openai.yaml" "$installed/agents/openai.yaml"
     done
     for log in "$tmp/codex.log" "$tmp/claude.log"; do
       grep -Fq "\"name\":\"huhhb:${skill##*/}\"" "$log" || { echo "Missing $skill in $log"; exit 1; }

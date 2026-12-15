@@ -1,4 +1,4 @@
-package|huhhb|2.2.0|-|Manage project packages for Codex and Claude Code
+package|huhhb|2.2.1|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
 skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request
 script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux
@@ -9,3 +9,11 @@ skill|huhhb|skills/huhhb-update/SKILL.md|Compare snapshots and explicitly update
 skill|huhhb|skills/huhhb-remove/SKILL.md|Preview removal and dependency cleanup
 skill|huhhb|skills/huhhb-status/SKILL.md|Check installed versions, pins and local file hashes
 skill|huhhb|skills/huhhb-doctor/SKILL.md|Diagnose project setup and file drift offline
+config|huhhb|skills/huhhb/agents/openai.yaml|Require explicit user invocation of huhhb in Codex
+config|huhhb|skills/huhhb-add/agents/openai.yaml|Require explicit user invocation of huhhb-add in Codex
+config|huhhb|skills/huhhb-doctor/agents/openai.yaml|Require explicit user invocation of huhhb-doctor in Codex
+config|huhhb|skills/huhhb-info/agents/openai.yaml|Require explicit user invocation of huhhb-info in Codex
+config|huhhb|skills/huhhb-remove/agents/openai.yaml|Require explicit user invocation of huhhb-remove in Codex
+config|huhhb|skills/huhhb-search/agents/openai.yaml|Require explicit user invocation of huhhb-search in Codex
+config|huhhb|skills/huhhb-status/agents/openai.yaml|Require explicit user invocation of huhhb-status in Codex
+config|huhhb|skills/huhhb-update/agents/openai.yaml|Require explicit user invocation of huhhb-update in Codex

@@ -33,7 +33,9 @@ the agents and review any project or hook trust prompts they present.
 ## Operations
 
 These actions are the interface between the skill and its bundled script.
-Users can ask for them in ordinary language.
+Require an explicit management skill command for each new operation.
+A search never authorizes an installation. Only direct approval of the
+pending plan can continue an operation without a new command.
 
 | Action | Result |
 | --- | --- |

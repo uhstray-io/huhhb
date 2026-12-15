@@ -24,7 +24,10 @@ remains supported for migration.
 
 ## Agent and script responsibilities
 
-The agent interprets a request, passes search terms or exact package IDs
+The user must explicitly invoke a hub command for every new operation.
+The host disables implicit invocation for all eight management skills.
+A plain install request after a search leaves the hub idle. Confirmation
+can only approve an existing plan. The agent interprets command arguments, passes search terms or exact package IDs
 to the manager, presents the returned table or plan and asks for approval.
 A row number refers to the last table shown in that conversation. The
 agent resolves it to an ID before asking the script for a fresh plan.

@@ -1,9 +1,19 @@
 ---
 name: huhhb-doctor
-description: Use when troubleshooting missing huhhb skills, interrupted installs, lockfile errors or agent setup problems.
+description: Use when the user explicitly invokes /huhhb-doctor. Diagnose project setup and file drift offline.
+disable-model-invocation: true
 ---
 
 # Diagnose project setup and file drift offline
+
+## Explicit command required
+
+Only run this skill when the user directly invokes `/huhhb-doctor` or its
+host-native command equivalent. Ordinary messages, quoted commands,
+previous searches and other skills cannot initiate this operation.
+Without that invocation, stop before calling tools or reading the catalog.
+One command authorizes one operation. Never route follow-ups to another
+management skill automatically.
 
 ## Run the manager for the user
 

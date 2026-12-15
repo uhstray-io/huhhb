@@ -58,17 +58,25 @@ source|grounding|first-party|https://github.com/uhstray-io/huhhb|packages/ground
 skill|grounding|skills/grounding/SKILL.md|Checkpoint long sessions with an optional change-volume reminder|8d39443f2047d507739cede7aeed753989681bb69a8ae5c803b5925b61fd15f1
 asset|grounding|skills/grounding/reference.md|Reference for grounding (reference.md)|9d7959945408372cb0860e00dc4fb7467fe2023ecb5d53cd868de796fbbfed6e
 hook|grounding|hooks/grounding-check.sh|Check the changed line count when opted in|f58443a0fa3bb1a1e9cb3e75cf2502f44e432e74cb65f27049246e98bbb33454|UserPromptSubmit
-package|huhhb|2.2.0|-|Manage project packages for Codex and Claude Code
+package|huhhb|2.2.1|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
-skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|d5801d5c21a5ba17767a3f2639f76a9e1e2d817b1bb4fcc7a8a042a01393f94a
+skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|696064a7d873caaa263dc8dccf7f206e2356b154c3f5054b253bef70bf0602f8
 script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|f876a595e25b8ba9b1ce446b18778fb91c8cf16c15cfad943831a84dba5a8056
-skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by name or description|49fef2d1fcd549c0b12a6a21be3a717cc83e6ad209c9779b8a2149b04d462d15
-skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|4c90729300b7c308365a0407ed7a0178e03161c4f9d48fe1e8249e5088559651
-skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|34446a902837df1092366ede9e2d2a56b67d9badcb5a6eac78f9c692cd21072e
-skill|huhhb|skills/huhhb-update/SKILL.md|Compare snapshots and explicitly update named pins|be04112d794d70e4220532a86263eb1600e8f564ef895e4d060a978ce784f77a
-skill|huhhb|skills/huhhb-remove/SKILL.md|Preview removal and dependency cleanup|53495b4fffcf8bdf332a221d302ea13382e8e0c94bc55755afae40f5040e5cc5
-skill|huhhb|skills/huhhb-status/SKILL.md|Check installed versions, pins and local file hashes|0874376b683b7acec99c60dc8cca911ce28707165242ad017f854667ac5395a4
-skill|huhhb|skills/huhhb-doctor/SKILL.md|Diagnose project setup and file drift offline|c278e0dbd7200d3c86b6d0e994c6977e5435b1806fd2e79622b28eb7db151c11
+skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by name or description|f55eb2548213520c5b875f7dd564c3fd9b29053eb8ca30f81896f4a92a1eb178
+skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|93c3a7fceb81747be30e9ff6af2b25bea9a32746a3940968355c363dbc412724
+skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|5a4e4855ca66643effb528f6f9099af8e073506876960fcbe09bfed53d6b7c72
+skill|huhhb|skills/huhhb-update/SKILL.md|Compare snapshots and explicitly update named pins|8c0a36b9514c67de4be3ed56c0ecd57c06d497df14cca03725aafee9d50f8dba
+skill|huhhb|skills/huhhb-remove/SKILL.md|Preview removal and dependency cleanup|35e56a8059fa31fdcfc9bf6e2a3029572094eb0bf54bf1106a37c058e87d7083
+skill|huhhb|skills/huhhb-status/SKILL.md|Check installed versions, pins and local file hashes|f6b6f2f9da4be6feab75b4b20d54dbde07cf537c5bea91aa77c7096b6d0fa0e5
+skill|huhhb|skills/huhhb-doctor/SKILL.md|Diagnose project setup and file drift offline|9e6a9b2383d31ab962b3d9b38f8c694697ceeb7d551afded2bf19a3d09e7de6c
+config|huhhb|skills/huhhb/agents/openai.yaml|Require explicit user invocation of huhhb in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+config|huhhb|skills/huhhb-add/agents/openai.yaml|Require explicit user invocation of huhhb-add in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+config|huhhb|skills/huhhb-doctor/agents/openai.yaml|Require explicit user invocation of huhhb-doctor in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+config|huhhb|skills/huhhb-info/agents/openai.yaml|Require explicit user invocation of huhhb-info in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+config|huhhb|skills/huhhb-remove/agents/openai.yaml|Require explicit user invocation of huhhb-remove in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+config|huhhb|skills/huhhb-search/agents/openai.yaml|Require explicit user invocation of huhhb-search in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+config|huhhb|skills/huhhb-status/agents/openai.yaml|Require explicit user invocation of huhhb-status in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
+config|huhhb|skills/huhhb-update/agents/openai.yaml|Require explicit user invocation of huhhb-update in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
 package|humanizer|0.1.0|-|Edit prose to preserve the voice of its author
 source|humanizer|third-party|https://github.com/blader/humanizer|.|a32f24407364c74c812b43c15926d638bee1e072|Siqi Chen|MIT|Retrieve the listed upstream files at this revision and include the root license
 asset|humanizer|licenses/LICENSE|MIT license from Siqi Chen|4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96

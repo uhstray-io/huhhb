@@ -1,4 +1,4 @@
-# Install packages by talking to your agent
+# Manage packages with explicit hub commands
 
 The **Uhstray marketplace** offers one plugin, `huhhb@uhstray`. It gives your
 agent eight management skills and the engine they use. The **hub catalog**
@@ -37,19 +37,33 @@ comes from GitHub.
 
 ## 2. Discover the skills
 
-Open the project you want to manage. Select a skill in the agent's picker
-or ask for it by name. Both agents may display a `huhhb:` namespace.
+Every hub operation starts with **your explicit command**. A search ends
+when the table is displayed. “Install it” or “install number 1” in ordinary
+chat leaves the hub idle, even immediately after a search.
 
-| Skill | Try saying |
+| Your message | Hub behavior |
 | --- | --- |
-| `huhhb` | Show me what is available in the hub. |
-| `huhhb-search` | Find memory packages. |
-| `huhhb-info` | What would the Evolve suite install? |
-| `huhhb-add` | Install Grounding in this project. |
-| `huhhb-update` | Check for updates without changing my pins. |
-| `huhhb-status` | Which versions did I install directly? |
-| `huhhb-doctor` | Check for missing or locally edited files. |
-| `huhhb-remove` | Remove the suite and tell me what stays. |
+| `install pstack` | No hub lookup, preview or installation |
+| `/huhhb-add install pstack` | Look up `pstack`. If listed, show a plan and wait for approval. |
+
+This example illustrates invocation. The catalog determines availability.
+
+This guide uses short slash commands. In [Claude Code](https://code.claude.com/docs/en/skills),
+use the namespaced command if needed, for example `/huhhb:huhhb-add grounding`.
+In [Codex](https://learn.chatgpt.com/docs/build-skills), select the corresponding
+skill explicitly with the `$` picker and supply the same arguments.
+
+| Command | What it does |
+| --- | --- |
+| `/huhhb` | Show help and stop |
+| `/huhhb-search memory` | Search the catalog, or omit the topic to browse |
+| `/huhhb-info evolve-suite` | Inspect dependencies and automatic commands |
+| `/huhhb-add install grounding` | Preview an installation |
+| `/huhhb-update` | Compare pins without changing them |
+| `/huhhb-update grounding` | Preview the diff for one package |
+| `/huhhb-status` | List installed versions and verify files |
+| `/huhhb-doctor` | Check for local problems |
+| `/huhhb-remove evolve-suite` | Preview removal |
 
 The agent identifies its command environment and runs the bundled Bash
 script on macOS or Linux. On native Windows it stops and explains that
@@ -63,9 +77,6 @@ The agent extracts `unslop` and `design` and searches the catalog. Both words
 must appear in the package name or description. This catalog currently has
 no matching package. The agent should say so and offer a broader search.
 
-If the short command is unavailable, select `huhhb:huhhb-search` in your
-agent's skill picker or simply say “Use huhhb to search for…”.
-
 > **You** — /huhhb-search Find me a package for long sessions.
 
 For the keywords `long sessions`, the agent returns a table like this.
@@ -76,9 +87,9 @@ For the keywords `long sessions`, the agent returns a table like this.
 
 ## 4. Approve the first package
 
-> **You** — Install Grounding.
+> **You** — /huhhb-add install grounding
 
-You can also say “install number 1” after seeing the table. The agent
+You can also use `/huhhb-add 1` after seeing the table. The agent
 looks up the manifest, checks dependencies and previews the actual project
 changes. If the selection is ambiguous, it asks which package you meant.
 
@@ -96,7 +107,8 @@ changes. If the selection is ambiguous, it asks which package you meant.
 
 > **You** — Approve that plan.
 
-The agent applies only the reviewed plan. If it changes, the agent needs
+A direct confirmation can finish only that pending preview. It cannot
+start another hub operation. The agent applies only the reviewed plan. If it changes, the agent needs
 fresh approval. It then verifies the installed files. Reload the agents
 and review any project trust prompts. Commit the managed files and lockfile
 together. In an empty project the manager targets both supported agents.
@@ -117,7 +129,7 @@ together. In an empty project the manager targets both supported agents.
 
 ## 5. Install a suite
 
-> **You** — Install Evolve Suite. Show me every dependency and automatic command.
+> **You** — /huhhb-add evolve-suite
 
 Expect one suite and six dependencies in a fresh project. They are
 `evolve`, `evolve-distill`, `evolve-map`, `evolve-review`, `evolve-skills`
@@ -127,9 +139,9 @@ and capture stays off until configured. Honcho is optional.
 
 ## 6. Check or update a pin
 
-> **You** — Check all installed packages against the catalog. Leave every pin alone.
+> **You** — /huhhb-update
 
-> **You** — Now show the diff for Grounding. Update only that package if I approve.
+> **You** — /huhhb-update grounding
 
 The agent compares declarations and file hashes. An unavailable package
 stays installed. For a historical version, give the agent a full 40-character
@@ -138,19 +150,23 @@ Update the management plugin itself through the agent's plugin controls.
 
 ## 7. Clean up the trial
 
-> **You** — Remove Evolve Suite. Keep Grounding and anything else I installed directly.
+> **You** — /huhhb-remove evolve-suite
 
 After you approve, the manager removes the suite and dependencies that
 no remaining package needs. Direct installations stay.
 
-> **You** — Remove Grounding too, then show my installed packages.
+> **You** — /huhhb-remove grounding
+
+After approving that removal, check the result.
+
+> **You** — /huhhb-status
 
 In this example the project now has no installed packages. The agent's
 huhhb plugin remains available for the next project.
 
 ## If something stops
 
-Ask `huhhb-doctor` to inspect the project. Confirm the project root and
+Use `/huhhb-doctor` to inspect the project. Confirm the project root and
 review local edits in Git. Keep any changes you need before resolving a
 conflict. Existing hook definitions may need manual reconciliation. If
 an installation was interrupted, check for an active operation before

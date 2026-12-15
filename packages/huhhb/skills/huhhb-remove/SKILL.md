@@ -1,9 +1,19 @@
 ---
 name: huhhb-remove
-description: Use when uninstalling a huhhb package or suite from the current project.
+description: Use when the user explicitly invokes /huhhb-remove. Preview removal and dependency cleanup.
+disable-model-invocation: true
 ---
 
 # Preview removal and dependency cleanup
+
+## Explicit command required
+
+Only run this skill when the user directly invokes `/huhhb-remove` or its
+host-native command equivalent. Ordinary messages, quoted commands,
+previous searches and other skills cannot initiate this operation.
+Without that invocation, stop before calling tools or reading the catalog.
+One command authorizes one operation. Never route follow-ups to another
+management skill automatically.
 
 ## Run the manager for the user
 
@@ -35,7 +45,9 @@ hand. If a command fails, report the failure and stop that operation.
 Preview `remove NAME...`. Run `status` first to distinguish direct requests from dependencies. Explain which dependencies will be removed, which are still needed and which hooks or settings change. If another package requires the selection, explain the conflict and ask what to keep. Do not silently broaden the removal. Removing the marketplace manager is a separate host plugin operation.
 
 Run the preview without approval flags. Stop on conflicts or local edits.
-Ask for approval of the entire displayed plan. Only after approval repeat
+Ask for approval of the entire displayed plan. A direct confirmation can
+only complete that pending plan. A new request needs a fresh command.
+Only after approval repeat
 the same action and arguments with `--approve DIGEST` using the exact
 digest printed by the preview. A changed plan requires fresh review.
 Verify with `status` if the manager remains installed. Summarize files

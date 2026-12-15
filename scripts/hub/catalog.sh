@@ -58,7 +58,14 @@ for dir in packages/*; do
   if grep -Fqx 'licenses/LICENSE' "$tmp/declared" || [[ $origin == third-party ]]; then
     grep -q "^asset|$id|licenses/LICENSE|" "$dir/manifest" || fail "missing licenses/LICENSE: $id"
   fi
-  (cd "$dir" && find . ! -type d ! -path ./manifest | sed 's,^\./,,' | sort) > "$tmp/files"
+  # Host metadata is consumed at plugin install time, never copied to a project.
+  (cd "$dir"
+   if [[ $id == huhhb && -f .claude-plugin/plugin.json && ! -L .claude-plugin/plugin.json ]]; then
+     find . ! -type d ! -path ./manifest ! -path ./.claude-plugin/plugin.json
+   else
+     find . ! -type d ! -path ./manifest
+   fi
+  ) | sed 's,^\./,,' | sort > "$tmp/files"
   sort -o "$tmp/declared" "$tmp/declared"
   diff -u "$tmp/files" "$tmp/declared" >&2 || fail "inventory mismatch in $dir"
 done > "$tmp/catalog"

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Exercise the documented HTTPS bootstrap without depending on a published branch.
+# Exercise catalog and payload fetching by the installed manager without depending on a published branch.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 export FIXTURE_ROOT="$PWD"
@@ -36,20 +36,22 @@ STUB
 chmod +x "$tmp/bin/curl"
 export PATH="$tmp/bin:$PATH"
 cd "$tmp/project"
-# Keep the bootstrap command in the guide executable and tested.
-grep '^installer=' "$FIXTURE_ROOT/docs/hub-v2.md" > "$tmp/init"
-bash -e "$tmp/init" <<< y > "$tmp/output"
-grep -Fxq "pin|huhhb|direct|$REV" .huhhb/manifest.lock
+manager="$FIXTURE_ROOT/packages/huhhb/bin/hub.sh"
+bash "$manager" info grounding --ref "$REV" > "$tmp/output"
+grep -q 'Automatic UserPromptSubmit' "$tmp/output"
+[[ ! -e .huhhb ]]
 if grep -q 'api.github.com' "$REQUESTS"; then exit 1; fi
-manager=.huhhb/packages/huhhb/bin/hub.sh
-bash "$manager" add grounding --prompt <<< y >> "$tmp/output"
-[[ $(grep -c 'api.github.com' "$REQUESTS") == 1 ]]
+plan=$(bash "$manager" add grounding)
+[[ ! -e .huhhb ]]
+[[ $(wc -l < "$REQUESTS") -eq 3 ]]
+bash "$manager" add grounding --approve "${plan##* }" >> "$tmp/output"
+[[ $(grep -c 'api.github.com' "$REQUESTS") == 2 ]]
 grep -Fxq "pin|grounding|direct|$REV" .huhhb/manifest.lock
 : > "$REQUESTS"
 {
   bash "$manager" status
   bash "$manager" doctor
-  bash "$manager" remove grounding huhhb --prompt <<< y
+  bash "$manager" remove grounding --prompt <<< y
 } >> "$tmp/output"
-[[ ! -s $REQUESTS && ! -e $manager ]]
-echo 'ok - simulated pinned bootstrap, main resolution and offline operations'
+[[ ! -s $REQUESTS && ! -e .huhhb/packages/huhhb ]]
+echo 'ok - simulated pinned catalog, main resolution and offline operations'

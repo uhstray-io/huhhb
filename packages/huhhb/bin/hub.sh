@@ -4,6 +4,12 @@ set -euo pipefail
 export LC_ALL=C
 unset CDPATH
 die() { printf 'huhhb: %s\n' "$*" >&2; exit 1; }
+# Reject accidental invocation through Windows shell emulation.
+case $(uname -s) in
+  Darwin|Linux) ;;
+  MINGW*|MSYS*|CYGWIN*|Windows*) die 'Windows support awaits native PowerShell validation.' ;;
+  *) die 'unsupported host, expected macOS or Linux' ;;
+esac
 hash() {
   if command -v sha256sum >/dev/null; then sha256sum < "$1"
   else shasum -a 256 < "$1"; fi | cut -d ' ' -f1
@@ -119,7 +125,11 @@ if [[ $action == status || $action == doctor ]]; then
   if [[ $action == doctor ]]; then
     echo "Detected agents: $agents"
     [[ ! -e .huhhb-installing ]] || die 'installation marker present. Check for an active or interrupted operation.'
-    [[ -s $tmp/old ]] || die 'no lockfile. Confirm the project root or run init.'
+    if [[ ! -e $lock && ! -d .huhhb/packages ]]; then
+      echo 'No project packages yet. Verify the project root if you expected an installation.'
+      exit
+    fi
+    [[ -s $tmp/old ]] || die 'missing or empty lockfile. Review project history before making changes.'
     awk -F'|' '
       $1=="agents" { hosts=$2 }
       $1=="package" { pkg[$2]++; deps[$2]=$4 }
@@ -175,13 +185,17 @@ fi
 case $action in
   list|search)
     QUERY="$query" awk -F'|' '
-      BEGIN { q=tolower(ENVIRON["QUERY"]) }
-      $1=="package" && index(tolower($2 " " $5),q) {
-        printf "%-22s %-10s %s", $2,$3,$5
-        if ($4!="-") printf " [requires %s]",$4
-        print ""; count++
+      BEGIN { n=split(tolower(ENVIRON["QUERY"]),terms," ") }
+      $1=="package" {
+        text=tolower($2 " " $5)
+        for (i=1;i<=n;i++) if (!index(text, terms[i])) next
+        if (!count) {
+          print "| # | Package | Version | Purpose | Requires |"
+          print "|---|---|---|---|---|"
+        }
+        printf "| %d | %s | %s | %s | %s |\n", ++count,$2,$3,$5,($4=="-" ? "none" : $4)
       }
-      END { print count+0 " package(s)" }' "$tmp/catalog"
+      END { print ""; print count+0 " package(s)" }' "$tmp/catalog"
     exit ;;
   info)
     awk -F'|' -v name="$names" '

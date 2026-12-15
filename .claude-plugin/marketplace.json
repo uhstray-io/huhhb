@@ -1,0 +1,13 @@
+{
+  "name": "uhstray",
+  "owner": {
+    "name": "Uhstray.io"
+  },
+  "plugins": [
+    {
+      "name": "huhhb",
+      "source": "./packages/huhhb"
+    }
+  ],
+  "description": "Install the huhhb manager to browse and add project packages through your agent."
+}

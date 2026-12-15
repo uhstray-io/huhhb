@@ -1,62 +1,49 @@
 # huhhb
 
-Uhstray’s hub installs versioned packages into a project for Codex and
-Claude Code. A package can contain a skill, supporting files, automation
-or a set of other packages. The project owns the installed files.
+Install **huhhb** once in Codex or Claude Code. Open a project and ask your
+agent to find and install skills, hooks or suites. Your agent runs the manager
+and shows you a plan. You choose what goes into the project.
 
-**[Walk through a complete installation](WALKTHROUGH.md)** with sample conversations, approval previews, updates and removal.
+## Get the hub
 
-## Try a local checkout
+Once v2 is published on the default branch, ask your agent:
 
-Use a disposable directory first. From this checkout on macOS or Linux, run
+> Add the marketplace from `uhstray-io/huhhb` and install the
+> `huhhb@uhstray` plugin for me. Show me the available huhhb skills.
 
-```bash
-export HUHHB_SOURCE="$PWD"
-project=$(mktemp -d)
-cd "$project"
-bash "$HUHHB_SOURCE/packages/huhhb/bin/hub.sh" init --prompt
-bash .huhhb/packages/huhhb/bin/hub.sh list
-bash .huhhb/packages/huhhb/bin/hub.sh add grounding --prompt
-bash .huhhb/packages/huhhb/bin/hub.sh status
-```
+For a local review before publication, use the [local instructions](WALKTHROUGH.md#try-this-branch-before-publication).
+If you use both agents, install the manager in each one where you want to
+invoke it. Each installation provides the same eight management skills.
 
-Reload your agent to discover the `huhhb` skill. Ask it to install a package,
-compare an update or remove a suite. Review the proposed files, automatic
-commands and dependencies together. The manager checks hashes and stops if
-a managed file has local edits. Updates happen only on request.
+## Try it in a project
 
-Commit the files listed in `.huhhb/manifest.lock` and the lockfile itself.
-Keep the local source variable set only while testing this checkout.
-Remote installation requires a published v2 commit.
+> /huhhb-search Find me a package for long sessions.
 
-To finish the disposable trial, remove the example and manager together.
-Review the removal preview, then return to the hub.
+Pick a package from the numbered results table. If your host uses
+namespaced skills, select `huhhb:huhhb-search` in the skill picker.
 
-```bash
-bash .huhhb/packages/huhhb/bin/hub.sh remove grounding huhhb --prompt
-cd "$HUHHB_SOURCE"
-unset HUHHB_SOURCE
-```
+> Install Grounding.
 
-## Find a package
+> Yes, approve that plan.
 
-The [package directory](packages/) includes 26 skills from v1, eight management skills in one manager package and
-one optional collection. Individual packages can be installed separately.
+You talk to the agent. The bundled script reads the catalog and project
+lockfile, resolves dependencies and returns the exact installation plan.
+After approval, it installs the selected packages for the configured agents
+and records revisions and hashes in `.huhhb/manifest.lock`. Commit those
+changes with your project. Updates happen only when requested.
 
-| Collection | Includes |
-| --- | --- |
-| [evolve-suite](packages/evolve-suite/manifest) | Six packages for memory capture, inspection and review |
+The agent chooses the runtime for its environment. macOS and Linux use
+the bundled Bash manager. Native Windows support awaits PowerShell validation.
+Some packages have their own requirements, such as Node for Evolve.
 
-Bash installation uses standard system tools. Some packages have additional
-runtime prerequisites, such as uv for PDF conversion or Node for
-Evolve. Inspect individual manifests before installing. Windows support is
-pending native PowerShell validation.
+**[Follow the complete agent walkthrough](WALKTHROUGH.md)**
 
 ## Guides
 
-- [Setup, pinning, updates and removal](docs/hub-v2.md)
+- [Browse package sources](packages/)
 - [Moving from the retired v1 marketplace](MIGRATION.md)
-- [Package format and contributions](CONTRIBUTING.md)
-- [Repository instructions](AGENTS.md)
 - [Architecture and package layout](ARCHITECTURE.md)
+- [Package format and contributions](CONTRIBUTING.md)
+- [Agent instructions](AGENTS.md)
 - [Maintainer checks](KICKSTART.md)
+- [Manager operations and recovery](docs/hub-v2.md)

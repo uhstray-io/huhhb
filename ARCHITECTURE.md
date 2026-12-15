@@ -15,8 +15,25 @@ dependencies once, rejects cycles and checks for duplicate destinations.
 
 [Grounding](packages/grounding/) is a small working example.
 [Evolve](packages/evolve/) includes a runtime and [Evolve Suite](packages/evolve-suite/)
-groups packages by name. The [manager](packages/huhhb/) installs like any
-other package after bootstrap.
+groups packages by name. The [marketplace](.claude-plugin/marketplace.json)
+exposes only the [manager](packages/huhhb/). Codex and Claude Code install
+it into their own plugin caches. Each management skill resolves the engine
+relative to its own location and runs it in the selected project. The first
+approved package creates project state. The earlier project-local manager
+remains supported for migration.
+
+## Agent and script responsibilities
+
+The agent interprets a request, passes search terms or exact package IDs
+to the manager, presents the returned table or plan and asks for approval.
+A row number refers to the last table shown in that conversation. The
+agent resolves it to an ID before asking the script for a fresh plan.
+
+The bundled script is authoritative for package operations. It reads the
+catalog for available packages and the project lockfile for installed
+state. It resolves dependencies and targets, checks hashes, stages updates,
+binds approval to the plan, writes files and rolls back failed operations.
+The agent reports command failures and never substitutes manual edits.
 
 ## Distribution
 

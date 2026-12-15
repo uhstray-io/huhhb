@@ -60,9 +60,9 @@ apply add alpha session
 echo 'ok - each host separately and a second host joining a pinned project'
 cd "$tmp/child repo"
 hub list > "$tmp/list"
-grep -q '^alpha .*1.0.0' "$tmp/list"
-hub search SAMPLE Alpha > "$tmp/search"
-grep -q '^alpha ' "$tmp/search"
+grep -Fq '| alpha | 1.0.0 |' "$tmp/list"
+hub search Alpha SAMPLE > "$tmp/search"
+grep -Fq '| 1 | alpha | 1.0.0 |' "$tmp/search"
 grep -q '^1 package' "$tmp/search"
 hub search '.*' | grep -q '^0 package'
 hub info suite > "$tmp/info"
@@ -70,7 +70,23 @@ grep -q '^session 1.0.0' "$tmp/info"
 grep -q 'Automatic SessionStart' "$tmp/info"
 reject hub info unknown
 reject hub search
-reject hub doctor
+hub doctor | grep -q 'No project packages yet'
+mkdir "$tmp/platform"
+cat > "$tmp/platform/uname" <<'HOST'
+#!/bin/sh
+echo "$TEST_HOST"
+HOST
+chmod +x "$tmp/platform/uname"
+for host in Darwin Linux; do
+  TEST_HOST="$host" PATH="$tmp/platform:$PATH" hub list > "$tmp/platform-list"
+  cmp "$tmp/list" "$tmp/platform-list"
+done
+for host in MSYS_NT MINGW64_NT CYGWIN_NT Windows_NT Unknown; do
+  TEST_HOST="$host" PATH="$tmp/platform:$PATH" reject hub add alpha --prompt
+  grep -Eq 'Windows support|unsupported host' "$tmp/error"
+done
+[[ ! -e .huhhb ]]
+echo 'ok - platform dispatch and unsupported host refusal'
 reject hub list --prompt
 hub outdated | grep -q 'No installed packages'
 hub init > "$tmp/plan"

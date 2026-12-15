@@ -1,4 +1,4 @@
-# Hub v2 • Bash preview
+# Hub v2 manager reference
 
 The hub distributes versioned packages into a project. One package can be
 one skill, a set of skills with hooks, or a suite that names other packages.
@@ -10,17 +10,14 @@ The catalog includes the manager, 26 migrated skills and one optional
 suite. The Bash implementation targets macOS and Linux with Bash 3.2+,
 awk, standard Unix file tools, curl and either shasum or sha256sum.
 
-## Try it from this branch
+## Agent entry point
 
-From the root of this checkout, point a disposable project at the working tree.
-
-```bash
-export HUHHB_SOURCE="$PWD"
-project=$(mktemp -d)
-cd "$project"
-bash "$HUHHB_SOURCE/packages/huhhb/bin/hub.sh" init --prompt
-bash .huhhb/packages/huhhb/bin/hub.sh status
-```
+Install the [management plugin](../WALKTHROUGH.md) through the agent.
+The agent resolves `../../bin/hub.sh` relative to its installed skill
+directory and invokes it with Bash in the consumer project. It uses the
+host OS of the command tool. Unsupported platforms stop before any writes.
+Browsing requires no project initialization. The first approved package
+creates the lockfile.
 
 Run from the project root. The installer detects Codex through `.codex/`,
 `.agents/`, `AGENTS.md` or `AGENTS.override.md` and Claude Code through
@@ -33,30 +30,22 @@ Review the diff and commit the lockfile, payloads and agent configuration
 together. Check for ignored files, especially `.codex/hooks.json`. Reload
 the agents and review any project or hook trust prompts they present.
 
-After publication, the equivalent one-command bootstrap from a trusted
-release uses its full Git commit as `REV`. Review the installer at that
-commit first. Run this from the receiving project with `HUHHB_SOURCE` unset.
-
-```bash
-installer=$(curl -fsSL --proto '=https' "https://raw.githubusercontent.com/uhstray-io/huhhb/${REV:?set REV}/packages/huhhb/bin/hub.sh") && bash -c "$installer" huhhb init --ref "$REV" --prompt
-```
-
 ## Operations
 
-Use the huhhb skill or run `bash .huhhb/packages/huhhb/bin/hub.sh` with an
-action below.
+These actions are the interface between the skill and its bundled script.
+Users can ask for them in ordinary language.
 
 | Action | Result |
 | --- | --- |
 | `list` | Show current packages, versions, direct dependencies and descriptions. |
-| `search memory` | Search names and summaries by literal text. |
+| `search memory` | Show a numbered table of names and summaries matching all literal terms in any order. |
 | `info evolve-suite` | Inspect the selected snapshot and all nested dependencies. |
 | `outdated` | Compare installed packages with the selected snapshot. Optionally provide package names. Pins stay unchanged. |
 | `doctor` | Check the project root, installation marker, lockfile dependencies and managed file hashes offline. |
 | `status` | Check local files against installed SHA-256 hashes offline. |
 | `add grounding evolve-suite` | Resolve all required packages in one plan, retaining installed pins. |
 | `update grounding` | Compare the named package with the current snapshot. Review changed files before applying. |
-| `update huhhb` | Explicitly update the manager itself. |
+| `update huhhb` | Only for older project-local managers. Marketplace installs use the host plugin updater. |
 | `remove evolve-suite` | Keep explicit requests and everything they still require. |
 | `add grounding --ref FULL_COMMIT` | Install from a historical hub commit that contains a v2 catalog. |
 

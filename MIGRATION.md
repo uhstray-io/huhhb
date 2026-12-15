@@ -1,7 +1,7 @@
 # Moving from the v1 marketplace to Hub v2
 
 V1 installs a plugin that may affect several projects. V2 installs the
-management package and selected skills inside each repository. The two
+manager in the agent and selected packages inside each repository. The two
 systems can register overlapping hooks.
 
 **Before uninstalling**, check the v2 catalog for packages you rely on.
@@ -25,32 +25,21 @@ list are documents. Test your selection in an isolated project first.
 3. Check user and project settings for manually copied v1 hooks, old plugin
    paths or duplicate skills. Remove only confirmed v1 entries. Preserve
    unrelated settings, custom skills and memory data. Restart Claude Code.
-4. Follow the [Bash setup](docs/hub-v2.md) in each project. Review the
-   package selection and automatic commands before approving installation.
-5. Verify `status`, reload each agent, and check skill discovery and hook
-   registration. Commit the installed files and lockfile with the project.
-
-To undo a trial, remove its packages through the manager, removing `huhhb`
-last. For a committed migration, review and revert the migration commit
-if appropriate. The v2 manager never uninstalls v1 on your behalf.
+4. Install the [v2 management plugin](WALKTHROUGH.md) in your agent.
+   Ask it to add the packages you selected to each project. Review the
+   automatic commands and dependencies before approval.
+5. Ask for status, reload the agents and check discovery and registration.
+   Commit the files and lockfile together.
 
 ## Updating an early v2 checkout
 
-If the project already has `.huhhb/manifest.lock`, keep it. Run
-`bash .huhhb/packages/huhhb/bin/hub.sh status` and review any local changes.
-Package paths inside the hub moved. The project paths stay the same.
+Keep `.huhhb/manifest.lock`. Ask the new plugin to check installed packages
+and show local edits. If the project contains the old manager package,
+ask the new plugin to preview removing only the project-local `huhhb`
+package. Check the plan before approving. The marketplace plugin stays
+available.
 
-For early Evolve users, the field promotion command has been replaced by
-`usage.ts report`. Update `evolve` and `evolve-skills` together if both are
-installed. Updating the suite alone keeps dependency pins. To refresh all
-six skills in an existing complete suite, point `HUHHB_SOURCE` at the
-updated checkout or use a published snapshot and review the plan.
-
-```bash
-bash .huhhb/packages/huhhb/bin/hub.sh update evolve evolve-distill evolve-map \
-  evolve-review evolve-skills evolve-status --prompt
-bash .huhhb/packages/huhhb/bin/hub.sh status
-```
-
-Only include installed packages. Review changes to hooks and settings
-before approving. Commit the updated files and lockfile together.
+If you installed Evolve before the package restructuring, ask to update
+`evolve` and `evolve-skills` together. The field promotion report changed to
+`usage.ts report`. Updating the suite alone retains member pins. To refresh
+all six members, explicitly name them. Only include installed packages.

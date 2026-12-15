@@ -10,7 +10,10 @@ Group files that install, update and come out together into one package.
 A single `SKILL.md` can be a package. A suite can depend on separate packages.
 Declare dependencies by name. Put all payloads under `packages/NAME/`.
 The directory must stand alone. Each file except the manifest must appear
-exactly once. Keep maintainer tests under `tests/`.
+exactly once. The manager's `.claude-plugin/plugin.json` is host metadata
+and stays out of consumer files. Match its version to the manager manifest.
+The shared marketplace lists only the manager. Keep maintainer tests under
+`tests/`.
 
 ## Manifest and version
 

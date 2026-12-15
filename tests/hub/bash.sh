@@ -37,12 +37,27 @@ echo 'skill|alpha|skills/alpha/SKILL.md|Example' >> "$p/manifest"
 echo 'hook|session|hooks/start.sh|Initialize example|SessionStart' >> "$src/packages/session/manifest"
 echo 'echo ready' > "$src/packages/session/hooks/start.sh"
 file=$p/skills/alpha/SKILL.md
-printf '%s\n' --- 'name: alpha' 'description: Sample alpha' --- 'first version' > "$file"
+printf '%s\n' --- 'name: alpha' 'description: Use when testing a local package' --- 'first version' > "$file"
 publish
 git -C "$src" init -q
 git -C "$src" add .
 git -C "$src" -c user.name=fixture -c user.email=test@example.invalid -c commit.gpgsign=false commit -qm snapshot
 rev=$(git -C "$src" rev-parse HEAD)
+mkdir "$tmp/claude" "$tmp/codex"
+cd "$tmp/claude"
+touch CLAUDE.md
+apply add alpha --ref "$rev"
+[[ -f .claude/skills/alpha/SKILL.md && ! -e .agents ]]
+touch AGENTS.md
+apply add session
+grep -Fq "pin|alpha|direct|$rev" .huhhb/manifest.lock
+cmp .agents/skills/alpha/SKILL.md .claude/skills/alpha/SKILL.md
+cmp .codex/hooks.json .claude/settings.json
+cd "$tmp/codex"
+touch AGENTS.override.md
+apply add alpha session
+[[ -f .agents/skills/alpha/SKILL.md && -f .codex/hooks.json && ! -e .claude ]]
+echo 'ok - each host separately and a second host joining a pinned project'
 cd "$tmp/child repo"
 hub list > "$tmp/list"
 grep -q '^package|alpha|' "$tmp/list"
@@ -88,7 +103,19 @@ cp "$file" "$installed"
 apply update alpha --ref "$rev"
 grep -q 'first version' "$installed"
 if grep -q second "$installed"; then exit 1; fi
+mv "$p" "$tmp/retired"
+reject publish
+for name in suite other; do mv "$src/packages/$name" "$tmp/$name"; done
+publish
+reject hub update alpha
+hub status > /dev/null
+[[ -f $installed ]]
 apply remove alpha
+apply add alpha --ref "$rev"
+grep -q 'first version' "$installed"
+apply remove alpha
+mv "$tmp/retired" "$p"
+publish
 echo 'ok - updates, local drift, stale approvals and historical commits'
 
 preview=$(hub add alpha)
@@ -119,6 +146,12 @@ ln -s "$tmp" .agents/skills/redirect
 sed 's,skills/alpha/,skills/redirect/,g' "$src/catalog.txt" > "$tmp/redirect"
 mv "$tmp/redirect" "$src/catalog.txt"
 reject hub add alpha
+cp "$file" "$tmp/valid"
+printf '%s\n' --- 'name: alpha' --- 'description: Use when hidden in body' > "$file"
+reject publish
+printf '%s\n' --- 'name: alpha' 'description: Use when malformed: example' --- > "$file"
+reject publish
+cp "$tmp/valid" "$file"
 make_package cycle cycle
 reject publish
 echo 'ok - digest, existing config, linked destinations and dependency cycles'

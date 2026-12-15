@@ -3,7 +3,7 @@
   "publisher": "uhstray-io",
   "displayName": "Uhstray Skills Hub",
   "description": "Uhstray.io's curated Claude Code skills marketplace — workflows and automation for engineering teams.",
-  "version": "0.10.37",
+  "version": "0.10.38",
   "homepage": "https://github.com/uhstray-io/huhhb",
   "license": "MIT",
   "skills": [
@@ -68,7 +68,7 @@
         "decisions",
         "git"
       ],
-      "version": "0.3.2"
+      "version": "0.3.3"
     },
     {
       "name": "huhhb-welcome",
@@ -94,7 +94,7 @@
     {
       "name": "onboarding",
       "path": "skills/onboarding/SKILL.md",
-      "description": "Use when setting up Claude Code for the first time, configuring auto mode, enabling agent teams, or when user says set up Claude or onboard me",
+      "description": "Use when setting up Codex or Claude Code for the first time, configuring personal agent settings, enabling Claude Auto Mode or Agent Teams.",
       "category": "onboarding",
       "tags": [
         "onboarding",
@@ -102,7 +102,7 @@
         "auto-mode",
         "agent-teams"
       ],
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "using-superpowers",
@@ -217,7 +217,7 @@
     {
       "name": "training",
       "path": "skills/training/SKILL.md",
-      "description": "Socratic teaching mode (Sensei). Never writes new code — guides users through problems by describing approaches, naming APIs, linking docs, and asking questions that lead to the answer.",
+      "description": "Use when the user asks for Socratic teaching, \"training mode\", \"sensei mode\", \"teach me mode\", \"guide me through this\", \"teacher mode\", \"help me learn\", \"no code just explain\", \"explain without doing\", \"don’t write it, teach me\" or /training.",
       "category": "persona",
       "tags": [
         "training",
@@ -225,7 +225,7 @@
         "teaching",
         "sensei"
       ],
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "caveman",
@@ -337,7 +337,7 @@
     {
       "name": "explaining-plans",
       "path": "skills/explaining-plans/SKILL.md",
-      "description": "Use when augmenting or explaining a plan, spec, or RFC — enriches the document in place with decision criteria, cited source context, target-outcome framing, and prose-introduced mermaid diagrams. Composes with writing-plans rather than replacing it.",
+      "description": "Use when enriching a plan, spec, design or RFC with decision criteria, cited context, target outcomes and diagrams.",
       "category": "dev",
       "tags": [
         "explanation",
@@ -346,12 +346,12 @@
         "education",
         "diagrams"
       ],
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "name": "explaining-changes",
       "path": "skills/explaining-changes/SKILL.md",
-      "description": "Use during implementation to narrate changes as they happen — explains each logical change, each completed plan task, and every commit, using brief prose plus simple ASCII diagrams. Chat/CLI only.",
+      "description": "Use when asked to explain implementation as it happens, including \"explain as you go\", \"narrate changes\", \"walk me through the changes\", \"explain what you’re doing\" or a request to explain each change before committing.",
       "category": "dev",
       "tags": [
         "explanation",
@@ -360,12 +360,12 @@
         "education",
         "diagrams"
       ],
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "name": "grounding",
       "path": "skills/grounding/SKILL.md",
-      "description": "Use when a long session should pause for a checkpoint — surfaces in-flight work, runs /simplify + /security-review and test/build/lint health, checks the diff against the repo's documented conventions, and re-confirms goals. Fired by the grounding hook (default every 2500 changed lines, configurable) or run manually, such as after a long break. Opt-in; offers a user-selectable check menu.",
+      "description": "Use when pausing a long session to review changes, run available checks and re-establish the current goal.",
       "category": "dev",
       "tags": [
         "dev",
@@ -374,12 +374,12 @@
         "conformance",
         "session"
       ],
-      "version": "0.1.3"
+      "version": "0.1.4"
     },
     {
       "name": "memory-setup",
       "path": "skills/memory-setup/SKILL.md",
-      "description": "Use when installing, repairing, or verifying the two-store agent-memory architecture on a machine — a code-graph store (codebase-memory-mcp) for present-tense structural truth plus an experience store (Hindsight) for decisions, rationale and outcomes. Machine scope: install, bind, configure, routing policy; per-repo bootstrap belongs to repo-kickstart. Gated phases with control-test verification at each gate.",
+      "description": "Use when installing, repairing or verifying codebase-memory-mcp and Hindsight on a machine, setting up two-store memory, checking memory health, diagnosing unreachable tools or missing records, or investigating why the graph does not index or routing rules do not load.",
       "category": "ops",
       "tags": [
         "ops",
@@ -390,12 +390,12 @@
         "hindsight",
         "verification"
       ],
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "pr-shepherd",
       "path": "skills/pr-shepherd/SKILL.md",
-      "description": "Use when an orchestrating session has open PRs that need driving from creation to merge and cleanup afterward, the terminal step once PRs are open. Monitors CI and review rounds, routes findings back to the original implementer, merges only when the review rounds on the final head ask for no changes (merge commits only), then closes linked issues, closes out the Plane item, removes the worktree, and janitors stale branches in its own prefix.",
+      "description": "Use when an orchestrating session has open PRs that need driving from creation through merge and cleanup, the terminal step once PRs are open. Triggers on \"shepherd this PR\", \"drive the PR to merge\", \"babysit the PRs\", \"monitor the PR to merge\", and post-merge close-out (close linked issues, close out the Plane item, remove the worktree, janitor stale branches in the orchestrator's own prefix). Also load to verify PR-lifecycle preconditions (branch protection, CodeRabbit) before shepherding.",
       "category": "review",
       "tags": [
         "review",
@@ -405,12 +405,12 @@
         "merge",
         "cleanup"
       ],
-      "version": "0.2.2"
+      "version": "0.2.3"
     },
     {
       "name": "plane-work-tracking",
       "path": "skills/plane-work-tracking/SKILL.md",
-      "description": "Use when starting, picking up, finishing, or switching Plane work items in a repo that has a Plane project; when new work is discovered mid-task and must be tracked; when a session needs to know which Plane module its worktree works on; or when setting up Plane work tracking in a Claude config. Not for driving an open PR to merge — use pr-shepherd for that.",
+      "description": "Use when starting, picking up, finishing, or switching Plane work items in a repo that has a Plane project; when new work is discovered mid-task and must be tracked; when a session needs to know which Plane module its worktree works on; or when setting up Plane work tracking for Codex or Claude Code. Not for driving an open PR to merge — use pr-shepherd for that.",
       "category": "dev",
       "tags": [
         "plane",
@@ -419,12 +419,12 @@
         "worktree",
         "time-tracking"
       ],
-      "version": "0.1.3"
+      "version": "0.1.4"
     },
     {
       "name": "evolve",
       "path": "skills/evolve/SKILL.md",
-      "description": "Cross-session memory protocol backed by Honcho — how to recall what evolve has learned about you, persist durable facts, and route knowledge to the right memory stratum. Inert until configured.",
+      "description": "Use when working with evolve's Honcho-backed cross-session memory — recalling what is known about the user or a skill (\"what do you know about me\", \"check evolve memory\", \"what has evolve learned\"), persisting a durable user fact across projects (\"remember this everywhere\", \"remember this about me\"), or deciding which memory stratum (Honcho, repo-memory, the two device-level stores, overlay skill) a piece of knowledge belongs in.",
       "category": "memory",
       "tags": [
         "memory",
@@ -432,12 +432,12 @@
         "learning",
         "personalization"
       ],
-      "version": "0.1.2"
+      "version": "0.1.3"
     },
     {
       "name": "evolve-review",
       "path": "skills/evolve-review/SKILL.md",
-      "description": "The learning pass — triage captured session observations into overlay-skill patches, new overlays, or repo-memory entries, with diffs and approval; also approves proposals staged by headless runs.",
+      "description": "Use when running evolve's learning pass over recent sessions — triaging captured observations into overlay patches, new overlays, repo-memory entries, or discards (\"run the learning pass\", \"evolve review\", \"review session learnings\", \"turn recent sessions into skill updates\") — or when approving proposals a headless review staged in pending/ (\"approve evolve proposals\", \"review pending proposals\"). For recalling what evolve already knows, use the evolve skill instead.",
       "category": "memory",
       "tags": [
         "memory",
@@ -445,24 +445,24 @@
         "review",
         "overlays"
       ],
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "name": "evolve-status",
       "path": "skills/evolve-status/SKILL.md",
-      "description": "Health check for the evolve learning loop — spool depth, deriver queue, cache age, overlay confidence table, pending proposals.",
+      "description": "Use when inspecting the health of the learning loop, pending proposals, overlay confidence or injection cache age.",
       "category": "memory",
       "tags": [
         "memory",
         "status",
         "observability"
       ],
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "name": "evolve-skills",
       "path": "skills/evolve-skills/SKILL.md",
-      "description": "The library lifecycle pass — audits every skill against usage telemetry, bench history, and lint debt; issues refine/merge/prune/create verdicts and distills new skills from proven successful sessions, eval-gated.",
+      "description": "Use when reviewing the skill library against observed usage, corrections, lint findings or benchmark history.",
       "category": "memory",
       "tags": [
         "memory",
@@ -471,12 +471,12 @@
         "review",
         "distillation"
       ],
-      "version": "0.1.3"
+      "version": "0.1.4"
     },
     {
       "name": "evolve-distill",
       "path": "skills/evolve-distill/SKILL.md",
-      "description": "Distill a repeated, successful multi-step workflow from past sessions into a reusable overlay skill — eval-gated, ≥2-session evidence, human-approved; stages a proposal, never writes a skill directly.",
+      "description": "Use when turning a repeated, successful multi-step workflow from past sessions into a reusable overlay skill.",
       "category": "memory",
       "tags": [
         "memory",
@@ -485,12 +485,12 @@
         "workflow",
         "creation"
       ],
-      "version": "0.1.3"
+      "version": "0.1.4"
     },
     {
       "name": "evolve-map",
       "path": "skills/evolve-map/SKILL.md",
-      "description": "Inventory every skill across tiers (repo/user/plugin), draw the relationships between them (overlaps, complements, composes, supersedes, gaps), recommend augment-vs-build, avoid duplicates, and promote a user skill to the repository.",
+      "description": "Use when mapping skills across project, user and plugin locations, finding overlaps, gaps or opportunities to promote a personal skill.",
       "category": "memory",
       "tags": [
         "memory",
@@ -499,12 +499,12 @@
         "inventory",
         "interoperability"
       ],
-      "version": "0.1.1"
+      "version": "0.1.2"
     },
     {
       "name": "repo-kickstart",
       "path": "skills/repo-kickstart/SKILL.md",
-      "description": "Bootstrap any repo — greenfield or brownfield — into Uhstray's standard development conventions: the README/AGENTS/KICKSTART/ARCHITECTURE doc set, the plans/ tree, the two-store memory init for this repo (.cbmignore + index + bank + charter), a CodeRabbit config, and a ruleset-first branch-protection check. Owns repo scope; machine-scope install is memory-setup. Idempotent, registry-free, and non-destructive.",
+      "description": "Use when bootstrapping an existing or new repository with Uhstray conventions, plans, a code graph and an experience bank.",
       "category": "dev",
       "tags": [
         "dev",
@@ -513,7 +513,7 @@
         "onboarding",
         "memory"
       ],
-      "version": "0.3.4"
+      "version": "0.3.5"
     },
     {
       "name": "markdown-to-pdf",
@@ -566,7 +566,7 @@
     {
       "name": "user-kickstart",
       "path": "skills/user-kickstart/SKILL.md",
-      "description": "Use when the user wants to establish, change, or revert how Claude writes and behaves toward them personally across every project — voice, tone, register, standing preferences and working constraints at user scope rather than in one repo. Writes a delimited, revertible, size-capped block in ~/.claude/CLAUDE.md and routes the reasoning behind it to the hindsight personal bank. User scope: repo CLAUDE.md quality belongs to claude-md-improver, settings.json to update-config.",
+      "description": "Use when establishing, changing or reverting personal writing style and working preferences across projects in Codex or Claude Code.",
       "category": "onboarding",
       "tags": [
         "onboarding",
@@ -577,12 +577,12 @@
         "personalization",
         "hindsight"
       ],
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "fix-memory",
       "path": "skills/fix-memory/SKILL.md",
-      "description": "Use when a memory artifact is in the wrong place and needs moving to the store that owns it — a record flagged by a conformance check, a legacy .claude/memory/ file, a decision buried in a commit body, or notes under plans/. Routes each fact to exactly one home: regenerable structure is deleted (the code graph rebuilds it), ratified decisions become ADRs, deliberation goes to the repo bank, cross-project preferences to personal. One artifact at a time, ask-first, never bulk.",
+      "description": "Use when triaging a misplaced record, legacy memory file, misplaced preference or decision buried in chat, a commit or a plan.",
       "category": "memory",
       "tags": [
         "memory",
@@ -592,7 +592,7 @@
         "hindsight",
         "triage"
       ],
-      "version": "0.1.0"
+      "version": "0.1.1"
     },
     {
       "name": "prune-tests",

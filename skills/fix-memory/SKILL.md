@@ -1,6 +1,6 @@
 ---
 name: fix-memory
-description: Use when a memory artifact is in the wrong place and needs moving to the store that owns it — a record found by a conformance check, a lint failure, a legacy `.claude/memory/` file, a decision buried in a chat log or commit body, notes under `plans/`, or anything surfaced by "this memory is in the wrong store", "migrate this record", "fix our memory layout", "triage these old memories". Migrates one artifact at a time, ask-first, never bulk. Installing or verifying the stores is memory-setup; authoring a new decision is repo-memory.
+description: Use when triaging a misplaced record, legacy memory file, misplaced preference or decision buried in chat, a commit or a plan. Triggers include "this memory is in the wrong store", "migrate this record", "fix our memory layout" and "triage these old memories". For machine setup use memory-setup. For new decisions use repo-memory.
 ---
 
 # fix-memory

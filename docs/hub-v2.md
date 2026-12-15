@@ -21,8 +21,9 @@ bash "$HUHHB_SOURCE/packages/huhhb/bin/hub.sh" init --prompt
 bash .huhhb/packages/huhhb/bin/hub.sh status
 ```
 
-Run from the project root. The installer detects Codex through `.codex/` or
-`.agents/` and Claude Code through `.claude/`. With no signals it targets both.
+Run from the project root. The installer detects Codex through `.codex/`,
+`.agents/`, `AGENTS.md` or `AGENTS.override.md` and Claude Code through
+`.claude/` or `CLAUDE.md`. With no signals it targets both.
 Use `--agents codex`, `--agents claude` or `--agents codex,claude` to specify
 the project's complete target set. Changing it reconciles all installed skills.
 New targets receive their own copies. Shared scripts live in `.huhhb/packages/`.

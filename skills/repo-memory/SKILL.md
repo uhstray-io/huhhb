@@ -5,6 +5,8 @@ description: Use when a decision about this repository's architecture needs reco
 
 # repo-memory
 
+The edit and pull request hooks use Node 22.18+ to check legacy memory edits and process branch journals. The ADR files themselves are plain Markdown.
+
 Owns this repository's **architecture decision records** — their format, numbering,
 indexes and lifecycle — at `plans/architecture/`. Committed to git, reviewable in the PR
 that changes them, readable by anyone who clones with no service running.

@@ -1,6 +1,6 @@
 ---
 name: repo-kickstart
-description: Use when bootstrapping a repository — greenfield or brownfield — into Uhstray's standard development conventions and the two-store memory setup. Idempotent and non-destructive: safe to re-run, never overwrites existing docs. Triggers on "repo kickstart", "bootstrap this repo", "set up our conventions", "conform this repo", "initialize plans and memory", "set up two-store memory here", "index this repo and create its memory bank".
+description: Use when bootstrapping an existing or new repository with Uhstray conventions, plans, a code graph and an experience bank. Triggers include "repo kickstart", "bootstrap this repo", "set up our conventions", "conform this repo", "initialize plans and memory", "set up two-store memory here" and "index this repo and create its memory bank".
 ---
 
 # repo-kickstart

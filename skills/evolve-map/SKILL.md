@@ -1,9 +1,14 @@
 ---
 name: evolve-map
-description: Use when understanding the whole skill ecosystem and how skills relate — inventorying every skill across tiers (repo / user / plugin), drawing relationships between them (overlaps, complements, composes-with, supersedes, gaps), recommending which to augment vs. build, avoiding duplicate skills, or promoting a user skill to the repository ("map the skills", "how do my skills relate", "which skills overlap", "what skill gaps exist", "recommend skill improvements", "promote this skill to the repo"). For one skill's health use evolve-skills; to create one workflow skill use evolve-distill.
+description: Use when mapping skills across project, user and plugin locations, finding overlaps, gaps, duplicate skills or opportunities to promote a personal skill. Triggers include "map the skills", "how do my skills relate", "which skills overlap", "what skill gaps exist", "recommend skill improvements" and "promote this skill to the repo".
 ---
 
 # evolve-map — the skill ecosystem, understood and related
+
+From the project root, use Node 22.18+ for the bundled runtime. For Codex,
+set `EVOLVE_OVERLAY_DIR` and `EVOLVE_USER_SKILLS` to `$HOME/.agents/skills`
+for these commands. For Claude Code the default is `$HOME/.claude/skills`.
+Respect explicit directory overrides. Keep personal overlays outside the project.
 
 `/evolve-skills` judges skills one at a time (is *this* one healthy?).
 `/evolve-map` sees them **together**: what exists across every tier, how they
@@ -21,8 +26,8 @@ the semantic relationships** — the tool only says where to look.
 
 | Tier | Where | Ownership | Change path |
 |---|---|---|---|
-| **repo** | `skills/` | shared, versioned, everyone gets it | PR, human-merged + CI evals |
-| **user** | `~/.claude/skills/*` (incl. `*-local` overlays) | this machine only | overlay patch / direct edit |
+| **repo** | `.agents/skills/` or `.claude/skills/` in a project, `skills/` in the hub | project files | follow repository contribution rules |
+| **user** | `$EVOLVE_USER_SKILLS/*` (incl. `*-local` overlays) | this machine only | overlay patch / direct edit |
 | **plugin** | `~/.claude/plugins/**/skills/*` | upstream-owned | **read-only** — fixes go upstream |
 
 ## Procedure
@@ -59,7 +64,7 @@ the file, don't append — it's the current model, kept current.
 
 **3. Recommend improvements (augment before create).** For each skill worth
 improving, name the concrete change and route it by tier:
-- **repo** skill → propose a patch as a huhhb **PR** (never edit on-device).
+- **repo** skill → propose a source patch following the hub contribution rules.
 - **user** skill / overlay → `overlay.ts patch` (via `/evolve-review`).
 - **plugin** skill → an **upstream** issue/PR; never a local divergence.
 Recommendations without a specific, evidence-backed change are noise — skip them.
@@ -73,8 +78,8 @@ the gap; `/evolve-distill` fills it under the gates.
 
 **5. Promote user → repo.** When a user skill has proven broadly useful and
 belongs to the team, stage a promotion (a user or the agent may initiate it).
-Highest consequence radius, so the fullest gate — body, rationale, and the G1
-eval every repo skill carries:
+Evolve proposals include a body, rationale and example evaluation. This
+requirement belongs to the proposal tool. Hub installation checks are separate.
 
 ```bash
 echo '{"kind":"repo-promotion","name":"<skill>","summary":"promote <skill> to repo",
@@ -86,19 +91,18 @@ echo '{"kind":"repo-promotion","name":"<skill>","summary":"promote <skill> to re
 
 `propose` runs the GR4 poisoning scan on the promoted `content` before it can
 stage (a promoted body is the widest-blast-radius skill write — everyone
-installs it). On approval, `/evolve-map` (or `/evolve-review`) opens the huhhb
-PR: writes `skills/<name>/SKILL.md`, the `marketplace.json` entry, and
-`tests/bench/<name>.json` from the bundled eval — a human merges it. Never
-promote a plugin skill (upstream-owned) or auto-write to the repo.
+installs it). On approval, follow the hub’s `CONTRIBUTING.md` to prepare a package manifest
+and regenerate the catalog. Never promote an upstream plugin or automatically
+write to the source repository.
 
 ## Hard rules
 
-- **Tiers are load-bearing.** Repo = shared/PR-gated; user = local; plugin =
+- **Tiers are load-bearing.** Repo = shared; user = local; plugin =
   read-only. Every recommendation states the tier and its change path; a repo
   or plugin skill is never edited on-device.
 - **Augment before create; never duplicate.** A new skill is justified only by
   a gap the inventory confirms nothing fills. Overlap → merge/augment.
-- **Propose, never write.** Repo PRs and promotions are staged and
+- **Propose, never write.** Source changes and promotions are staged and
   human-approved; the map itself is the only thing this skill writes directly.
 - **The tool points; you judge.** `skill_graph.ts` seeds with structure; the
   relationships and recommendations are your reading of the actual skills.

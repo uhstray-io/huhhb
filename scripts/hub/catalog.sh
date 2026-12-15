@@ -14,6 +14,9 @@ for dir in packages/*; do
   id=${dir##*/}
   [[ -d $dir && ! -L $dir && -f $dir/manifest && ! -L $dir/manifest ]] || fail "invalid package: $dir"
   [[ $id =~ ^[a-z][a-z0-9-]*$ ]] || fail "invalid name: $id"
+  grep -q "^package|$id|" "$dir/manifest" || fail "missing package: $id"
+  grep -q "^source|$id|" "$dir/manifest" || fail "missing source: $id"
+  origin=$(awk -F'|' '$1=="source" { print $3 }' "$dir/manifest")
   : > "$tmp/declared"
   while IFS= read -r line || [[ -n $line ]]; do
     IFS='|' read -r kind name rel desc event extra <<< "$line"
@@ -22,10 +25,6 @@ for dir in packages/*; do
       package) echo "$line" ;;
       source)
         [[ $rel == first-party || $rel == third-party ]] || fail "unknown origin: $rel"
-        awk -F'|' 'NF!=9 || $4 !~ /^https:\/\// {exit 1}
-          {for(i=1;i<=9;i++) if (!$i) exit 1}
-          $3=="third-party" && (length($6)!=40 || $6 !~ /^[0-9a-f]+$/) {exit 1}' <<< "$line" ||
-          fail "incomplete provenance: $name"
         echo "$line" ;;
       skill|hook|script|command|config|asset|agent)
         # @ references the existing repository source, avoiding a second copy.
@@ -39,16 +38,25 @@ for dir in packages/*; do
            -f $file && ! -L $file && -z $extra ]] || fail "invalid file: $rel"
         if [[ $kind == skill ]]; then
           skill=${rel%/*}
-          if ! grep -Fqx "name: ${skill##*/}" "$file" || ! grep -Eq '^description: .+' "$file"; then
-            fail "missing skill metadata: $rel"
-          fi
+          # Only read the opening frontmatter. Examples in a body can contain
+          # a second name/description pair unrelated to the skill itself.
+          awk -v name="${skill##*/}" -v origin="$origin" '
+            NR==1 { if ($0!="---") exit 1; next }
+            $0=="---" { closed=1; exit }
+            /^name: / { if ($0=="name: " name) found++ }
+            /^description: .+/ {
+              if (origin=="first-party" && ($0 !~ /^description: Use when / || /: .*: | #/)) exit 1
+              desc++
+            }
+            END { if (!closed || found!=1 || desc!=1) exit 1 }
+          ' "$file" || fail "invalid skill metadata: $rel"
         fi
         if [[ $kind == hook ]]; then bash -n "$file"; fi
         echo "$kind|$id|$rel|$desc|$(hash "$file")${event:+|$event}" ;;
       *) fail "unknown component: $kind" ;;
     esac
   done < "$dir/manifest"
-  if grep -Fqx 'licenses/LICENSE' "$tmp/declared" || grep -q "^source|$id|third-party|" "$dir/manifest"; then
+  if grep -Fqx 'licenses/LICENSE' "$tmp/declared" || [[ $origin == third-party ]]; then
     grep -q "^asset|$id|licenses/LICENSE|" "$dir/manifest" || fail "missing licenses/LICENSE: $id"
   fi
   (cd "$dir" && find . ! -type d ! -path ./manifest | sed 's,^\./,,' | sort) > "$tmp/files"

@@ -129,7 +129,7 @@ already present. Never rewrite it wholesale — the user may have added entries.
 Preserve their ordering and comments.
 
 **Snapshot before, diff after** — this is a config write like any other, and
-the skill's rule 2 applies to it. Same for the `CLAUDE.md` block in step 6.
+the skill's rule 2 applies to it. Same for the project instructions block in step 6.
 
 ```bash
 cp .cbmignore "$BACKUP_DIR/cbmignore.$(git rev-parse --short HEAD)" 2>/dev/null || true
@@ -366,9 +366,11 @@ uses — that is also what makes the read-routing join work, since memories are
 retrieved by domain concept and a charter in domain terms is findable from a
 graph query that only yielded identifiers.
 
-## 6. Append a project-scoped `CLAUDE.md` section
+## 6. Update the project instructions
 
-Point at the global policy rather than restating it:
+Use the repository’s canonical instructions file. If CLAUDE.md points to
+AGENTS.md, edit AGENTS.md only. Verify the project’s ADR directory before
+substituting the placeholder below. Omit claims about missing artifacts.
 
 ```markdown
 <!-- two-store-memory:start -->
@@ -379,10 +381,10 @@ Point at the global policy rather than restating it:
   stored unchanged, so keep code structure out of it yourself.
 - Structural questions go to the code-graph store; this repo is indexed and has
   a committed artifact at `.codebase-memory/graph.db.zst`.
-- Ratified ADRs live in committed files under `docs/adr/`. Do not use
+- Ratified ADRs live in committed files under `<ADR_DIRECTORY>`. Do not use
   `manage_adr` — it stores them in the disposable index and any code change
   deletes them.
-- Routing rules live in the global `CLAUDE.md` under "TWO-STORE MEMORY
+- Routing rules live in the active global instructions file under "TWO-STORE MEMORY
   ROUTING". Do not restate them here.
 <!-- two-store-memory:end -->
 ```

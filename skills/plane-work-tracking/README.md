@@ -9,10 +9,10 @@ Uhstray.io tracks work in Plane, a self-hosted project tracker that replaced tud
 ## 2. Setup
 
 1. Add the `plane-work-tracking` package with the huhhb manager.
-2. In Claude Code, run `/plane-work-tracking` and ask it to set up Plane work tracking. It shows each change for your approval, then does two things:
-   - It writes a block into `~/.claude/CLAUDE.md`, between BEGIN and END markers, so every session knows the convention. The block also repeats the PR-title rule from section 9, so agents that open pull requests without loading the skill still follow it.
-   - It creates the opt-in marker file `~/.claude/plane-tracking.on`. The session hook stays silent until this marker exists or the environment variable `HUHHB_PLANE` is set to `1`, `true`, `on` or `yes`.
-3. Check that the Plane connection works. Run `claude mcp list` and confirm that `plane` shows as connected.
+2. In your agent, invoke `plane-work-tracking` and ask it to set up Plane work tracking. It shows each change for your approval, then does two things:
+   - It writes a block into the selected agent’s personal instructions, between BEGIN and END markers, so every session knows the convention. The block also repeats the PR-title rule from section 9, so agents that open pull requests without loading the skill still follow it.
+   - The session hook stays silent until this marker exists or the environment variable `HUHHB_PLANE` is set to `1`, `true`, `on` or `yes`.
+3. Check that the Plane connection works. Run `codex mcp list` or `claude mcp list` and confirm that `plane` shows as connected.
 
 The full setup steps are in the Setup section of [SKILL.md](SKILL.md).
 

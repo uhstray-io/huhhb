@@ -1,11 +1,6 @@
 ---
 name: explaining-changes
-description: >
-  Use during implementation to narrate changes as they happen — activates for the session
-  and explains each logical change, each completed plan task, and every change being
-  committed, using brief prose plus simple ASCII diagrams. Triggers on "explain as you go",
-  "narrate changes", "walk me through the changes", "explain what you're doing", and similar.
-  Output is chat/CLI only — nothing is written to files.
+description: Use when asked to explain implementation as it happens, including "explain as you go", "narrate changes", "walk me through the changes", "explain what you’re doing" or a request to explain each change before committing.
 ---
 
 # Explaining Changes
@@ -95,5 +90,5 @@ Full rules in the co-located [`principles.md`](./principles.md). The essentials:
 - **Educate, don't report:** frame the new behavior, not the edit list.
 - **Voice (§7):** identity, voice defaults, patterns, anti-patterns, context shifts, and
   the red flags that precede a vague narration. Precedence — a `VOICE & WORKING PROFILE`
-  block in `~/.claude/CLAUDE.md` outranks §7. `training`
+  block in the active agent’s personal instructions outranks §7. `training`
   overrides everything and you yield.

@@ -41,8 +41,8 @@ esac
 [[ -z $ref || $ref =~ ^[0-9a-f]{40}$ ]] || die 'provide a full commit hash'
 [[ -z $ref || ( $action != remove && $action != status ) ]] || die 'unexpected --ref'
 case $agents in
-  '') [[ ! -d .codex && ! -d .agents ]] || agents=codex
-      [[ ! -d .claude ]] || agents="${agents:+$agents,}claude"
+  '') [[ ! -d .codex && ! -d .agents && ! -f AGENTS.md && ! -f AGENTS.override.md ]] || agents=codex
+      [[ ! -d .claude && ! -f CLAUDE.md ]] || agents="${agents:+$agents,}claude"
       agents=${agents:-codex,claude} ;;
   claude,codex) agents=codex,claude ;;
   codex|claude|codex,claude) ;;
@@ -89,12 +89,16 @@ check_path "$lock"
 : > "$tmp/old"
 if [[ -f $lock ]]; then cp "$lock" "$tmp/old"; fi
 verify() {
-  local kind path digest
+  local kind path digest changed=0
   while IFS='|' read -r kind path digest; do
     [[ $kind == write ]] || continue
     check_path "$path"
-    [[ -f $path && $(hash "$path") == "$digest" ]] || die "local change or missing file: $path"
+    if [[ ! -f $path || $(hash "$path") != "$digest" ]]; then
+      printf 'Local change or missing file: %s\n' "$path" >&2
+      changed=1
+    fi
   done < "$tmp/old"
+  [[ $changed == 0 ]] || die 'resolve the reported differences before proceeding'
 }
 if [[ $action == status ]]; then
   grep -E '^(package|pin|agents)\|' "$tmp/old" || :
@@ -167,7 +171,9 @@ function visit(id,    key,n,a,i,mode) {
         $4 !~ /^(-|[a-z][a-z0-9-]*(,[a-z][a-z0-9-]*)*)$/) fail("invalid package: " id)
     deps[k]=$4
   } else if ($1=="source") {
-    if (NF!=9 || source[k]++) fail("invalid source: " id)
+    if (NF!=9 || source[k]++ || $3 !~ /^(first-party|third-party)$/ ||
+        $4 !~ /^https:\/\// || ($3=="third-party" && (length($6)!=40 || $6 !~ /^[0-9a-f]+$/))) fail("invalid source: " id)
+    for(i=3;i<=9;i++) if(!length($i)) fail("missing source field: " id)
   } else if ($1 ~ /^(skill|hook|script|command|config|asset|agent)$/) {
     original=$0
     if ($3 ~ /^@/) {
@@ -176,10 +182,11 @@ function visit(id,    key,n,a,i,mode) {
     }
     if ($3 !~ /^[a-z][a-z0-9-]*\/[A-Za-z0-9_.\/-]+$/ || $3 ~ /\/[.]|\/\/|\/$/ ||
         !$4 || length($5)!=64 || $5 !~ /^[a-f0-9]+$/) fail("invalid file: " $3)
-    if ($1=="hook" ? (NF!=6 || $6 !~ /^(SessionStart|PreToolUse|PostToolUse|Stop|UserPromptSubmit)(:Bash|:Write,Edit)?$/ || $3 !~ /^hooks\/.*\.sh$/) : NF!=5) fail("invalid component: " $3)
+    if ($1=="hook" ? (NF!=6 || $6 !~ /^(SessionStart|Stop|UserPromptSubmit|(PreToolUse|PostToolUse)(:Bash|:Write,Edit)?)$/ || $3 !~ /^hooks\/.*\.sh$/) : NF!=5) fail("invalid component: " $3)
     if ($1=="agent" && $3 !~ /^agents\/[a-z][a-z0-9-]*\.(md|toml)$/) fail("invalid agent")
     if ($3 ~ /^skills\// && $3 !~ /^skills\/[a-z][a-z0-9-]*\//) fail("invalid skill path")
     if ($1=="skill" && $3 !~ /^skills\/[a-z][a-z0-9-]*\/SKILL.md$/) fail("invalid skill")
+    if ($3 ~ /^skills\/.*\/SKILL.md$/ && $1!="skill") fail("undeclared skill: " $3)
     $0=original
   } else fail("unknown record: " $1)
   rows[k]=rows[k] $0 ORS
@@ -208,7 +215,8 @@ mkdir "$tmp/stage"
 register() {
   local dest=$1 digest=$2
   check_path "$dest"
-  if grep -Fqx "$dest" "$tmp/paths"; then die "duplicate target: $dest"; fi
+  if grep -Fiqx "$dest" "$tmp/paths"; then die "duplicate target: $dest"; fi
+  [[ ! -e $dest || -f $dest ]] || die "expected a regular file: $dest"
   if [[ -e $dest ]] && ! grep -Fqx "write|$dest|$(hash "$dest")" "$tmp/old" &&
      ! grep -Fqx "write|$dest|$(hash "$dest")" "$tmp/shared"; then
     die "unmanaged file already exists: $dest"
@@ -271,8 +279,8 @@ for agent in codex claude; do
   staged="$tmp/stage/$dest"
   mkdir -p "${staged%/*}"
   base="$tmp/$agent.original"
-  if grep -q "^base|$dest|" "$tmp/old"; then
-    IFS='|' read -r _ _ start original < <(grep "^base|$dest|" "$tmp/old")
+  if grep -Fq "base|$dest|" "$tmp/old"; then
+    IFS='|' read -r _ _ start original < <(grep -F "base|$dest|" "$tmp/old")
     [[ $start =~ ^[0-9]+$ ]] || die "invalid settings offset"
     { printf '{'; tail -c "+$start" "$dest"; } > "$base"
     [[ $(hash "$base") == "$original" ]] || die "cannot restore $dest"
@@ -351,7 +359,12 @@ stage_files() {
   done < "$tmp/jobs"
 }
 if [[ $action == update ]]; then stage_files; fi
-cat "$tmp/old" "$tmp/new" "$tmp/shared" > "$tmp/plan"
+{
+  printf '%s\n' "$PWD" "$action" "$names" "$src"
+  hash "$tmp/old"
+  hash "$tmp/new"
+  hash "$tmp/shared"
+} > "$tmp/plan"
 token=$(hash "$tmp/plan")
 if [[ -n $prompt && -z $approval ]]; then
   read -r -p 'Apply this entire plan? [y/N] ' answer || exit 1

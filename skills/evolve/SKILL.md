@@ -5,6 +5,11 @@ description: Use when working with evolve's Honcho-backed cross-session memory �
 
 # evolve — cross-session memory protocol
 
+From the project root, use Node 22.18+ for the bundled runtime. For Codex,
+set `EVOLVE_OVERLAY_DIR` and `EVOLVE_USER_SKILLS` to `$HOME/.agents/skills`
+for these commands. For Claude Code the default is `$HOME/.claude/skills`.
+Respect explicit directory overrides. Keep personal overlays outside the project.
+
 huhhb learns across sessions through [Honcho](https://honcho.dev), a memory
 substrate whose *deriver* turns observation streams into queryable,
 self-healing conclusions. This skill defines how to read from and write to
@@ -31,9 +36,8 @@ never by convenience:
 | Stratum | Truth model | Lives in | Written via |
 |---|---|---|---|
 | **Honcho** (this skill) | *Inferred* — conclusions derived from observed behavior; self-healing, may be wrong | self-hosted or managed Honcho workspace | automatic digests + `observe` below |
-| **repo-memory** | *Decided* — team decisions and conventions, git-audited | `.claude/memory/` | `/repo-memory` |
-| **MemPalace** *(retired 2026-08-01)* | *Collected* — structured knowledge deliberately filed | nexus via MCP | `/memory` — legacy reads only; not a routing target |
-| **Overlay skills** | *Learned procedure* — how to do a task class for this user | `~/.claude/skills/<hub>-local/` | `/evolve-review` |
+| **repo-memory** | *Decided* — ratified architecture decisions, git-audited | `plans/architecture/` | `/repo-memory` |
+| **Overlay skills** | *Learned procedure* — how to do a task class for this user | `$EVOLVE_OVERLAY_DIR/<hub>-local/` | `/evolve-review` |
 
 Why the split matters: a decided fact ("this repo uses uv, never pip")
 written into inferred memory can be *un-learned* by the deriver; an inferred

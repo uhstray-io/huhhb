@@ -5,6 +5,8 @@ description: Use when an orchestrating session has open PRs that need driving fr
 
 # pr-shepherd
 
+Use Git and an authenticated GitHub CLI (`gh`). If GitHub cannot be reached, the merge hook lets the command proceed without verifying review threads. Check them manually before merging.
+
 The terminal step of an orchestrating session's development workflow. Any agent that opens PRs can run it. It begins where that workflow ends — its PRs are open — and finishes with each PR merged through the Merge gate below, its issues closed, its Plane item closed out, its worktree removed, and stale branches janitored.
 
 Shepherding is run by the orchestrating session itself; only fix-work is dispatched. Two kinds of step appear below:
@@ -137,8 +139,7 @@ survives; success logs only on actual deletion.
 
 The runnable script lives in `references/janitor.md`.
 
-Log every deletion (branch + age) and every skipped-unmerged branch via the
-`repo-memory` skill (`.claude/memory/`). **Never janitor a branch outside the
+Report every deletion (branch and age) and every skipped unmerged branch in the session summary. **Never janitor a branch outside the
 `$ORCHESTRATOR_PREFIX/*` namespace, and never force-delete an unmerged branch.**
 
 ## Dry-run — a 3-PR fanout (acceptance narrative)

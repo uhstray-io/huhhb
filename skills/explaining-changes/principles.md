@@ -144,7 +144,7 @@ of an edit verb.** This example is normative, not illustrative.
 
 ### Precedence
 
-A `VOICE & WORKING PROFILE` block in the user's `~/.claude/CLAUDE.md` **outranks
+A `VOICE & WORKING PROFILE` block in the active agent’s personal instructions **outranks
 everything here**. Otherwise §7
 applies. An active `training` session overrides all of it — yield entirely (§6).
 

@@ -1,26 +1,21 @@
 ---
 name: grounding
-description: >
-  Use when a long working session should pause for a grounding checkpoint — fired by the huhhb
-  grounding hook after the configured volume of changed lines (default 2500), or run manually to
-  re-engage with in-flight work before it drifts, such as on returning from a long break. Triggers on
-  "grounding", "/grounding", "grounding checkpoint", "ground the session", "are we still on track",
-  "checkpoint the session". Opt-in via huhhb; off by default.
+description: Use when a long working session should pause for a grounding checkpoint — fired by the huhhb grounding hook after the configured volume of changed lines (default 2500), or run manually to re-engage with in-flight work before it drifts, such as on returning from a long break. Triggers on "grounding", "/grounding", "grounding checkpoint", "ground the session", "are we still on track", "checkpoint the session". Opt-in via huhhb; off by default.
 ---
 
 # Grounding
 
 A periodic, opt-in checkpoint that keeps a long session grounded — four goals: keep track of in-flight
 work, keep changes aligned to the repo's documented principles, improve code quality, and re-confirm
-goals/outcomes. Enable via the huhhb hook (`~/.claude/grounding.on`) or run `/grounding`. The hook only
+goals/outcomes. Set `HUHHB_GROUNDING=1` for the agent or run `/grounding`. The hook only
 *nudges* (best-effort, never forced) — treat a nudge as standing intent and checkpoint at the next pause.
 Mechanics, report template, rationalization table, and red-flags live in **`reference.md`**.
 
 ## Order of operations
 
-1. **First run** — if `~/.claude/grounding.on` has no `lines=` line, offer the changed-line threshold
-   menu: **1000 / 2500 (default) / 5000 / 10000 / custom number**. Persist the choice as `lines=<n>` in
-   that file. A legacy `interval_min=` line is ignored. Skip once configured; manual runs proceed regardless.
+1. **First run** — manual runs do not require configuration. For automatic reminders,
+   offer `HUHHB_GROUNDING_LINES` (default 2500) in the agent environment. Honor existing
+   `~/.claude/grounding.on` marker settings. Persist only if requested.
 2. **Don't hijack** — if the user has a pending request (bug, incident, question), handle it first and
    offer the checkpoint at the next pause.
 3. **Read state, skip no-ops** — gather the work since the baseline the hook named: this session's own commits

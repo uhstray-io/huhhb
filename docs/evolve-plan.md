@@ -477,6 +477,7 @@ through gated proposals).
 Record every evolve change here: date, what changed, roadmap item or
 provenance.
 
+- **2026-12-15** — Updated v2 Evolve guidance for host-specific overlays, optional evaluation and human-controlled package review. Aligned memory routing with the active stores.
 - **2026-12-15** — Bundled the hub authoring reference with Evolve so review and distillation work independently of Superpowers.
 
 - **2026-12-15** — Removed retired package examples from the upstream guidance in `evolve-skills`.

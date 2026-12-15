@@ -1,4 +1,4 @@
-package|grounding|0.1.3|-|Checkpoint long sessions with an optional change-volume reminder
+package|grounding|0.1.4|-|Checkpoint long sessions with an optional change-volume reminder
 source|grounding|first-party|https://github.com/uhstray-io/huhhb|skills/grounding|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|grounding|@skills/grounding/SKILL.md|Checkpoint long sessions with an optional change-volume reminder
 asset|grounding|@skills/grounding/reference.md|Reference for grounding (reference.md)

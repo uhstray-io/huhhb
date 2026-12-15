@@ -1,17 +1,17 @@
 ---
 name: evolve-skills
-description: Use when reviewing the skill library as a whole and driving the skill lifecycle — auditing every hub skill and overlay against usage telemetry, bench history, and lint debt to decide refine/merge/prune/create ("review the skill library", "skill lifecycle pass", "which skills need work", "audit our skills"), or when distilling a new skill from sessions that solved a task class without one ("distill a skill from this", "turn this workflow into a skill"). For session-centric learning (corrections, preferences), use evolve-review instead.
+description: Use when reviewing the skill library against observed usage, corrections, lint findings or benchmark history, including "review the skill library", "skill lifecycle pass", "which skills need work", "audit our skills" and "distill a skill from this". For session-specific learning use evolve-review.
 ---
 
 # evolve-skills — the library lifecycle pass
 
-Where `/evolve-review` learns from *sessions*, this pass manages the *library*:
-every skill is a long-lived asset moving through a lifecycle —
-`create → evaluate → register → reuse → remember → refine/merge/prune` —
-and this skill is the driver that walks the library and issues verdicts.
-Design and evidence: `docs/evolve-plan.md` (adapted from MUSE-Autoskill,
-arXiv:2605.27366 — trajectory-distilled, eval-gated skills beat human-authored
-ones and pay for themselves after ~3 reuses).
+From the project root, use Node 22.18+ for the bundled runtime. For Codex,
+set `EVOLVE_OVERLAY_DIR` and `EVOLVE_USER_SKILLS` to `$HOME/.agents/skills`
+for these commands. For Claude Code the default is `$HOME/.claude/skills`.
+Respect explicit directory overrides. Keep personal overlays outside the project.
+
+Review a library only on request. Separate suggestions for personal overlays
+from proposed changes to package sources.
 
 Paths: `EVOLVE=${CLAUDE_PLUGIN_ROOT:-.huhhb/packages/evolve}/scripts/evolve`; resolve local state with
 `node $EVOLVE/honcho_client.ts status` (honors `XDG_DATA_HOME` — never
@@ -21,7 +21,10 @@ into `pending/` and applies nothing.
 
 ## 1. Inventory — evidence before opinions
 
-Gather, in one pass (all read-only, no LLM calls):
+In a consumer project, run only the bundled Evolve commands. Use the
+three checkout-only lint and trends commands below only in the hub source
+repository. Report missing history as unavailable evidence. No package may
+be flagged for retirement or removed automatically.
 
 ```bash
 node scripts/skill-lint.ts                  # G0 debt: oversized bodies, weak descriptions
@@ -37,19 +40,18 @@ that bench numbers can't see.
 
 ## 2. Per-skill lifecycle verdict
 
-Every skill in `marketplace.json` and every overlay resolves to exactly one:
+Use `catalog.txt` in the hub or the project’s `.huhhb/manifest.lock`. Where the evidence supports a conclusion, choose one verdict per skill. Report insufficient evidence separately.
 
 | Verdict | Evidence that earns it | Action |
 |---|---|---|
 | `healthy` | used, no correction pressure, bench stable, lint clean | nothing — most skills, most passes |
-| `refine` | recurring corrections after use, bench regression, grandfathered lint debt, stale upstream sync | patch proposal with the signal quoted; hub skills → PR, overlays → `overlay.ts patch` |
+| `refine` | recurring corrections after use, bench regression, grandfathered lint debt, stale upstream sync | patch proposal with the signal quoted; hub skills → source proposal, overlays → `overlay.ts patch` |
 | `merge` | overlapping descriptions (lint S5 near-misses) or the same task class split across skills | judge on four axes (R2): job-to-be-done, deliverable type, hard constraints, tools/workflow — merge only when the same capability remains after removing instance details; **an unsafe merge degrades to keeping both skills separate** (`healthy`, no merge), and low-confidence judgment falls back to the structural overlap score. One general variant absorbs; others → archive proposal |
-| `prune` | ~60 days unused AND confidence < 0.3, or consistently failing | archive proposal (never delete; pinned exempt) |
+| `prune` | the user explicitly selects an unpinned personal overlay for review | propose archiving the overlay only |
 | `create` | see creation protocol below | scaffold + eval + register |
 
 Verdicts route through the existing machinery: interactive = show the exact
-diff, apply on approval; headless = `propose` only. Hub-skill changes are
-**always** a PR a human merges, whatever the mode.
+diff, apply on approval; headless = `propose` only. Keep hub package decisions with the maintainer.
 
 ## 3. Creation — hand off to /evolve-distill
 
@@ -86,15 +88,9 @@ verdicts: healthy=<n> refine=<n> merge=<n> prune=<n> create=<n>
   `.huhhb/packages/evolve/references/skill-authoring.md` names which layer proves
   each property — turning "feels bloated" into S6/S12 and "never fires" into a
   bench row.
-- **A refinement ships only if it is not worse than what it replaces** —
-  `skill-bench.ts <skill> --battle`, pairwise against the champion. Absolute
-  scores drift across judge-model versions and cannot answer it. Below the
-  sample floor, report the tally and declare nothing.
-- Hub skills are read-only on-device; every hub change is a PR (consequence
-  radius gates promotion — device: automatic, overlay: user approval, hub:
-  human merge + CI evals).
-- Archive, never delete. Pinned skills are exempt from merge/prune, never
-  from refinement.
+- Keep installed packages intact. Route source proposals through the hub’s
+  `CONTRIBUTING.md`. Behavioral benchmarks are optional. Never infer a
+  retirement decision from telemetry, inactivity or benchmark results.
 - Propose third-party skill changes upstream. Preserve the published source in the hub.
 - Verdicts need evidence you can quote (journal line, bench row, lint code).
   A library pass that "finds" work without receipts is inventing it —

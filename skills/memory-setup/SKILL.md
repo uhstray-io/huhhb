@@ -1,6 +1,6 @@
 ---
 name: memory-setup
-description: Use when installing, repairing, or verifying the two-store agent-memory architecture on a machine — a code-graph store (codebase-memory-mcp) for structural truth plus an experience store (Hindsight) for decisions and outcomes. Triggers on "set up two-store memory", "install codebase-memory-mcp", "install hindsight", "configure the memory stores on this machine", "verify my two-store setup", and on symptoms: both MCP servers show connected but none of their tools are callable, recall returns nothing useful while everything reports healthy, the code graph never self-indexes or stays empty, retains report accepted but never land, the routing policy is not loading. Machine scope — per-repo bootstrap is repo-kickstart; general memory health is memory-onboarding.
+description: Use when installing, repairing or verifying codebase-memory-mcp and Hindsight on a machine, setting up two-store memory, checking memory health, diagnosing unreachable tools or missing records, or investigating why the graph does not index or routing rules do not load.
 ---
 
 # memory-setup
@@ -22,6 +22,17 @@ one job. This skill also answers **"is my memory set up right?"** — health and
 verification are Phase 5, not a separate skill. Honcho is out of scope.
 No store here has two owners; if a reader has to guess which skill is
 authoritative for one, that is a defect.
+
+## Host-specific steps
+
+Apply the reference to the host the user selected. For Claude Code, use its
+configured home and settings. For Codex, resolve `CODEX_HOME` (default
+`~/.codex`), inspect the active configuration and instructions, and verify
+both MCP servers through the active client. Use the server's supported
+environment settings for the containment variable. Never put Claude JSON
+into TOML. If the host lacks custom commands, run the bundled
+`memory-init-template.md` directly when asked. Keep the rollback note in
+the selected agent's home. Do not write another agent's files without approval.
 
 ## Three rules that outrank convenience
 
@@ -61,7 +72,7 @@ Batching a gate into an end-of-run report is skipping it.
 | Set this | Ships as | Cost of skipping |
 | -------- | -------- | ---------------- |
 | `auto_index true` | **`false`** | nothing ever self-indexes; the store stays permanently empty |
-| `CBM_ALLOWED_ROOT` in the shell profile **and** `settings.json` `env` | unset — and unset means **no containment at all** | containment silently absent in the desktop app and IDE extensions, which is where subagents run. Missing or mismatched in any runtime: **stop setup**, do not proceed unprotected |
+| `CBM_ALLOWED_ROOT` in the shell profile and the active agent’s server environment | unset — and unset means **no containment at all** | containment silently absent in the desktop app and IDE extensions, which is where subagents run. Missing or mismatched in any runtime: **stop setup**, do not proceed unprotected |
 | `HINDSIGHT_API_HOST=127.0.0.1` + the UI host flag | **`0.0.0.0`** | memory store on the LAN; the control plane has no API key |
 | DB port pinned, e.g. `pg0://hindsight:55432` | 5432 | connects to your *other* Postgres: `role "hindsight" does not exist` |
 | extraction mode `verbatim` | `concise` | rejected alternatives silently dropped — the content that justifies this store existing |

@@ -20,6 +20,19 @@ The v1 catalog and plugin metadata remain inputs to legacy tests. Marketplace
 registration and tag automation are archived under `docs/legacy/`. Do not
 follow the v1 installation or release checklist for v2 packages.
 
+## Maintaining the v2 catalog
+
+When a maintainer asks for an upstream review, read each package's source
+record. Compare the pinned revision with the requested upstream revision,
+including supporting files, licenses, commands and hook triggers. Summarize
+the differences and ask which imports to prepare before changing the files.
+Follow the recorded retrieval steps, update attribution and pins, bump each
+affected package and regenerate the catalog. Only a human maintainer decides
+whether to retire a package. Keep historical snapshots accessible.
+
+Run the checks in [the Bash guide](docs/hub-v2.md). The marketplace release
+and evaluation procedures below apply only to legacy maintenance.
+
 ## Primary Role
 
 You are maintaining a **skills marketplace**. Your job is to author, improve,

@@ -1,4 +1,4 @@
-package|evolve|0.1.2|-|Run the Honcho memory workflow and session hooks with Node 22.18+
+package|evolve|0.1.3|-|Run the Honcho memory workflow and session hooks with Node 22.18+
 source|evolve|first-party|https://github.com/uhstray-io/huhhb|skills/evolve|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|evolve|@skills/evolve/SKILL.md|Run the Honcho memory workflow and session hooks with Node 22.18+
 hook|evolve|@hooks/evolve-inject.sh|Load cached context when configured|SessionStart

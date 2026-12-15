@@ -1,22 +1,34 @@
 ---
 name: user-kickstart
-description: Use when the user wants to establish, change, or revert how Claude writes and behaves toward them personally across every project — their own voice, tone, register, standing preferences and working constraints at the user level rather than in any one repo. Triggers on "set up how you talk to me", "establish my voice preferences", "configure my global CLAUDE.md", "how should you communicate with me", "I want you to always write like this", "stop writing like that", "change my personal preferences", and on symptoms: the same correction repeated across unrelated projects, output that reads generic or AI-written, a user-level CLAUDE.md that has grown unreadable or contradicts itself. User scope — repo CLAUDE.md quality is claude-md-improver; session learnings are /revise-claude-md; settings.json is update-config.
+description: Use when establishing, changing or reverting personal writing style and working preferences across projects in Codex or Claude Code, including "set up how you talk to me", "establish my voice preferences", "configure my global CLAUDE.md", "configure my global AGENTS.md", "change my personal preferences" or repeated corrections across projects.
 ---
 
 # user-kickstart
 
 Establish the user's **voice-and-goals profile** at user scope: a delimited, revertible,
-size-capped block in `~/.claude/CLAUDE.md`, plus the reasoning behind it in the hindsight
+size-capped block in the selected personal instructions file, plus the reasoning behind it in the hindsight
 `personal` bank. One bootstraps a repo (`repo-kickstart`); this one bootstraps the person.
 
-**Scope.** This skill owns **user scope** — `~/.claude/CLAUDE.md` and the `personal`
-bank. It writes nowhere else. Hand off rather than absorbing:
+## Select the personal file
+
+Use the agent the user named, defaulting to the current agent. For Codex, resolve
+`CODEX_HOME` (default `~/.codex`) and use its `AGENTS.md`. A nonempty
+`AGENTS.override.md` takes precedence. If present, explain the conflict and
+ask which file should hold the profile. For Claude Code, use `CLAUDE.md` in
+`CLAUDE_CONFIG_DIR` (default `~/.claude`). Show the resolved path.
+Never edit a project's files here. Only update both agents when requested,
+with a separate diff and backup per file. Store shared rationale once.
+
+If Hindsight is unavailable, offer a file-only update. Report omitted bank
+work and keep the rationale out of the file. Do not provision a service.
+
+## Other requests
 
 | Ask | Owner |
 | --- | ----- |
-| Repo or project CLAUDE.md quality, coverage, audit | `claude-md-management:claude-md-improver` |
-| Fold this session's learnings into a repo file | `/revise-claude-md` |
-| settings.json, hooks, permissions, env vars | `update-config` |
+| Project instructions or repository conventions | Read the project’s own AGENTS.md or CLAUDE.md |
+| Fold this session's learnings into a repo file | Use the repository’s documented process |
+| Personal agent configuration | `onboarding` if installed |
 | Installing or repairing the memory stores | `memory-setup` |
 
 If the request is about a *repository's* instructions, say so and route. Do not start
@@ -43,7 +55,7 @@ any other managed block — and is out of contract.
 
 | # | Phase | Gate |
 | - | ----- | ---- |
-| 0 | Read `~/.claude/CLAUDE.md`, detect existing markers, recall from `personal` | Markers already there? Show what is in force **before** asking anything |
+| 0 | Read the selected file if present, detect existing markers, recall from `personal` | Markers already there? Show what is in force **before** asking anything |
 | 1 | Interview — ten questions, one per message, destination tagged at capture | Never mine artifacts first; a new intention has no git history |
 | 2 | Draft the block and the retain paragraphs | **STOP** — over 60 lines, prune with the user; never write oversized |
 | 3 | Evidence audit of the draft against real artifacts | Report what you sampled **and what you could not reach** |
@@ -67,7 +79,7 @@ interview so a preference the user has never practised can still be stated.
 ## Red flags — STOP
 
 - About to write without having shown a diff **in this session**
-- About to write without having reported a backup path
+- About to write without reporting a backup path or identifying a new file
 - About to touch a byte outside your own markers
 - Rendering a block over sixty lines, or planning to "trim it later"
 - Putting a *reason* in the file, or a *directive* only in the bank

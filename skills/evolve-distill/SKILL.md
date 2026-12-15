@@ -5,6 +5,11 @@ description: Use when turning a repeated, successful multi-step workflow from pa
 
 # evolve-distill — a proven workflow becomes a skill, safely
 
+From the project root, use Node 22.18+ for the bundled runtime. For Codex,
+set `EVOLVE_OVERLAY_DIR` and `EVOLVE_USER_SKILLS` to `$HOME/.agents/skills`
+for these commands. For Claude Code the default is `$HOME/.claude/skills`.
+Respect explicit directory overrides. Keep personal overlays outside the project.
+
 This is evolve's answer to autoskill-style skill creation
 (`docs/evolve-plan.md`): distill a *successful multi-step workflow*
 into a reusable skill — but behind every evolve gate. The difference that

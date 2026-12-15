@@ -40,5 +40,4 @@ while read -r branch oid ts; do
 done
 ```
 
-Log every successful deletion (branch + age) to repo-memory via the
-`repo-memory` skill's save flow.
+Include branch names and ages for successful deletions in the session summary.

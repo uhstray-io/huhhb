@@ -33,7 +33,11 @@ contain pipes or line breaks. All components target the project's agents.
 | `hook` | Name, `hooks/FILE.sh`, description, event with optional matcher |
 | `agent` | Name, `agents/NAME.md` for Claude or `agents/NAME.toml` for Codex, description |
 
-Skills use `skills/NAME/SKILL.md`. Hooks run through Bash on SessionStart,
+Skills use `skills/NAME/SKILL.md`. For first-party skills, put the skill name
+and a single-line description beginning with “Use when” in YAML frontmatter.
+Document any additional runtime tools in the skill and its package summary.
+
+Hooks run through Bash on SessionStart,
 UserPromptSubmit, PreToolUse, PostToolUse or Stop. Use `:Bash` or `:Write,Edit`
 on tool events to restrict the matching tools. List supporting files
 individually. Paths are relative to the package. Prefix existing shared

@@ -1,11 +1,6 @@
 ---
 name: explaining-plans
-description: >
-  Use when augmenting or explaining a plan, spec, design, or RFC document — enriches the
-  document in place with decision criteria, cited source context, target-outcome framing,
-  and prose-introduced mermaid diagrams. Triggers on "explain the plan", "add rationale",
-  "why did we choose", "cite the sources", "augment this spec", "add diagrams to the design",
-  and similar requests to explain the reasoning behind an existing plan.
+description: Use when augmenting or explaining a plan, spec, design, or RFC document — enriches the document in place with decision criteria, cited source context, target-outcome framing, and prose-introduced mermaid diagrams. Triggers on "explain the plan", "add rationale", "why did we choose", "cite the sources", "augment this spec", "add diagrams to the design", and similar requests to explain the reasoning behind an existing plan.
 ---
 
 # Explaining Plans

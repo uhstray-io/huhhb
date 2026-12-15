@@ -1,6 +1,6 @@
 ---
 name: plane-work-tracking
-description: Use when starting, picking up, finishing, or switching Plane work items in a repo that has a Plane project; when new work is discovered mid-task and must be tracked; when a session needs to know which Plane module its worktree works on; or when setting up Plane work tracking in a Claude config. Not for driving an open PR to merge — use pr-shepherd for that.
+description: Use when starting, picking up, finishing, or switching Plane work items in a repo that has a Plane project; when new work is discovered mid-task and must be tracked; when a session needs to know which Plane module its worktree works on; or when setting up Plane work tracking for Codex or Claude Code. Not for driving an open PR to merge — use pr-shepherd for that.
 ---
 
 # Plane work tracking
@@ -16,11 +16,11 @@ when a teammate asks why a convention exists.
 
 Run when asked to "set up Plane work tracking". Show every change before writing it.
 
-- [ ] `claude mcp list` shows `plane` connected. If not, stop: the Plane MCP server must be added first.
+- [ ] Check the active host for a connected Plane server using `codex mcp list` or `claude mcp list`. If not, stop: the Plane MCP server must be added first.
 - [ ] `member me` (Plane MCP) returns your user. Never hard-code a member id; resolve it per session.
-- [ ] Back up `~/.claude/CLAUDE.md`, then add the block below between its own markers. Replace an
+- [ ] Resolve the active personal instructions file (Codex `$CODEX_HOME/AGENTS.md`, default `~/.codex/AGENTS.md`, respecting an active `AGENTS.override.md`; Claude Code `~/.claude/CLAUDE.md` or its configured equivalent). Back it up if present, then add the block below between its own markers. Replace an
       existing copy of the block; never touch the rest of the file. Show the diff, write on approval.
-- [ ] `touch ~/.claude/plane-tracking.on` — turns on the huhhb SessionStart hook that reports the
+- [ ] Set `HUHHB_PLANE=1` in the agent environment or use the existing Claude marker `~/.claude/plane-tracking.on`. This enables the huhhb SessionStart hook that reports the
       worktree's binding and any open claim.
 
 ```markdown

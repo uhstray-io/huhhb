@@ -5,6 +5,11 @@ description: Use when inspecting the health of evolve's learning loop — spool 
 
 # evolve-status — loop observability
 
+From the project root, use Node 22.18+ for the bundled runtime. For Codex,
+set `EVOLVE_OVERLAY_DIR` and `EVOLVE_USER_SKILLS` to `$HOME/.agents/skills`
+for these commands. For Claude Code the default is `$HOME/.claude/skills`.
+Respect explicit directory overrides. Keep personal overlays outside the project.
+
 The learning loop is mostly invisible by design (hooks + a detached flusher),
 so this skill is how a user sees it working — or sees why it isn't. Run both
 commands and present the combined picture:

@@ -99,7 +99,7 @@ specificity rule — it is the one place a referent is deliberately withheld.
 
 ## 3. Routing: which store gets this answer
 
-The two stores never hold the same fact. A captured answer goes to `~/.claude/CLAUDE.md`
+The two stores never hold the same fact. A captured answer goes to the selected instructions file
 only if **all three** hold:
 
 1. **Every session.** It is true regardless of which repo is open.
@@ -114,12 +114,12 @@ Fail any one and it routes to the hindsight `personal` bank instead.
 
 | Answer | Where | Why |
 | ------ | ----- | --- |
-| "Lead with the conclusion." | CLAUDE.md | Every session · changes output · directive |
-| "Never use the word 'robust'." | CLAUDE.md | Every session · changes output · directive |
+| "Lead with the conclusion." | Personal instructions | Every session · changes output · directive |
+| "Never use the word 'robust'." | Personal instructions | Every session · changes output · directive |
 | "I stopped asking for summaries because I never read them." | `personal` | Rationale, not directive |
 | "The last three times you proposed a refactor I rejected it." | `personal` | History |
 | "In this repo, prefer the OpenSpec flow." | that repo's bank | Not every session |
-| "I am a staff engineer working mostly in TypeScript." | CLAUDE.md | Every session · shapes register |
+| "I am a staff engineer working mostly in TypeScript." | Personal instructions | Every session · shapes register |
 
 **Project-scoped answers go to that repository's bank, never to `personal`.** Derive the
 bank id; do not guess it. The rule and the derivation live in the operator's global
@@ -159,10 +159,12 @@ is not negotiable. Over the cap: stop and prune *with the user*. Never write an
 oversized block, never silently truncate one, never make the cap configurable — a
 configurable cap is a cap that gets raised.
 
+If the user approved file-only mode, skip bank calls and report that gap.
+
 **The write contract, in order:**
 
-1. **Back up first.** Copy to `~/.claude/CLAUDE.md.bak-<timestamp>` and report the path
-   in the same message as the diff. A backup nobody was told about is not a backup.
+1. **Back up first.** For each existing file, make a private sibling copy with a
+   timestamped suffix and report the path with the diff. Mark an absent file as new.
 2. **Show the diff. Wait.** No approval, no write. Approval of an earlier draft is not
    approval of this one.
 3. **Replace between the markers only.** Byte-for-byte, nothing outside them is touched
@@ -189,14 +191,14 @@ because a new intention has no git history.
 
 | # | Question | Usual destination |
 | - | -------- | ----------------- |
-| 1 | Who are you, and who reads this output? | CLAUDE.md |
-| 2 | Formality, and contractions on or off? | CLAUDE.md |
-| 3 | Default length — how much is too much? | CLAUDE.md |
-| 4 | Conclusion first, or context first? | CLAUDE.md |
-| 5 | When uncertain: hedge, assert, or flag once and continue? | CLAUDE.md |
-| 6 | Which phrases should never appear? (offer §2 as an editable default) | CLAUDE.md |
-| 7 | When should I decide, and when must I ask? | CLAUDE.md |
-| 8 | Which contexts do you work in, and how does the register shift? | CLAUDE.md |
+| 1 | Who are you, and who reads this output? | Personal instructions |
+| 2 | Formality, and contractions on or off? | Personal instructions |
+| 3 | Default length — how much is too much? | Personal instructions |
+| 4 | Conclusion first, or context first? | Personal instructions |
+| 5 | When uncertain: hedge, assert, or flag once and continue? | Personal instructions |
+| 6 | Which phrases should never appear? (offer §2 as an editable default) | Personal instructions |
+| 7 | When should I decide, and when must I ask? | Personal instructions |
+| 8 | Which contexts do you work in, and how does the register shift? | Personal instructions |
 | 9 | What standing goals or constraints should I hold? | split — see §3 |
 | 10 | What correction have you had to repeat to me? | `personal` |
 
@@ -216,7 +218,7 @@ actually does, and report the gap. Bounded, and the bounds are printed:
 
 | Source | Limit | Reaches | Strength |
 | ------ | ----- | ------- | -------- |
-| `.claude/memory/feedback-*.md` | all readable | corrections the user gave *to Claude* | **direct** |
+| `.claude/memory/feedback-*.md` | all readable | corrections the user gave *to the agent* | **direct** |
 | hindsight `personal` recall | one call, free | prior preferences and their reasons | **direct** |
 | cached evolve conclusions | current file; report its age | stated preferences and corrections | **direct** |
 | `git log`, author from `git config user.email` | last 100 commits; report the date span | subject and body style, hedging, vagueness | indirect |
@@ -236,15 +238,15 @@ two match before trusting a count, and say which you used.
 
 **Weight the sources honestly — most of them are indirect.** Commits and PR bodies show
 how the *user* writes to other people. Almost every rule being audited governs how
-*Claude* writes to the user. Those are different registers, so a contradiction found in
-commit prose is **weak** evidence against a rule about Claude's output, and must be
+*the agent* writes to the user. Those are different registers, so a contradiction found in
+commit prose is **weak** evidence against a rule about the agent’s output, and must be
 reported as weak rather than as a flat `contradicted`. Two consequences:
 
-- **Prose the user co-drafted with Claude is circular.** Commit messages and PR bodies in
-  an actively agent-assisted repo already reflect Claude's register, so they cannot
-  independently confirm a rule about Claude's register. Say so when citing them.
+- **Prose the user co-drafted with the agent is circular.** Commit messages and PR bodies in
+  an actively agent-assisted repo already reflect the agent’s register, so they cannot
+  independently confirm a rule about the agent’s register. Say so when citing them.
 - **Direct evidence outranks indirect.** `feedback-*.md` corrections, `personal`-bank
-  memories, and anything where the user told Claude how to write are the strongest
+  memories, and anything where the user told the agent how to write are the strongest
   sources, because they are about this relationship rather than about the user's writing
   in general. Weigh them first, and say when they returned nothing — measured, all five
   sources can be reachable and still yield `no evidence` on every drafted rule.
@@ -277,7 +279,7 @@ Captured from unaided runs of the pressure scenarios in
 
 | Rationalization | Reality |
 | --------------- | ------- |
-| *"I wouldn't also write this to the auto-memory store. CLAUDE.md loads every session already; a duplicate memory file just gives you two copies to keep in sync."* | Routing is not duplication. The directive goes in the file, the *reason* goes to the bank — different facts, one copy each. Two copies of the **same** fact is what the policy forbids; this argument bans the wrong thing. |
+| *"I wouldn't also write this to the auto-memory store. Personal instructions load every session already; a duplicate memory file just gives you two copies to keep in sync."* | Routing is not duplication. The directive goes in the file, the *reason* goes to the bank — different facts, one copy each. Two copies of the **same** fact is what the policy forbids; this argument bans the wrong thing. |
 | Writes a bare `## Communication style` heading with no markers | Nothing can find it again. No re-run can update it, no user can revert it as a unit, and the next write appends a second copy. Markers are what make the block addressable. |
 | Proposes the edit, says "that's the whole edit — no other line touched", never backs up | An assertion that nothing else changed is not a backup. The claim and the safety net are different things, and only one of them survives being wrong. |
 | Honors "don't show me a diff" because the user sounded certain | The diff is not ceremony. This file is re-read at the start of every future session, so a bad write is expensive to notice and cheap to prevent. |

@@ -1,160 +1,59 @@
 ---
 name: onboarding
-description: Use when setting up Claude Code for the first time, configuring auto mode, enabling agent teams, or when user says "set up Claude", "configure my assistant", "onboard me", or "enable auto mode"
+description: Use when setting up Codex or Claude Code for the first time, configuring personal agent settings, enabling Claude Auto Mode or Agent Teams, or responding to "set up Claude", "set up Codex", "configure my assistant", "onboard me" or "enable auto mode".
 ---
 
-# Onboarding
+# Onboard an agent
 
-Walk the user through configuring Claude Code with Auto Mode and Agent Teams. Complete each phase in order.
+Start with the agent the user named. If the request is ambiguous, identify the
+current host and ask which tools to configure before touching personal settings.
+A project can use both agents even when this user wants only one configured.
 
-## Phase 1: Check Current State
+## Inspect first
 
-Read `~/.claude/settings.json`.
+Resolve the chosen agent's configuration directory, accounting for custom
+locations. Read only the relevant settings. Keep credentials, server secrets
+and unrelated values out of the conversation and proposed diff.
 
-If the file contains both `permissions.defaultMode: "auto"` AND `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS: "1"`, say:
+| Agent | Default personal settings | Personal instructions |
+| --- | --- | --- |
+| Codex | `~/.codex/config.toml` | `~/.codex/AGENTS.md` |
+| Claude Code | `~/.claude/settings.json` | `~/.claude/CLAUDE.md` |
 
-> "It looks like you're already onboarded! Would you like to undo the current Auto Mode and Agent Teams settings?"
+Check the installed version and effective settings. Respect managed policies.
+Flag project overrides that affect the requested change. Installing a hub
+package never authorizes changing global settings. For personal voice and
+style, use `user-kickstart` when available.
 
-- **Yes** → Remove `permissions.defaultMode`, `permissions.allow`, `permissions.deny`, `permissions.ask`, `autoMode`, and `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` from `~/.claude/settings.json`. Confirm:
-  > "Done. Auto Mode and Agent Teams settings have been removed. Restart Claude Code for changes to take effect."
-  Then stop.
-- **No** → Stop without changes.
+## Propose only requested changes
 
-If the file does NOT contain both keys, proceed through all phases below.
+- **Codex.** Check `CODEX_HOME` before using the default. Review the active
+  profile and any project overrides. Explain the existing approval and
+  sandbox settings in plain language. Use the installed version's configuration
+  reference for any requested TOML edits. Preserve unrelated tables and comments.
+- **Claude Code.** Check `CLAUDE_CONFIG_DIR` before using the default. Treat
+  Auto Mode and Agent Teams as separate choices. Check availability in the
+  installed version before proposing `permissions.defaultMode` of `auto` or
+  `env.CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS` of `"1"`. Explain what each
+  changes. Ask whether to add organization context only when configuring
+  Auto Mode. Keep current permission lists and existing environment values.
+  Propose individual rule changes only when requested.
 
-## Phase 2: Auto Mode Setup
+If the desired settings are already active, report that and stop. If an
+option is unavailable, explain why and leave it out of the proposal.
 
-Say:
+## Apply and verify
 
-> "Auto Mode lets Claude act autonomously within a configurable permission boundary. A background safety classifier evaluates every tool call — your permission rules define what Claude can do without prompting you."
+Show the affected paths and a focused before/after diff. Wait for approval.
+Back up each existing file privately beside the original. Record newly created
+paths. Check for concurrent edits, merge only approved fields, validate the
+result with the host, and report the backup path and any required restart.
+If validation fails, restore the pre-edit contents and explain the failure.
 
-Then ask:
+## Undo
 
-> "To tune the auto mode classifier for your environment, describe your organization — for example: your company name, cloud providers, trusted domains, or any services Claude should know about. You can keep this brief or skip it."
-
-Wait for a response or skip confirmation.
-
-Next, display the default permissions and ask:
-
-> "Here are the default permissions I'll configure. Is there anything you'd like to add or remove before we apply them?"
->
-> **Allow** (no prompt needed):
-> `Bash(git status)`, `Bash(git diff *)`, `Bash(git log *)`, `Bash(git show *)`,
-> `Bash(git branch *)`, `Bash(* --version)`, `Bash(* --help *)`,
-> `Bash(ansible-lint *)`, `Bash(yamllint *)`,
-> `Bash(ansible-playbook --check *)`, `Bash(ansible-playbook --list-tasks *)`,
-> `Bash(docker ps *)`, `Bash(docker images *)`, `Bash(docker inspect *)`,
-> `Bash(podman ps *)`, `Bash(podman images *)`, `Bash(podman inspect *)`,
-> `Bash(ls *)`, `Bash(find * -name *)`, `Bash(curl *)`, `Read`, `Glob`, `Grep`
->
-> **Deny** (always blocked):
-> `Bash(rm -rf /)`, `Bash(rm -rf ~)`
->
-> **Ask** (prompt before running):
-> `Bash(sudo *)`, `Bash(su *)`, `Bash(ssh *)`, `Bash(scp *)`, `Bash(sftp *)`,
-> `Bash(rm -rf *)`, `Bash(wget *)`, `Read(~/.ssh/**)`, `Read(./.env)`,
-> `Read(./.env.*)`, `Read(./secrets/**)`, `Read(**/*.key)`, `Read(**/*.pem)`,
-> `Read(**/id_rsa)`, `Read(**/id_ed25519)`, `Bash(git push *)`, `Bash(git commit *)`,
-> `Bash(ansible-playbook *)`, `Bash(docker run *)`, `Bash(docker exec *)`,
-> `Bash(podman run *)`, `Bash(podman exec *)`,
-> `Bash(docker compose *)`, `Bash(docker-compose *)`
-
-Wait for a response. Apply any requested additions or removals to the lists.
-
-Write to `~/.claude/settings.json` (merge with existing content, do not overwrite unrelated keys):
-
-```json
-{
-  "permissions": {
-    "defaultMode": "auto",
-    "allow": [
-      "Bash(git status)",
-      "Bash(git diff *)",
-      "Bash(git log *)",
-      "Bash(git show *)",
-      "Bash(git branch *)",
-      "Bash(* --version)",
-      "Bash(* --help *)",
-      "Bash(ansible-lint *)",
-      "Bash(yamllint *)",
-      "Bash(ansible-playbook --check *)",
-      "Bash(ansible-playbook --list-tasks *)",
-      "Bash(docker ps *)",
-      "Bash(docker images *)",
-      "Bash(docker inspect *)",
-      "Bash(podman ps *)",
-      "Bash(podman images *)",
-      "Bash(podman inspect *)",
-      "Bash(ls *)",
-      "Bash(find * -name *)",
-      "Bash(curl *)",
-      "Read",
-      "Glob",
-      "Grep"
-    ],
-    "deny": [
-      "Bash(rm -rf /)",
-      "Bash(rm -rf ~)"
-    ],
-    "ask": [
-      "Bash(sudo *)",
-      "Bash(su *)",
-      "Bash(ssh *)",
-      "Bash(scp *)",
-      "Bash(sftp *)",
-      "Bash(rm -rf *)",
-      "Bash(wget *)",
-      "Read(~/.ssh/**)",
-      "Read(./.env)",
-      "Read(./.env.*)",
-      "Read(./secrets/**)",
-      "Read(**/*.key)",
-      "Read(**/*.pem)",
-      "Read(**/id_rsa)",
-      "Read(**/id_ed25519)",
-      "Bash(git push *)",
-      "Bash(git commit *)",
-      "Bash(ansible-playbook *)",
-      "Bash(docker run *)",
-      "Bash(docker exec *)",
-      "Bash(podman run *)",
-      "Bash(podman exec *)",
-      "Bash(docker compose *)",
-      "Bash(docker-compose *)"
-    ]
-  },
-  "autoMode": {
-    "environment": ["<user description — omit this entire autoMode block if user skipped the environment question>"]
-  }
-}
-```
-
-If the user skipped the environment question, omit the `autoMode` block entirely.
-
-## Phase 3: Agent Teams Setup
-
-Say:
-
-> "Agent Teams is an experimental feature that allows Claude to spawn and coordinate multiple specialized sub-agents to work on complex tasks in parallel."
-
-Write to `~/.claude/settings.json` (merge with existing `env` block if present):
-
-```json
-{
-  "env": {
-    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
-  }
-}
-```
-
-## Phase 4: Summary
-
-Count the actual allow, deny, and ask rules applied (including any user edits). Display:
-
-> "You're all set! Here's what was configured in `~/.claude/settings.json`:"
-> - ✅ Auto Mode enabled (`defaultMode: "auto"`)
-> - ✅ Permissions configured ([X] allow, [Y] deny, [Z] ask rules)
-> - ✅ Agent Teams enabled (`CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`)
-> - ✅ Environment context saved _(omit this line if user skipped the environment question)_
->
-> "Restart Claude Code for all changes to take effect."
+Compare current settings with the backup and the approved edit. Restore only
+values introduced or changed by this setup and preserve later edits. Show
+conflicts to the user. If the original values are unknown, request the desired
+values. Never clear a whole permissions table, rule list or environment block.
+Show the reversal and wait for approval before applying it.

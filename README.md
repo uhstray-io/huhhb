@@ -5,16 +5,34 @@ with an explicit command. Ordinary requests like “install pstack” leave
 the hub idle, even after a search. Your agent runs the manager
 and shows you a plan. You choose what goes into the project.
 
-## Get the hub
+## Install the hub
 
-Once v2 is published on the default branch, ask your agent:
+On macOS or Linux, run the two commands for your agent in a terminal.
+If you use both agents, run both sets. If you have v1 installed, follow
+the [migration guide](MIGRATION.md) first.
 
-> Add the marketplace from `uhstray-io/huhhb` and install the
-> `huhhb@uhstray` plugin for me.
+### Codex
 
-For a local review before publication, use the [local instructions](WALKTHROUGH.md#try-this-branch-before-publication).
-If you use both agents, install the manager in each one where you want to
-invoke it. Each installation provides the same eight management skills.
+```bash
+codex plugin marketplace add uhstray-io/huhhb
+codex plugin add huhhb@uhstray
+```
+
+Start a new Codex session in your project. Type `$` and select
+`huhhb:huhhb` to see the hub commands.
+
+### Claude Code
+
+```bash
+claude plugin marketplace add uhstray-io/huhhb
+claude plugin install huhhb@uhstray
+```
+
+Start a new Claude Code session in your project and run
+`/huhhb:huhhb` to see the hub commands.
+
+Both installations add eight management skills to your agent. Your project
+stays unchanged until you approve a package installation.
 
 ## Try it in a project
 

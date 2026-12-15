@@ -7,7 +7,8 @@ leaves your project's files and hook settings alone.
 
 ## 1. Install the manager in your agent
 
-After v2 is published, start with this request in Codex or Claude Code.
+Follow the [installation commands for your agent](README.md#install-the-hub).
+If you prefer to install through chat, send this request in Codex or Claude Code.
 
 > Add the plugin marketplace from GitHub repository `uhstray-io/huhhb`.
 > Install `huhhb@uhstray` for my user account. Only install the manager.
@@ -22,9 +23,9 @@ if needed. Install it in each agent where you want to manage packages.
   for you. Ask it to confirm that the plugin is enabled. See the
   [marketplace guide](https://developers.openai.com/plugins/build/plugins).
 
-### Try this branch before publication
+### Optional local checkout
 
-Use an absolute path to a trusted checkout of this branch. For example,
+To test local changes, use an absolute path to a trusted checkout. For example,
 ask your agent the following, substituting your checkout path.
 
 > Add the local marketplace at `/path/to/huhhb` and install

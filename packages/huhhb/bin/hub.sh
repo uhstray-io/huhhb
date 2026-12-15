@@ -79,7 +79,7 @@ mode_ok() {
   local mode=$1 path=$2 bits permissions
   [[ $mode == executable || $mode == helper || $mode == ordinary ]] || return 1
   case $(uname -s) in
-    Darwin) bits=$(stat -f '%Lp' "$path") || return 1 ;;
+    Darwin) bits=$(stat -f '%Mp%03Lp' "$path") || return 1 ;;
     Linux) bits=$(stat -c '%a' "$path") || return 1 ;;
     *) return 1 ;;
   esac
@@ -88,7 +88,8 @@ mode_ok() {
   if [[ $mode == executable ]]; then (( (permissions & 0100) == 0100 )) || return 1
   else (( (permissions & 0111) == 0 )) || return 1; fi
   [[ $mode == helper || $mode == executable ]] || return 0
-  (( (permissions & 07022) == 0 ))
+  # Git may restore group write under umask 002. Staging still strips go-w.
+  (( (permissions & 07002) == 0 ))
 }
 
 action=${1:-help}
@@ -611,7 +612,7 @@ stage_files() {
     cp "$cache" "$tmp/stage/$path"
     if [[ $mode == executable ]]; then chmod a+x "$tmp/stage/$path"
     else chmod a-x "$tmp/stage/$path"; fi
-    if [[ $mode == executable || $mode == helper ]]; then chmod a-s,go-w "$tmp/stage/$path"; fi
+    if [[ $mode == executable || $mode == helper ]]; then chmod a-st,go-w "$tmp/stage/$path"; fi
     if [[ $action == update && -f $path ]]; then
       diff -u "$path" "$cache" || [[ $? == 1 ]]
     fi

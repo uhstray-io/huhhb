@@ -61,7 +61,7 @@ hook|grounding|hooks/grounding-check.sh|Check the changed line count when opted 
 package|huhhb|2.3.0|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
 skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|696064a7d873caaa263dc8dccf7f206e2356b154c3f5054b253bef70bf0602f8
-script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|94df49cf0ef574e54964df8e2d3033b7513991a42d2fb03ff8019452310048ba
+script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|b83ac012fed7f1825f7ea3ab3e61b952b8997426d2e19b02976b847edebce77b
 skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by name or description|f55eb2548213520c5b875f7dd564c3fd9b29053eb8ca30f81896f4a92a1eb178
 skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|93c3a7fceb81747be30e9ff6af2b25bea9a32746a3940968355c363dbc412724
 skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|5a4e4855ca66643effb528f6f9099af8e073506876960fcbe09bfed53d6b7c72

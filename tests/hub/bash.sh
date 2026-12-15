@@ -62,6 +62,20 @@ umask "$old_umask"
 [[ $(file_mode .agents/skills/alpha/scripts/run.sh) == 700 ]]
 [[ $(file_mode .agents/skills/alpha/scripts/ordinary.sh) == 600 ]]
 hub status > /dev/null
+(
+  git init -q
+  git add -f .agents .claude .huhhb
+  git -c user.name=fixture -c user.email=test@example.invalid -c commit.gpgsign=false commit -qm installed
+  umask 002
+  git clone -q . "$tmp/group-checkout"
+  cd "$tmp/group-checkout"
+  [[ $(file_mode .agents/skills/alpha/scripts/run.sh) == 775 ]]
+  [[ $(file_mode .agents/skills/alpha/scripts/ordinary.sh) == 664 ]]
+  hub status > /dev/null
+  hub doctor > /dev/null
+  apply remove alpha
+)
+echo 'ok - unchanged helpers in a group-writable Git checkout'
 cd "$tmp/claude"
 touch CLAUDE.md
 preview=$(hub add alpha --ref "$rev")
@@ -92,9 +106,12 @@ preview=$(hub add alpha session)
 chmod g+x .agents/skills/alpha/scripts/ordinary.sh
 reject hub status
 chmod g-x .agents/skills/alpha/scripts/ordinary.sh
-chmod g+w .agents/skills/alpha/scripts/ordinary.sh
+chmod o+w .agents/skills/alpha/scripts/ordinary.sh
 reject hub status
-chmod g-w .agents/skills/alpha/scripts/ordinary.sh
+chmod o-w .agents/skills/alpha/scripts/ordinary.sh
+chmod u+s .agents/skills/alpha/scripts/run.sh
+reject hub status
+chmod u-s .agents/skills/alpha/scripts/run.sh
 hub status > /dev/null
 chmod a-x .agents/skills/alpha/scripts/run.sh
 reject hub status
@@ -314,6 +331,14 @@ grep -q 'missing or mismatched automation disclosure' "$tmp/error"
 cp "$tmp/valid-catalog" "$src/catalog.txt"
 cd "$tmp/child repo"
 cp "$p/manifest" "$tmp/alpha.manifest"
+mkdir "$p/skills/alpha/inner"
+printf '%s\n' --- 'name: inner' 'description: Use when testing nested paths' --- > "$p/skills/alpha/inner/SKILL.md"
+echo 'skill|alpha|skills/alpha/inner/SKILL.md|Nested skill' >> "$p/manifest"
+reject publish
+grep -Fq 'invalid skill path: skills/alpha/inner/SKILL.md' "$tmp/error"
+rm "$p/skills/alpha/inner/SKILL.md"
+rmdir "$p/skills/alpha/inner"
+cp "$tmp/alpha.manifest" "$p/manifest"
 mkdir -p "$p/references"
 echo reference > "$p/references/notes.md"
 echo 'script|alpha|references/notes.md|[executable] Invalid helper path' >> "$p/manifest"

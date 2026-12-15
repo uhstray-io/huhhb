@@ -36,9 +36,10 @@ for dir in packages/*; do
         [[ $rel =~ ^[a-z][a-z0-9-]*/[a-zA-Z0-9_./-]+$ && $rel != */.* &&
            -f $file && ! -L $file && -z $extra ]] || fail "invalid file: $rel"
         if [[ $kind == skill ]]; then
-          skill=${rel%/*}
+          [[ $rel =~ ^skills/([a-z][a-z0-9-]*)/SKILL\.md$ ]] || fail "invalid skill path: $rel"
+          skill=${BASH_REMATCH[1]}
           # Hub owns the parser so discovery and installation apply one rule.
-          disclosure=$(bash "$PWD/packages/huhhb/bin/hub.sh" --skill-disclosure "$file" "${skill##*/}" "$origin") ||
+          disclosure=$(bash "$PWD/packages/huhhb/bin/hub.sh" --skill-disclosure "$file" "$skill" "$origin") ||
             fail "invalid skill metadata or embedded automation: $rel"
           desc="$desc$disclosure"
         fi

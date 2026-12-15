@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, mkdirSync, writeFileSync, lstatSync, renameSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, mkdirSync, writeFileSync, lstatSync, renameSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -10,7 +10,7 @@ type Selection = {
   repository: string;
   directory: string;
   branch: string;
-  private?: boolean;
+  private: boolean;
   localBare?: string;
   baselineRevision?: string;
   author?: string;
@@ -55,6 +55,32 @@ class CliError extends Error {}
 const fail = (message: string): never => { throw new CliError(message); };
 const hash = (bytes: Buffer): string => createHash('sha256').update(bytes).digest('hex');
 const validId = (s: string): boolean => /^[a-z][a-z0-9-]*$/.test(s);
+function normalizedRepository(value: string): string {
+  const match = value.match(/^https:\/\/github\.com\/([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/);
+  if (!match) fail('invalid source repository');
+  return `https://github.com/${match[1]}/${match[2]}`;
+}
+function regularFile(path: string, label: string, trustedRoot?: string): void {
+  const final = resolve(path);
+  if (trustedRoot) {
+    const base = resolve(trustedRoot);
+    const relative = final.slice(base.length).replace(/^[/\\]/, '');
+    if (!relative || relative.startsWith('..') || isAbsolute(relative)) fail(`unsafe ${label} path`);
+    let current = dirname(final);
+    while (current === base || current.startsWith(`${base}/`)) {
+      let ancestor;
+      try { ancestor = lstatSync(current); }
+      catch { fail(`${label} unavailable`); }
+      if (ancestor.isSymbolicLink() || !ancestor.isDirectory()) fail(`unsafe ${label} ancestor`);
+      if (current === base) break;
+      current = dirname(current);
+    }
+  }
+  let stat;
+  try { stat = lstatSync(final); }
+  catch { fail(`${label} unavailable`); }
+  if (stat.isSymbolicLink() || !stat.isFile()) fail(`unsafe ${label}`);
+}
 function blobs(bare: string, oids: string[]): Buffer[] {
   if (!oids.length) return [];
   const raw = execFileSync('git',['-C',bare,'cat-file','--batch'],{env,input:`${oids.join('\n')}\n`,maxBuffer:128*1024*1024,stdio:['pipe','pipe','pipe']});
@@ -82,14 +108,15 @@ function safeSourcePath(p: string): boolean {
   return safePath(p);
 }
 function parseSelection(file: string): Selection[] {
+  regularFile(file, 'selection file');
   const data: unknown = JSON.parse(readFileSync(file, 'utf8'));
   if (!Array.isArray(data)) fail('selection must be an array');
   const seen = new Set<string>();
   return data.map((x: any) => {
-    const validRepo = typeof x?.repository === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+\/?$/.test(x.repository);
+    const validRepo = typeof x?.repository === 'string' && /^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+?(?:\.git)?\/?$/.test(x.repository);
     if (!x || !validId(x.skill) || !validRepo ||
       typeof x.directory !== 'string' || !safeSourceDirectory(x.directory) ||
-      typeof x.branch !== 'string' || !/^[A-Za-z0-9._/-]+$/.test(x.branch) || x.branch.startsWith('-') || x.branch.includes('..') || x.branch.includes('@{') || x.branch.includes('//') || x.branch.endsWith('/') || x.private !== undefined && typeof x.private !== 'boolean' ||
+      typeof x.branch !== 'string' || !/^[A-Za-z0-9._/-]+$/.test(x.branch) || x.branch.startsWith('-') || x.branch.includes('..') || x.branch.includes('@{') || x.branch.includes('//') || x.branch.endsWith('/') || typeof x.private !== 'boolean' ||
       x.localBare !== undefined && (typeof x.localBare !== 'string' || !isAbsolute(x.localBare)) ||
       x.baselineRevision !== undefined && (typeof x.baselineRevision !== 'string' || !/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(x.baselineRevision)) ||
       x.author !== undefined && (typeof x.author !== 'string' || /[|\r\n]/.test(x.author)) ||
@@ -99,7 +126,7 @@ function parseSelection(file: string): Selection[] {
     seen.add(x.skill);
     return {
       skill: x.skill,
-      repository: x.repository.replace(/\/$/, ''),
+      repository: normalizedRepository(x.repository),
       directory: x.directory,
       branch: x.branch,
       private: x.private === true,
@@ -113,23 +140,25 @@ function parseSelection(file: string): Selection[] {
 }
 function parseSources(): Source[] {
   const out: Source[] = [];
-  const packageRoot=join(root,'packages'); if(lstatSync(packageRoot).isSymbolicLink()) fail('unsafe package root');
+  const packageRoot=join(root,'packages'); if(lstatSync(packageRoot).isSymbolicLink() || !lstatSync(packageRoot).isDirectory()) fail('unsafe package root');
   for (const id of readdirSync(packageRoot).sort()) {
     if (!validId(id)) continue;
-    const packageDir=join(packageRoot,id); if(lstatSync(packageDir).isSymbolicLink()) fail('unsafe package directory');
-    const manifest = join(packageDir, 'manifest'); if(lstatSync(manifest).isSymbolicLink()) fail('unsafe package manifest');
-    let lines: string[]; try { lines = readFileSync(manifest, 'utf8').split(/\r?\n/).filter(Boolean); } catch { continue; }
+    const packageDir=join(packageRoot,id); if(lstatSync(packageDir).isSymbolicLink() || !lstatSync(packageDir).isDirectory()) fail('unsafe package directory');
+    const manifest = join(packageDir, 'manifest');
+    if (!existsSync(manifest)) continue;
+    regularFile(manifest, 'package manifest', root);
+    const lines = readFileSync(manifest, 'utf8').split(/\r?\n/).filter(Boolean);
     const row = lines.find(x => x.startsWith(`source|${id}|`));
     if (!row) continue;
     const fields = row.split('|'); if (fields.length !== 9 || fields[0] !== 'source') fail('invalid source row');
     const thirdParty=fields[2]==='third-party';
-    const validSourceRepo=/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(fields[3]);
+    const validSourceRepo=/^https:\/\/github\.com\/[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+?(?:\.git)?\/?$/.test(fields[3]);
     if (!['first-party','third-party'].includes(fields[2]) ||
       (thirdParty && (!validSourceRepo || !safeSourceDirectory(fields[4]) || !/^[0-9a-f]{40,64}$/.test(fields[5]))) ||
       !fields[6] || /[\r\n]/.test(fields[6]) || !fields[7] || /[\r\n]/.test(fields[7])) fail('invalid source row');
     out.push({
       id,
-      repository: fields[3],
+      repository: normalizedRepository(fields[3]),
       directory: fields[4],
       revision: fields[5],
       author: fields[6],
@@ -156,8 +185,22 @@ function validateSelection(s: Selection[]): void {
     repos.set(x.repository, { branch: x.branch, private: !!x.private, source });
   }
 }
-function resolveRepos(items: Selection[], temp: string): Map<string, { commit: string; bare: string }> {
+function validateSourceIdentities(items: Selection[], sources: Source[]): Set<string> {
+  const moved = new Set<string>();
+  for (const item of items) {
+    const installed = sources.find(source => source.id === item.skill);
+    if (!installed) continue;
+    if (!installed.thirdParty || installed.private !== item.private ||
+      normalizedRepository(installed.repository) !== item.repository ||
+      installed.directory.replace(/\/$/, '') !== item.directory.replace(/\/$/, '')) {
+      moved.add(item.skill);
+    }
+  }
+  return moved;
+}
+function resolveRepos(items: Selection[], temp: string, orderItems: Selection[] = items): Map<string, { commit: string; bare: string }> {
   const repos = new Map<string, { commit: string; bare: string }>();
+  const repositoryOrder = [...new Set(orderItems.map(item => item.repository))];
   for (const item of items) {
     if (repos.has(item.repository)) continue;
     if (item.private && (!item.localBare || !item.baselineRevision)) continue;
@@ -165,7 +208,7 @@ function resolveRepos(items: Selection[], temp: string): Map<string, { commit: s
       repos.set(item.repository, { commit: '', bare: '' });
       continue;
     }
-    const bare = join(temp, `${repos.size}.git`);
+    const bare = join(temp, `${repositoryOrder.indexOf(item.repository)}.git`);
     try {
       git(['init', '--bare', bare]);
       git(['-C', bare, 'fetch', '--no-tags', '--depth=1', item.private ? item.localBare! : item.repository, `+refs/heads/${item.branch}:refs/remotes/upstream/${item.branch}`]);
@@ -207,6 +250,7 @@ function treeAt(bare: string, commit: string, directory: string): TreeFile[] {
     const tab = record.indexOf('\t'); const meta = record.slice(0, tab).split(' '); const p = record.slice(tab + 1);
     if (!p.startsWith(prefix)) continue;
     const rel = p.slice(prefix.length);
+    if (directory === '.' && (rel === '.gitignore' || rel === '.gitattributes' || rel.startsWith('.github/'))) continue;
     if (!safeSourcePath(p) || !safePath(rel)) fail('unsafe upstream path');
     if (meta[0] === '120000' || meta[0] === '160000') fail('symlink or submodule rejected');
     if (meta[0] !== '100644' && meta[0] !== '100755') fail('unsupported upstream mode');
@@ -254,16 +298,41 @@ function packageTree(id: string, files: TreeFile[], meta: { license: TreeFile; n
     ...meta.notices,
   ];
 }
+function nestedLicenses(files: TreeFile[]): TreeFile[] {
+  return files.filter(file => /^(?:LICENSE|LICENCE|COPYING)(?:\..*)?$/i.test(file.path.split('/').at(-1) ?? ''));
+}
+function validateNestedLicenses(files: TreeFile[], licenseId: string, rootLicense: TreeFile): void {
+  const nested = nestedLicenses(files);
+  for (const file of nested) {
+    if (file.mode !== '100644' || !licenseMatches(licenseId, file.bytes.toString('utf8')) || !file.bytes.equals(rootLicense.bytes)) {
+      fail('staging refused: nested license requires review');
+    }
+  }
+}
+function sameNestedLicenses(before: TreeFile[], after: TreeFile[]): boolean {
+  const signature = (files: TreeFile[]) => new Map(nestedLicenses(files).map(file => [file.path, `${file.mode}:${hash(file.bytes)}`]));
+  const left = signature(before);
+  const right = signature(after);
+  return left.size === right.size && [...left].every(([path, value]) => right.get(path) === value);
+}
 function treeMap(files: TreeFile[]): Map<string, string> {
   return new Map(files.map(file => [file.path, `${file.mode}:${hash(file.bytes)}`]));
 }
 function inspect(items: Selection[], sources: Source[], temp: string): any[] {
   validateSelection(items);
-  const repos = resolveRepos(items, temp);
+  const moved = validateSourceIdentities(items, sources);
+  const repos = resolveRepos(items.filter(item => !moved.has(item.skill)), temp, items);
   const managed = new Map(sources.map(source => [source.id, managedExisting(source)]));
   const results: any[] = [];
 
   for (const item of items) {
+    if (moved.has(item.skill)) {
+      const stored = sources.find(source => source.id === item.skill);
+      results.push(item.private || stored?.private
+        ? { status: 'private-unavailable' }
+        : { skill: item.skill, status: 'source-moved' });
+      continue;
+    }
     if (item.private && !item.localBare) {
       results.push({ status: 'private-detected' });
       continue;
@@ -286,9 +355,6 @@ function inspect(items: Selection[], sources: Source[], temp: string): any[] {
       }
 
       const existing = sources.find(source => source.id === item.skill);
-      if (existing && (!existing.thirdParty || existing.private !== !!item.private ||
-        existing.repository.replace(/\/$/, '') !== item.repository.replace(/\/$/, '') ||
-        existing.directory.replace(/\/$/, '') !== item.directory.replace(/\/$/, ''))) fail('source root moved');
 
       const files = treeAt(repo.bare, repo.commit, item.directory);
       const opening = files.find(file => file.path === 'SKILL.md');
@@ -335,13 +401,14 @@ function inspect(items: Selection[], sources: Source[], temp: string): any[] {
 function readPackage(s: Source): TreeFile[] {
   const dir = join(root, 'packages', s.id); const list: TreeFile[] = [];
   if (lstatSync(dir).isSymbolicLink()) fail('local package symlink rejected');
-  if (lstatSync(join(dir,'manifest')).isSymbolicLink()) fail('local manifest symlink rejected');
+  regularFile(join(dir, 'manifest'), 'local manifest', root);
   const declared=new Set<string>();
   for (const line of s.rows) {
     const [kind, , rel] = line.split('|'); if (!['skill','script','command','asset','config','hook','agent'].includes(kind)) continue;
     if (!safePath(rel)) fail('unsafe package manifest path');
     if (declared.has(rel)) fail('duplicate local package path'); declared.add(rel);
-    const file = join(dir, rel); if (lstatSync(file).isSymbolicLink()) fail('local package symlink rejected');
+    const file = join(dir, rel);
+    regularFile(file, 'local package payload', root);
     list.push({ path: rel, mode: (lstatSync(file).mode & 0o111) ? '100755':'100644', oid: '', bytes: readFileSync(file) });
   }
   const diskFiles:string[]=[];
@@ -360,12 +427,14 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
   const findings = inspect(items, sources, temp);
   if (findings.some(x => ['unavailable','local-drift','source-moved','private-detected','private-unavailable'].includes(x.status))) fail('staging refused: source unavailable, moved, private or locally drifted');
   const packageRoot=join(root,'packages'), catalogPath=join(root,'catalog.txt');
-  if (lstatSync(packageRoot).isSymbolicLink() || lstatSync(catalogPath).isSymbolicLink()) fail('unsafe local package or catalog path');
+  if (lstatSync(packageRoot).isSymbolicLink() || !lstatSync(packageRoot).isDirectory()) fail('unsafe local package path');
+  regularFile(catalogPath, 'catalog', root);
   const oldCatalog=readFileSync(catalogPath);
   const currentCatalog=execFileSync('bash',['scripts/hub/catalog.sh'],{cwd:root,env,maxBuffer:128*1024*1024});
   if(!currentCatalog.equals(oldCatalog)) fail('local catalog drift');
   const byName = new Map(items.map(x => [x.skill, x]));
   const work=mkdtempSync(join(root,'.upstream-stage-'));
+  let preserveWork = false;
   const plans:{id:string;dir:string;staged:string;source?:Source}[]=[];
   const repoIds=[...new Set(items.map(x=>x.repository))];
   try {
@@ -380,10 +449,14 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
     if (!files.some(f=>f.path==='SKILL.md')) fail('selected directory has no opening SKILL.md');
     if(source){
       const pinned=approvedPin(bare,source,item);
-      if(hash(metadata(bare,pinned,source.directory).license.bytes)!==hash(meta.license.bytes)) fail('staging refused: license change requires review');
+      const baselineFiles = treeAt(bare, pinned, source.directory);
+      const baselineMeta = metadata(bare, pinned, source.directory);
+      if(hash(baselineMeta.license.bytes)!==hash(meta.license.bytes) ||
+        !sameNestedLicenses(baselineFiles, files)) fail('staging refused: license change requires review');
     }
     const licenseId = source?.license ?? item.license;
     if (!/^(MIT|Apache-2\.0|BSD-2-Clause|BSD-3-Clause|ISC|MPL-2\.0)$/.test(licenseId ?? '') || !licenseMatches(licenseId!,meta.license.bytes.toString('utf8'))) fail('staging refused: ambiguous license change');
+    validateNestedLicenses(files, licenseId!, meta.license);
     const id = item.skill; const dir = join(root, 'packages', id);
     if (source && !lstatSync(dir).isDirectory() || !source && exists(dir)) fail('staging refused: invalid or untracked local package');
     const existingRows = source?.rows ?? [];
@@ -396,14 +469,15 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
       const previousFields = previous?.split('|');
       const kind = defaultKind === 'skill'
         ? 'skill'
-        : ['script', 'asset'].includes(previousFields?.[0] ?? '')
+        : ['script', 'command', 'asset'].includes(previousFields?.[0] ?? '')
           ? previousFields![0]
           : /\.(?:sh|bash)$/.test(dest) ? 'script' : 'asset';
+      if (kind === 'command' && file.mode === '100755') fail('staging refused: executable command mode requires review');
       const previousDescription = previousFields?.slice(3).join('|');
       const rawDescription = kind === 'skill'
         ? description(file.bytes.toString('utf8'), id)
         : previousDescription ?? 'Upstream file';
-      const executable = dest.startsWith(`skills/${id}/`) && kind !== 'skill';
+      const executable = dest.startsWith(`skills/${id}/`) && ['script', 'asset'].includes(kind);
       const text = executable
         ? `${file.mode === '100755' ? '[executable] ' : ''}${rawDescription.replace(/^\[executable\] /, '')}`
         : rawDescription;
@@ -425,19 +499,40 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
     for (const file of all) rows.push(`${file.kind}|${id}|${file.dest}|${file.description}`);
     const staged=join(work,id); mkdirSync(staged,{recursive:true});
     const replacements=new Set(all.map(f=>f.dest));
-    if(source) for(const line of retainedRows){ const [kind,,rel]=line.split('|'); if(['skill','script','command','asset','config','hook','agent'].includes(kind)&&!replacements.has(rel)){ if(!safePath(rel)) fail('unsafe retained manifest path'); const from=join(dir,rel); if(lstatSync(from).isSymbolicLink()) fail('local package symlink rejected'); const to=join(staged,rel); mkdirSync(dirname(to),{recursive:true}); writeFileSync(to,readFileSync(from),{mode:(lstatSync(from).mode&0o111)?0o755:0o644}); } }
+    if(source) for(const line of retainedRows){ const [kind,,rel]=line.split('|'); if(['skill','script','command','asset','config','hook','agent'].includes(kind)&&!replacements.has(rel)){ if(!safePath(rel)) fail('unsafe retained manifest path'); const from=join(dir,rel); regularFile(from, 'retained package file', root); const to=join(staged,rel); mkdirSync(dirname(to),{recursive:true}); writeFileSync(to,readFileSync(from),{mode:(lstatSync(from).mode&0o111)?0o755:0o644}); } }
     for (const f of all) { const dest=join(staged,f.dest); mkdirSync(dirname(dest),{recursive:true}); writeFileSync(dest,f.bytes,{mode:f.mode==='100755'?0o755:0o644}); }
     writeFileSync(join(staged,'manifest'), rows.join('\n')+'\n'); plans.push({id,dir,staged,source});
   }
-  const moved:{dir:string;backup:string;existed:boolean}[]=[];
+  const moved:{id:string;dir:string;backup:string;existed:boolean}[]=[];
   try {
-    for(const p of plans){ const backup=join(work,`${p.id}.previous`); const existed=!!p.source; if(existed) renameSync(p.dir,backup); try { renameSync(p.staged,p.dir); } catch(e) { if(existed) renameSync(backup,p.dir); throw e; } moved.push({dir:p.dir,backup,existed}); }
+    for(const p of plans){
+      const backup=join(work,`${p.id}.previous`);
+      const existed=!!p.source;
+      if(existed) renameSync(p.dir,backup);
+      moved.push({id:p.id,dir:p.dir,backup,existed});
+      renameSync(p.staged,p.dir);
+    }
     if(plans.length){ const catalog=execFileSync('bash',['scripts/hub/catalog.sh'],{cwd:root,env,maxBuffer:128*1024*1024}); writeFileSync(join(root,'catalog.txt'),catalog); }
   } catch {
-    for(const p of [...moved].reverse()){ rmSync(p.dir,{recursive:true,force:true}); if(p.existed) renameSync(p.backup,p.dir); }
-    writeFileSync(join(root,'catalog.txt'),oldCatalog); fail('staging failed and changes were rolled back');
+    const restoreFailures: string[] = [];
+    for(const p of [...moved].reverse()){
+      try {
+        if(exists(p.dir)) rmSync(p.dir,{recursive:true,force:true});
+        if(p.existed) {
+          if(!exists(p.backup)) fail('package backup is missing');
+          renameSync(p.backup,p.dir);
+        }
+      } catch { restoreFailures.push(p.id); }
+    }
+    try { writeFileSync(join(root,'catalog.txt'),oldCatalog); }
+    catch { restoreFailures.push('catalog.txt'); }
+    if(restoreFailures.length) {
+      preserveWork = true;
+      fail(`staging failed; recovery data retained at ${work}; restore failed for ${restoreFailures.join(', ')}`);
+    }
+    fail('staging failed and changes were rolled back');
   }
-  } finally { rmSync(work,{recursive:true,force:true}); }
+  } finally { if(!preserveWork) rmSync(work,{recursive:true,force:true}); }
   return {staged:findings.filter(x=>x.status!=='unchanged').map(x=>x.skill)};
 }
 function bump(v: string, changed: boolean): string { if (!/^\d+\.\d+\.\d+$/.test(v)) fail('invalid package version'); if (!changed) return v; const [a,b,c]=v.split('.').map(Number); return `${a}.${b}.${c+1}`; }
@@ -480,6 +575,7 @@ function main(): void {
   const namesArg = args.includes('--') ? args.slice(args.indexOf('--')+1) : [];
   if (command === 'stage' && (!namesArg.length || new Set(namesArg).size!==namesArg.length || namesArg.some(n=>!items.some(i=>i.skill===n && !i.private)))) fail('stage requires explicitly named public skills');
   const selected = command === 'stage' ? items.filter(i=>namesArg.includes(i.skill)) : items;
+  if (command === 'stage' && selected.some(item => item.branch !== 'main')) fail('staging requires public main-branch sources');
   const temp=mkdtempSync(join(tmpdir(),'huhhb-upstream-'));
   try {
     if (command === 'stage') process.stdout.write(JSON.stringify({ok:true,...stage(selected,sources,temp)},null,2)+'\n');

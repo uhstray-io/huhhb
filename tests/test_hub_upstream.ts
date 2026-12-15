@@ -1,25 +1,42 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync, copyFileSync, readFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync, copyFileSync, readFileSync, existsSync, symlinkSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const script = new URL('../scripts/hub/upstream.ts', import.meta.url).pathname;
+const script = fileURLToPath(new URL('../scripts/hub/upstream.ts', import.meta.url));
 const temp = mkdtempSync(join(tmpdir(), 'hub-upstream-test-'));
 after(() => rmSync(temp, { recursive: true, force: true }));
-const runGit = (cwd: string, ...args: string[]) => execFileSync('git', ['-C', cwd, ...args], { encoding:'utf8', stdio:['ignore','pipe','pipe'] }).trim();
-function fixture(name='demo', sourceDirectory=`skills/${name}`) {
+const fixtureGitEnv = {
+  ...Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_'))),
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_TERMINAL_PROMPT: '0',
+  GIT_ALLOW_PROTOCOL: 'file',
+};
+const gitCall = (...args: string[]) => execFileSync('git', args, {
+  env: fixtureGitEnv,
+  encoding: 'utf8',
+  stdio: ['ignore', 'pipe', 'pipe'],
+}).trim();
+const runGit = (cwd: string, ...args: string[]) => gitCall('-C', cwd, ...args);
+function fixture(name='demo', sourceDirectory=`skills/${name}`, includeNestedLicense=false, helperKind='script', helperExecutable=true) {
   const base=join(temp,name); const work=join(base,'work'); const bare=join(base,'source.git');
   mkdirSync(work,{recursive:true}); runGit(temp,'init','-q',work); runGit(work,'config','user.name','Fixture Author'); runGit(work,'config','user.email','fixture@example.invalid');
   const upstream = join(work, sourceDirectory);
   mkdirSync(upstream,{recursive:true});
   writeFileSync(join(upstream,'SKILL.md'),`---\nname: ${name}\ndescription: Use when checking fixtures.\n---\nBody.\n`);
-  writeFileSync(join(upstream,'helper.sh'),'#!/bin/sh\necho safe\n'); chmodSync(join(upstream,'helper.sh'),0o755);
+  writeFileSync(join(upstream,'helper.sh'),'#!/bin/sh\necho safe\n'); chmodSync(join(upstream,'helper.sh'),helperExecutable ? 0o755 : 0o644);
   writeFileSync(join(work,'LICENSE'),'MIT License\nFixture copyright.\n');
   writeFileSync(join(work,'ThirdPartyNoticeText.txt'),'Fixture notice.\n');
+  if (includeNestedLicense) {
+    mkdirSync(join(upstream, 'licenses'), { recursive: true });
+    writeFileSync(join(upstream, 'licenses', 'LICENSE'), readFileSync(join(work, 'LICENSE')));
+  }
   runGit(work,'add','.'); runGit(work,'commit','-qm','initial'); runGit(work,'branch','-M','main');
-  execFileSync('git',['clone','-q','--bare',work,bare],{stdio:'ignore'});
+  gitCall('clone','-q','--bare',work,bare);
   const hub=join(base,'hub'); mkdirSync(join(hub,'packages'),{recursive:true});
   const shim=join(base,'shim'); mkdirSync(shim);
   mkdirSync(join(hub,'scripts','hub'),{recursive:true});
@@ -27,23 +44,30 @@ function fixture(name='demo', sourceDirectory=`skills/${name}`) {
   writeFileSync(join(hub,'scripts','hub','catalog.sh'),"#!/bin/sh\nprintf 'fixture-catalog\\n'\n");
   const pinned=runGit(work,'rev-parse','HEAD'); const pkg=join(hub,'packages',name); mkdirSync(join(pkg,'skills',name),{recursive:true}); mkdirSync(join(pkg,'licenses'),{recursive:true});
   copyFileSync(join(upstream,'SKILL.md'),join(pkg,'skills',name,'SKILL.md')); copyFileSync(join(upstream,'helper.sh'),join(pkg,'skills',name,'helper.sh'));
+  if (!helperExecutable) chmodSync(join(pkg,'skills',name,'helper.sh'), 0o644);
   copyFileSync(join(work,'LICENSE'),join(pkg,'licenses','LICENSE')); copyFileSync(join(work,'ThirdPartyNoticeText.txt'),join(pkg,'licenses','ThirdPartyNoticeText.txt'));
   const github=`https://github.com/fixture/${name}`;
   writeFileSync(join(pkg,'manifest'),[
     `package|${name}|0.1.0|-|Fixture skill`,
     `source|${name}|third-party|${github}|${sourceDirectory === '.' ? '.' : `${sourceDirectory}/`}|${pinned}|Fixture Author|MIT|[daily] offline test fixture`,
     `skill|${name}|skills/${name}/SKILL.md|Use when checking fixtures.`,
-    `script|${name}|skills/${name}/helper.sh|[executable] Fixture helper`,
+    `${helperKind}|${name}|skills/${name}/helper.sh|${helperExecutable && helperKind === 'script' ? '[executable] ' : ''}Fixture helper`,
     `asset|${name}|licenses/LICENSE|MIT license`,
     `asset|${name}|licenses/ThirdPartyNoticeText.txt|Third party notice`,
   ].join('\n')+'\n');
+  if (includeNestedLicense) {
+    const nested = join(pkg, 'skills', name, 'licenses', 'LICENSE');
+    mkdirSync(join(pkg, 'skills', name, 'licenses'), { recursive: true });
+    copyFileSync(join(upstream, 'licenses', 'LICENSE'), nested);
+    writeFileSync(join(pkg, 'manifest'), readFileSync(join(pkg, 'manifest'), 'utf8') + `asset|${name}|skills/${name}/licenses/LICENSE|Upstream nested license\n`);
+  }
   const selection=join(base,'selection.json');
-  const row={skill:name,repository:github,directory:`${sourceDirectory}/`,branch:'main',author:'Fixture Author',license:'MIT',attributionVerified:true};
+  const row={skill:name,repository:github,directory:sourceDirectory === '.' ? '.' : `${sourceDirectory}/`,branch:'main',private:false,author:'Fixture Author',license:'MIT',attributionVerified:true};
   writeFileSync(selection,JSON.stringify([row]));
   const realGit=execFileSync('which',['git'],{encoding:'utf8'}).trim();
-  writeFileSync(join(shim,'git'),`#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst args=process.argv.slice(2).map(a=>a===${JSON.stringify(github)}?${JSON.stringify(`file://${bare}`)}:a);\nif(args.some(a=>/^https?:/.test(a)))process.exit(1);\nexecFileSync(${JSON.stringify(realGit)},args,{stdio:'inherit'});\n`);
+  writeFileSync(join(shim,'git'),`#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst {appendFileSync}=require('node:fs');\nconst args=process.argv.slice(2).map(a=>a===${JSON.stringify(github)}?${JSON.stringify(`file://${bare}`)}:a);\nif(args.includes('fetch')&&process.env.FIXTURE_GIT_LOG)appendFileSync(process.env.FIXTURE_GIT_LOG,'fetch\\n');\nif(args.some(a=>/^https?:/.test(a)))process.exit(1);\nexecFileSync(${JSON.stringify(realGit)},args,{stdio:'inherit'});\n`);
   chmodSync(join(shim,'git'),0o755);
-  return {base,work,bare,hub,selection,row,shim,pinned};
+  return {base,work,bare,hub,selection,row,shim,pinned,gitLog:join(base,'git.log')};
 }
 function cli(f:any, command='check', selection=f.selection, explicitNames?:string[]) {
   const args=['--experimental-strip-types',script,command,'--selection',selection];
@@ -53,7 +77,7 @@ function cli(f:any, command='check', selection=f.selection, explicitNames?:strin
       .map((x: any) => x.skill);
     args.push('--', ...names);
   }
-  return execFileSync(process.execPath,args,{cwd:f.hub,env:{...process.env,HUB_ROOT:f.hub,PATH:`${f.shim}:${process.env.PATH}`},encoding:'utf8',stdio:['ignore','pipe','pipe']});
+  return execFileSync(process.execPath,args,{cwd:f.hub,env:{...process.env,HUB_ROOT:f.hub,FIXTURE_GIT_LOG:f.gitLog,PATH:`${f.shim}:${process.env.PATH}`},encoding:'utf8',stdio:['ignore','pipe','pipe']});
 }
 function result(f:any,command='check',selection=f.selection) { return JSON.parse(cli(f,command,selection)); }
 
@@ -62,10 +86,10 @@ test('offline compare resolves a repository once, includes notice and ignores un
   try {
     assert.equal(result(f).findings[0].status,'unchanged');
     writeFileSync(join(f.work,'unrelated.txt'),'irrelevant'); runGit(f.work,'add','.'); runGit(f.work,'commit','-qm','unrelated');
-    execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     assert.equal(result(f).findings[0].status,'unchanged');
     writeFileSync(join(f.work,'ThirdPartyNoticeText.txt'),'Changed notice.\n'); runGit(f.work,'add','.'); runGit(f.work,'commit','-qm','notice change');
-    execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     assert.ok(result(f).findings[0].changes.includes('licenses/ThirdPartyNoticeText.txt'));
   } finally { rmSync(f.base,{recursive:true,force:true}); }
 });
@@ -78,12 +102,12 @@ test('complete subtree comparison detects helper bytes, executable mode, additio
     assert.equal(before.files,2);
     chmodSync(join(f.work,'skills/demo/helper.sh'),0o644);
     runGit(f.work,'add','-A'); runGit(f.work,'commit','-qm','mode change');
-    execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     assert.ok(result(f).findings[0].changes.includes('skills/demo/helper.sh'));
     writeFileSync(join(f.work,'skills/demo/helper.sh'),'#!/bin/sh\necho changed\n');
     writeFileSync(join(f.work,'skills/demo/new.txt'),'new');
     runGit(f.work,'add','-A'); runGit(f.work,'commit','-qm','payload changes');
-    execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     const finding=result(f).findings[0];
     assert.equal(finding.status,'changed');
     assert.ok(finding.changes.includes('skills/demo/helper.sh'));
@@ -101,21 +125,53 @@ test('unavailable, duplicate, unsafe paths, symlinks and private exports fail cl
     assert.throws(()=>cli(f,'check',duplicate));
     const unsafe=join(f.base,'unsafe.json'); writeFileSync(unsafe,JSON.stringify([{...f.row,directory:'../private'}]));
     assert.throws(()=>cli(f,'check',unsafe));
+    const missingPrivate=join(f.base,'missing-private.json'); const {private:_private,...noPrivate}=f.row; writeFileSync(missingPrivate,JSON.stringify([noPrivate]));
+    assert.throws(()=>cli(f,'check',missingPrivate));
+    const normalized=join(f.base,'normalized.json'); writeFileSync(normalized,JSON.stringify([{...f.row,repository:`${f.row.repository}.git/`} ]));
+    assert.equal(result(f,'check',normalized).findings[0].status,'unchanged');
+    const sourceManifest = join(f.hub, 'packages/demo/manifest');
+    writeFileSync(sourceManifest, readFileSync(sourceManifest, 'utf8').replace(f.row.repository, `${f.row.repository}.git/`));
+    assert.equal(result(f).findings[0].status,'unchanged');
+    const nonMain=join(f.base,'non-main.json'); writeFileSync(nonMain,JSON.stringify([{...f.row,branch:'release'}]));
+    writeFileSync(f.gitLog, '');
+    assert.throws(()=>cli(f,'stage',nonMain));
+    assert.equal(existsSync(f.gitLog) ? readFileSync(f.gitLog,'utf8') : '', '');
     const moved=join(f.base,'moved.json'); writeFileSync(moved,JSON.stringify([{...f.row,directory:'skills/other/'}]));
+    writeFileSync(f.gitLog,'');
     assert.equal(result(f,'check',moved).findings[0].status,'source-moved');
-    const privateInput=join(f.base,'private.json'); writeFileSync(privateInput,JSON.stringify([{...f.row,private:true}]));
+    assert.equal(existsSync(f.gitLog) ? readFileSync(f.gitLog,'utf8') : '', '');
+    const changedOwner=join(f.base,'changed-owner.json'); writeFileSync(changedOwner,JSON.stringify([{...f.row,repository:'https://github.com/Fixture/demo'}]));
+    assert.equal(result(f,'check',changedOwner).findings[0].status,'source-moved');
+    assert.equal(existsSync(f.gitLog) ? readFileSync(f.gitLog,'utf8') : '', '');
+    const mixed=join(f.base,'mixed.json');
+    writeFileSync(mixed,JSON.stringify([f.row,{...f.row,skill:'private-probe',private:true,localBare:f.bare,baselineRevision:f.pinned}]));
+    assert.throws(()=>cli(f,'check',mixed));
+    assert.equal(existsSync(f.gitLog) ? readFileSync(f.gitLog,'utf8') : '', '');
+    const privateRow={...f.row,skill:'private-probe',private:true};
+    const privateInput=join(f.base,'private.json'); writeFileSync(privateInput,JSON.stringify([privateRow]));
     const privateOutput=cli(f,'check',privateInput); assert.match(privateOutput,/private-detected/); assert.doesNotMatch(privateOutput,/Fixture notice|Fixture Author|[0-9a-f]{40}/);
-    const localPrivateInput=join(f.base,'private-local.json'); writeFileSync(localPrivateInput,JSON.stringify([{...f.row,private:true,localBare:f.bare,baselineRevision:f.pinned}]));
+    const localPrivateInput=join(f.base,'private-local.json'); writeFileSync(localPrivateInput,JSON.stringify([{...privateRow,localBare:f.bare,baselineRevision:f.pinned}]));
     rmSync(join(f.hub,'packages/demo'),{recursive:true,force:true});
     assert.equal(result(f,'check',localPrivateInput).findings[0].status,'private-unchanged');
-    assert.throws(()=>cli(f,'stage',localPrivateInput,['demo']));
+    assert.throws(()=>cli(f,'stage',localPrivateInput,[privateRow.skill]));
     writeFileSync(join(f.work,'skills/demo/helper.sh'),'secret-private-change'); runGit(f.work,'add','.'); runGit(f.work,'commit','-qm','private change');
-    execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     const redacted=cli(f,'check',localPrivateInput); assert.match(redacted,/private-changed/); assert.doesNotMatch(redacted,/secret-private-change|Fixture Author|[0-9a-f]{40}/);
     const link=join(f.work,'skills/demo/link'); execFileSync('ln',['-s','SKILL.md',link]); runGit(f.work,'add','-A'); runGit(f.work,'commit','-qm','symlink');
-    execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     assert.equal(result(f,'check',localPrivateInput).findings[0].status,'private-unavailable');
   } finally { rmSync(f.base,{recursive:true,force:true}); }
+
+  const privateIdentity=fixture('private-identity');
+  try {
+    const manifest = join(privateIdentity.hub, 'packages/private-identity/manifest');
+    writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('[daily] offline test fixture', '[private] offline test fixture'));
+    writeFileSync(privateIdentity.gitLog, '');
+    const output = cli(privateIdentity, 'check');
+    assert.match(output, /private-unavailable/);
+    assert.doesNotMatch(output, /private-identity|Fixture Author|Fixture notice/);
+    assert.equal(readFileSync(privateIdentity.gitLog, 'utf8'), '');
+  } finally { rmSync(privateIdentity.base,{recursive:true,force:true}); }
 });
 
 test('stage refuses changed license terms and undeclared hook automation', () => {
@@ -123,7 +179,7 @@ test('stage refuses changed license terms and undeclared hook automation', () =>
   try {
     writeFileSync(join(license.work,'LICENSE'),'MIT License\nReplacement terms that do not match the pinned license.\n');
     runGit(license.work,'add','.'); runGit(license.work,'commit','-qm','license change');
-    execFileSync('git',['-C',license.bare,'fetch','-q',license.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', license.bare, 'fetch', '-q', license.work, '+refs/heads/main:refs/heads/main');
     assert.throws(()=>cli(license,'stage',license.selection));
     assert.equal(readFileSync(join(license.hub,'packages/license/manifest'),'utf8').match(/^package\|license\|0\.1\.0\|/m)?.length,1);
   } finally { rmSync(license.base,{recursive:true,force:true}); }
@@ -131,7 +187,7 @@ test('stage refuses changed license terms and undeclared hook automation', () =>
   try {
     writeFileSync(join(hook.work,'skills/hooked/SKILL.md'),'---\nname: hooked\ndescription: Use when checking fixtures.\n"hooks":\n  SessionStart: echo unsafe\n---\nBody.\n');
     runGit(hook.work,'add','.'); runGit(hook.work,'commit','-qm','hook update');
-    execFileSync('git',['-C',hook.bare,'fetch','-q',hook.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', hook.bare, 'fetch', '-q', hook.work, '+refs/heads/main:refs/heads/main');
     assert.equal(result(hook).findings[0].status,'unavailable');
     assert.throws(()=>cli(hook,'stage',hook.selection));
   } finally { rmSync(hook.base,{recursive:true,force:true}); }
@@ -141,13 +197,13 @@ test('root license ambiguity and executable license modes fail closed', () => {
   const duplicate=fixture('licenses');
   try {
     writeFileSync(join(duplicate.work,'LICENCE'),'MIT License\n'); runGit(duplicate.work,'add','.'); runGit(duplicate.work,'commit','-qm','second license');
-    execFileSync('git',['-C',duplicate.bare,'fetch','-q',duplicate.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', duplicate.bare, 'fetch', '-q', duplicate.work, '+refs/heads/main:refs/heads/main');
     assert.equal(result(duplicate).findings[0].status,'unavailable');
   } finally { rmSync(duplicate.base,{recursive:true,force:true}); }
   const mode=fixture('license-mode');
   try {
     chmodSync(join(mode.work,'LICENSE'),0o755); runGit(mode.work,'add','-A'); runGit(mode.work,'commit','-qm','license mode');
-    execFileSync('git',['-C',mode.bare,'fetch','-q',mode.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', mode.bare, 'fetch', '-q', mode.work, '+refs/heads/main:refs/heads/main');
     assert.equal(result(mode).findings[0].status,'unavailable');
   } finally { rmSync(mode.base,{recursive:true,force:true}); }
 });
@@ -157,7 +213,7 @@ test('explicit stage updates a package and catalog; failed catalog validation ro
   try {
     writeFileSync(join(f.work,'skills/demo/helper.sh'),'#!/bin/sh\necho updated\n');
     runGit(f.work,'add','.'); runGit(f.work,'commit','-qm','helper update');
-    execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     writeFileSync(join(f.hub,'packages/demo/manual.txt'),'maintainer metadata\n');
     const manifestPath=join(f.hub,'packages/demo/manifest');
     writeFileSync(manifestPath,readFileSync(manifestPath,'utf8')+'asset|demo|manual.txt|Maintainer note\n');
@@ -172,7 +228,7 @@ test('explicit stage updates a package and catalog; failed catalog validation ro
     try {
       rmSync(join(removed.work,'skills/removed/helper.sh'));
       runGit(removed.work,'add','-A'); runGit(removed.work,'commit','-qm','helper removed');
-      execFileSync('git',['-C',removed.bare,'fetch','-q',removed.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+      gitCall('-C', removed.bare, 'fetch', '-q', removed.work, '+refs/heads/main:refs/heads/main');
       cli(removed,'stage',removed.selection);
       assert.throws(()=>readFileSync(join(removed.hub,'packages/removed/skills/removed/helper.sh'),'utf8'));
     } finally { rmSync(removed.base,{recursive:true,force:true}); }
@@ -180,7 +236,7 @@ test('explicit stage updates a package and catalog; failed catalog validation ro
     try {
       writeFileSync(join(second.work,'skills/rollback/helper.sh'),'#!/bin/sh\necho changed\n');
       runGit(second.work,'add','.'); runGit(second.work,'commit','-qm','helper update');
-      execFileSync('git',['-C',second.bare,'fetch','-q',second.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+      gitCall('-C', second.bare, 'fetch', '-q', second.work, '+refs/heads/main:refs/heads/main');
       writeFileSync(join(second.hub,'packages/rollback/manual.txt'),'preserve this maintainer file\n');
       writeFileSync(join(second.hub,'packages/rollback/manifest'),readFileSync(join(second.hub,'packages/rollback/manifest'),'utf8')+'asset|rollback|manual.txt|Maintainer file\n');
       const skill=join(second.hub,'packages/rollback/skills/rollback/SKILL.md'); const skillOriginal=readFileSync(skill,'utf8'); writeFileSync(skill,skillOriginal+'local drift\n');
@@ -193,6 +249,22 @@ test('explicit stage updates a package and catalog; failed catalog validation ro
       assert.equal(readFileSync(join(second.hub,'packages/rollback/manual.txt'),'utf8'),'preserve this maintainer file\n');
       assert.equal(readFileSync(join(second.hub,'catalog.txt'),'utf8'),'fixture-catalog\n');
     } finally { rmSync(second.base,{recursive:true,force:true}); }
+    const recovery=fixture('restore-failure');
+    try {
+      writeFileSync(join(recovery.work,'skills/restore-failure/helper.sh'),'#!/bin/sh\necho changed\n');
+      runGit(recovery.work,'add','.'); runGit(recovery.work,'commit','-qm','helper update');
+      gitCall('-C', recovery.bare, 'fetch', '-q', recovery.work, '+refs/heads/main:refs/heads/main');
+      const originalManifest = readFileSync(join(recovery.hub, 'packages/restore-failure/manifest'));
+      writeFileSync(join(recovery.hub,'scripts/hub/catalog.sh'),"#!/bin/sh\nif grep -q '^package|restore-failure|0.1.1|' packages/restore-failure/manifest; then rm -rf packages; printf 'blocks restore\\n' > packages; exit 1; fi\nprintf 'fixture-catalog\\n'\n");
+      let failure:any;
+      try { cli(recovery,'stage',recovery.selection); } catch (error) { failure=error; }
+      const message=String(failure?.stderr ?? '');
+      assert.match(message,/recovery data retained at/);
+      const retained=message.match(/recovery data retained at ([^;]+);/)?.[1];
+      assert.ok(retained && existsSync(retained));
+      const backup = join(retained!, 'restore-failure.previous');
+      assert.deepEqual(readFileSync(join(backup, 'manifest')), originalManifest);
+    } finally { rmSync(recovery.base,{recursive:true,force:true}); }
   } finally { rmSync(f.base,{recursive:true,force:true}); }
 });
 
@@ -232,9 +304,140 @@ test('bootstrap and updates accept .agents/skills source paths only', () => {
     writeFileSync(join(f.hub, 'scripts/hub/catalog.sh'), "#!/bin/sh\nprintf 'fixture-catalog\\n'\n");
     writeFileSync(sourceHelper,'#!/bin/sh\necho updated\n');
     runGit(f.work,'add','.'); runGit(f.work,'commit','-qm','helper update');
-    execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     cli(f,'stage',f.selection);
     assert.match(readFileSync(join(f.hub,'packages/agents-probe/manifest'),'utf8'),/^script\|agents-probe\|skills\/agents-probe\/helper\.sh\|\[executable\] Maintainer helper description$/m);
     assert.match(readFileSync(join(f.hub,'packages/agents-probe/skills/agents-probe/helper.sh'),'utf8'),/echo updated/);
   } finally { rmSync(f.base,{recursive:true,force:true}); }
+});
+
+test('nested licenses are checked on bootstrap and cannot drift from the pin', () => {
+  const validBootstrap = fixture('nested-valid', 'skills/nested-valid', true);
+  try {
+    rmSync(join(validBootstrap.hub, 'packages/nested-valid'), { recursive: true, force: true });
+    cli(validBootstrap, 'stage', validBootstrap.selection);
+    assert.equal(readFileSync(join(validBootstrap.hub, 'packages/nested-valid/skills/nested-valid/licenses/LICENSE'), 'utf8'), 'MIT License\nFixture copyright.\n');
+  } finally { rmSync(validBootstrap.base, { recursive: true, force: true }); }
+
+  const update = fixture('nested-update', 'skills/nested-update', true);
+  try {
+    const nested = join(update.work, 'skills/nested-update/licenses/LICENSE');
+    writeFileSync(nested, 'MIT License\nChanged nested terms.\n');
+    runGit(update.work, 'add', '.'); runGit(update.work, 'commit', '-qm', 'nested license change');
+    gitCall('-C', update.bare, 'fetch', '-q', update.work, '+refs/heads/main:refs/heads/main');
+    assert.throws(() => cli(update, 'stage', update.selection));
+    assert.equal(readFileSync(join(update.hub, 'packages/nested-update/skills/nested-update/licenses/LICENSE'), 'utf8'), 'MIT License\nFixture copyright.\n');
+  } finally { rmSync(update.base, { recursive: true, force: true }); }
+
+  const bootstrap = fixture('nested-bootstrap');
+  try {
+    const upstreamNested = join(bootstrap.work, 'skills/nested-bootstrap/COPYING');
+    writeFileSync(upstreamNested, 'GNU AFFERO GENERAL PUBLIC LICENSE\n');
+    runGit(bootstrap.work, 'add', '.'); runGit(bootstrap.work, 'commit', '-qm', 'add nested license');
+    gitCall('-C', bootstrap.bare, 'fetch', '-q', bootstrap.work, '+refs/heads/main:refs/heads/main');
+    rmSync(join(bootstrap.hub, 'packages/nested-bootstrap'), { recursive: true, force: true });
+    assert.throws(() => cli(bootstrap, 'stage', bootstrap.selection));
+    assert.equal(existsSync(join(bootstrap.hub, 'packages/nested-bootstrap')), false);
+  } finally { rmSync(bootstrap.base, { recursive: true, force: true }); }
+});
+
+test('root source skips only repository metadata directories and files', () => {
+  const f = fixture('root-probe', '.');
+  try {
+    mkdirSync(join(f.work, '.github/workflows'), { recursive: true });
+    writeFileSync(join(f.work, '.github/workflows/check.yml'), 'name: ignored repository automation\n');
+    writeFileSync(join(f.work, '.gitignore'), 'ignored\n');
+    writeFileSync(join(f.work, '.gitattributes'), 'ignored\n');
+    runGit(f.work, 'add', '.'); runGit(f.work, 'commit', '-qm', 'repository metadata');
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
+    rmSync(join(f.hub, 'packages/root-probe'), { recursive: true, force: true });
+    cli(f, 'stage', f.selection);
+    const manifest = readFileSync(join(f.hub, 'packages/root-probe/manifest'), 'utf8');
+    assert.doesNotMatch(manifest, /\.github|\.gitignore|\.gitattributes/);
+  } finally { rmSync(f.base, { recursive: true, force: true }); }
+});
+
+test('restaging preserves command kind and description without executable marking', () => {
+  const f = fixture('command-kind', 'skills/command-kind', false, 'command', false);
+  try {
+    writeFileSync(join(f.work, 'skills/command-kind/helper.sh'), '#!/bin/sh\necho updated\n');
+    runGit(f.work, 'add', '.'); runGit(f.work, 'commit', '-qm', 'command update');
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
+    cli(f, 'stage', f.selection);
+    const manifest = readFileSync(join(f.hub, 'packages/command-kind/manifest'), 'utf8');
+    assert.match(manifest, /^command\|command-kind\|skills\/command-kind\/helper\.sh\|Fixture helper$/m);
+    assert.doesNotMatch(manifest, /^command\|command-kind\|skills\/command-kind\/helper\.sh\|\[executable\]/m);
+  } finally { rmSync(f.base, { recursive: true, force: true }); }
+});
+
+test('restaging preserves executable markers on script and asset rows', () => {
+  for (const [name, kind] of [['script-marker', 'script'], ['asset-marker', 'asset']]) {
+    const f = fixture(name, `skills/${name}`, false, kind, true);
+    try {
+      writeFileSync(join(f.work, `skills/${name}/helper.sh`), '#!/bin/sh\necho updated\n');
+      runGit(f.work, 'add', '.'); runGit(f.work, 'commit', '-qm', 'helper update');
+      gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
+      cli(f, 'stage', f.selection);
+      const manifest = readFileSync(join(f.hub, `packages/${name}/manifest`), 'utf8');
+      assert.match(manifest, new RegExp(`^${kind}\\|${name}\\|skills/${name}/helper\\.sh\\|\\[executable\\] Fixture helper$`, 'm'));
+    } finally { rmSync(f.base, { recursive: true, force: true }); }
+  }
+});
+
+test('regular file guards reject linked selection and package inputs', () => {
+  const input = fixture('linked-selection');
+  try {
+    const link = join(input.base, 'selection-link.json');
+    symlinkSync(input.selection, link);
+    assert.throws(() => cli(input, 'check', link));
+  } finally { rmSync(input.base, { recursive: true, force: true }); }
+
+  const payload = fixture('linked-payload');
+  try {
+    const helper = join(payload.hub, 'packages/linked-payload/skills/linked-payload/helper.sh');
+    const moved = `${helper}.saved`;
+    renameSync(helper, moved);
+    symlinkSync(moved, helper);
+    assert.equal(result(payload).findings[0].status, 'unavailable');
+  } finally { rmSync(payload.base, { recursive: true, force: true }); }
+
+  const ancestor = fixture('linked-ancestor');
+  try {
+    const skills = join(ancestor.hub, 'packages/linked-ancestor/skills');
+    const saved = `${skills}.saved`;
+    renameSync(skills, saved);
+    symlinkSync(saved, skills, 'dir');
+    assert.equal(result(ancestor).findings[0].status, 'unavailable');
+  } finally { rmSync(ancestor.base, { recursive: true, force: true }); }
+
+  const manifest = fixture('linked-manifest');
+  try {
+    const path = join(manifest.hub, 'packages/linked-manifest/manifest');
+    const saved = `${path}.saved`;
+    renameSync(path, saved);
+    symlinkSync(saved, path);
+    assert.throws(() => cli(manifest, 'check'));
+  } finally { rmSync(manifest.base, { recursive: true, force: true }); }
+
+  const retained = fixture('linked-retained');
+  try {
+    const packageDir = join(retained.hub, 'packages/linked-retained');
+    const external = join(retained.base, 'outside.txt');
+    writeFileSync(external, 'external maintainer file\n');
+    writeFileSync(join(packageDir, 'manifest'), readFileSync(join(packageDir, 'manifest'), 'utf8') + 'asset|linked-retained|manual.txt|Maintainer file\n');
+    symlinkSync(external, join(packageDir, 'manual.txt'));
+    writeFileSync(join(retained.work, 'skills/linked-retained/helper.sh'), '#!/bin/sh\necho update\n');
+    runGit(retained.work, 'add', '.'); runGit(retained.work, 'commit', '-qm', 'payload update');
+    gitCall('-C', retained.bare, 'fetch', '-q', retained.work, '+refs/heads/main:refs/heads/main');
+    assert.throws(() => cli(retained, 'stage', retained.selection));
+  } finally { rmSync(retained.base, { recursive: true, force: true }); }
+
+  const catalog = fixture('linked-catalog');
+  try {
+    const path = join(catalog.hub, 'catalog.txt');
+    const saved = `${path}.saved`;
+    renameSync(path, saved);
+    symlinkSync(saved, path);
+    assert.throws(() => cli(catalog, 'stage', catalog.selection));
+  } finally { rmSync(catalog.base, { recursive: true, force: true }); }
 });

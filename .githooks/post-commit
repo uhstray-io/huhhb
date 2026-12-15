@@ -1,2 +1,2 @@
 #!/bin/sh
-HUHHB_MEMORY_ROOT=packages/repo-memory exec sh packages/repo-memory/templates/post-commit "$@"
+exec sh packages/repo-memory/templates/repo-memory-adr-check.sh "$@"

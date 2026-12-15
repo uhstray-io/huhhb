@@ -1,0 +1,4 @@
+package|user-kickstart|0.1.2|-|Maintain personal writing preferences for Codex and Claude Code
+source|user-kickstart|first-party|https://github.com/uhstray-io/huhhb|packages/user-kickstart|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|user-kickstart|skills/user-kickstart/SKILL.md|Maintain personal writing preferences for Codex and Claude Code
+asset|user-kickstart|skills/user-kickstart/reference.md|Reference for user-kickstart (reference.md)

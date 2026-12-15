@@ -1,0 +1,5 @@
+package|plane-work-tracking|0.1.5|-|Coordinate Plane work items with repository sessions
+source|plane-work-tracking|first-party|https://github.com/uhstray-io/huhhb|packages/plane-work-tracking|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+asset|plane-work-tracking|skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)
+skill|plane-work-tracking|skills/plane-work-tracking/SKILL.md|Coordinate Plane work items with repository sessions
+hook|plane-work-tracking|hooks/plane-binding.sh|Report the bound Plane module and open work|SessionStart

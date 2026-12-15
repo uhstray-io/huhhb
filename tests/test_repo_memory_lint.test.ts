@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { apply_edit, classify, is_gated_path, is_record, warn_reasons } from "../scripts/repo-memory-lint.ts";
+import { apply_edit, classify, is_gated_path, is_record, warn_reasons } from "../packages/repo-memory/scripts/repo-memory-lint.ts";
 
 const RECORD = `---
 name: api-flakes

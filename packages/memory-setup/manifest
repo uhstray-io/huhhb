@@ -1,0 +1,5 @@
+package|memory-setup|0.1.2|-|Configure the code graph and Hindsight memory stores
+source|memory-setup|first-party|https://github.com/uhstray-io/huhhb|packages/memory-setup|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|memory-setup|skills/memory-setup/SKILL.md|Configure the code graph and Hindsight memory stores
+asset|memory-setup|skills/memory-setup/memory-init-template.md|Reference for memory-setup (memory-init-template.md)
+asset|memory-setup|skills/memory-setup/reference.md|Reference for memory-setup (reference.md)

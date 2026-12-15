@@ -1,0 +1,4 @@
+package|prune-tests|0.1.0|-|Identify tests that protect no behavior
+source|prune-tests|third-party|https://github.com/caldoai/skills|skills/prune-tests|d5b68dace378219890d821adb3685538e2c69b04|Maze|MIT|Retrieve the listed upstream files at this revision and include the root license
+asset|prune-tests|licenses/LICENSE|MIT license from Maze
+skill|prune-tests|skills/prune-tests/SKILL.md|Identify tests that protect no behavior

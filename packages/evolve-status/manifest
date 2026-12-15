@@ -1,0 +1,3 @@
+package|evolve-status|0.1.3|evolve|Check the health of the learning workflow
+source|evolve-status|first-party|https://github.com/uhstray-io/huhhb|packages/evolve-status|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve-status|skills/evolve-status/SKILL.md|Check the health of the learning workflow

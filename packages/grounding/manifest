@@ -1,0 +1,5 @@
+package|grounding|0.1.5|-|Checkpoint long sessions with an optional change-volume reminder
+source|grounding|first-party|https://github.com/uhstray-io/huhhb|packages/grounding|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|grounding|skills/grounding/SKILL.md|Checkpoint long sessions with an optional change-volume reminder
+asset|grounding|skills/grounding/reference.md|Reference for grounding (reference.md)
+hook|grounding|hooks/grounding-check.sh|Check the changed line count when opted in|UserPromptSubmit

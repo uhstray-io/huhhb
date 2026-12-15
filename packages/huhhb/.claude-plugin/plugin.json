@@ -1,0 +1,14 @@
+{
+  "name": "huhhb",
+  "version": "2.2.1",
+  "description": "Browse Uhstray packages and manage approved skills and hooks in the current project.",
+  "author": {
+    "name": "Uhstray.io"
+  },
+  "network": {
+    "hosts": [
+      "api.github.com",
+      "raw.githubusercontent.com"
+    ]
+  }
+}

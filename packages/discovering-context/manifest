@@ -1,0 +1,3 @@
+package|discovering-context|0.1.3|-|Map dependencies and split a goal into decisions
+source|discovering-context|first-party|https://github.com/uhstray-io/huhhb|packages/discovering-context|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|discovering-context|skills/discovering-context/SKILL.md|Map dependencies and split a goal into decisions

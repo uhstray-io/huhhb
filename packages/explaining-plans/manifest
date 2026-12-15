@@ -1,0 +1,4 @@
+package|explaining-plans|0.1.3|-|Add rationale and diagrams to plans
+source|explaining-plans|first-party|https://github.com/uhstray-io/huhhb|packages/explaining-plans|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|explaining-plans|skills/explaining-plans/SKILL.md|Add rationale and diagrams to plans
+asset|explaining-plans|skills/explaining-plans/principles.md|Reference for explaining-plans (principles.md)

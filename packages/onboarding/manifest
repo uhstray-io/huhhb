@@ -1,0 +1,3 @@
+package|onboarding|0.1.2|-|Guide Codex and Claude Code setup and configuration
+source|onboarding|first-party|https://github.com/uhstray-io/huhhb|packages/onboarding|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|onboarding|skills/onboarding/SKILL.md|Guide Codex and Claude Code setup and configuration

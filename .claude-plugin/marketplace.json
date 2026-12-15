@@ -1,17 +1,13 @@
 {
-  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "huhhb",
-  "description": "Uhstray.io's curated Claude Code skills marketplace — workflows, memory palace, and automation for engineering teams.",
+  "name": "uhstray",
   "owner": {
-    "name": "Uhstray.io",
-    "url": "https://github.com/uhstray-io"
+    "name": "Uhstray.io"
   },
   "plugins": [
     {
       "name": "huhhb",
-      "description": "Uhstray.io skills hub — uhh:memory palace, team workflows, and Claude Code automation.",
-      "source": "./",
-      "category": "productivity"
+      "source": "./packages/huhhb"
     }
-  ]
+  ],
+  "description": "Install the huhhb manager to browse and add project packages through your agent."
 }

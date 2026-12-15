@@ -1,0 +1,5 @@
+package|markdown-to-pdf|0.1.2|-|Render Markdown with uv and WeasyPrint
+source|markdown-to-pdf|first-party|https://github.com/uhstray-io/huhhb|packages/markdown-to-pdf|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|markdown-to-pdf|skills/markdown-to-pdf/SKILL.md|Render Markdown with uv and WeasyPrint
+script|markdown-to-pdf|skills/markdown-to-pdf/md2pdf.py|On-demand helper for markdown-to-pdf (md2pdf.py)
+asset|markdown-to-pdf|skills/markdown-to-pdf/style.css|Reference for markdown-to-pdf (style.css)

@@ -1,4 +1,4 @@
-import { test } from 'node:test';
+import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, chmodSync, copyFileSync, readFileSync } from 'node:fs';
@@ -7,13 +7,15 @@ import { join } from 'node:path';
 
 const script = new URL('../scripts/hub/upstream.ts', import.meta.url).pathname;
 const temp = mkdtempSync(join(tmpdir(), 'hub-upstream-test-'));
+after(() => rmSync(temp, { recursive: true, force: true }));
 const runGit = (cwd: string, ...args: string[]) => execFileSync('git', ['-C', cwd, ...args], { encoding:'utf8', stdio:['ignore','pipe','pipe'] }).trim();
-function fixture(name='demo') {
+function fixture(name='demo', sourceDirectory=`skills/${name}`) {
   const base=join(temp,name); const work=join(base,'work'); const bare=join(base,'source.git');
   mkdirSync(work,{recursive:true}); runGit(temp,'init','-q',work); runGit(work,'config','user.name','Fixture Author'); runGit(work,'config','user.email','fixture@example.invalid');
-  mkdirSync(join(work,'skills',name),{recursive:true});
-  writeFileSync(join(work,'skills',name,'SKILL.md'),`---\nname: ${name}\ndescription: Use when checking fixtures.\n---\nBody.\n`);
-  writeFileSync(join(work,'skills',name,'helper.sh'),'#!/bin/sh\necho safe\n'); chmodSync(join(work,'skills',name,'helper.sh'),0o755);
+  const upstream = join(work, sourceDirectory);
+  mkdirSync(upstream,{recursive:true});
+  writeFileSync(join(upstream,'SKILL.md'),`---\nname: ${name}\ndescription: Use when checking fixtures.\n---\nBody.\n`);
+  writeFileSync(join(upstream,'helper.sh'),'#!/bin/sh\necho safe\n'); chmodSync(join(upstream,'helper.sh'),0o755);
   writeFileSync(join(work,'LICENSE'),'MIT License\nFixture copyright.\n');
   writeFileSync(join(work,'ThirdPartyNoticeText.txt'),'Fixture notice.\n');
   runGit(work,'add','.'); runGit(work,'commit','-qm','initial'); runGit(work,'branch','-M','main');
@@ -24,28 +26,33 @@ function fixture(name='demo') {
   writeFileSync(join(hub,'catalog.txt'),'fixture-catalog\n');
   writeFileSync(join(hub,'scripts','hub','catalog.sh'),"#!/bin/sh\nprintf 'fixture-catalog\\n'\n");
   const pinned=runGit(work,'rev-parse','HEAD'); const pkg=join(hub,'packages',name); mkdirSync(join(pkg,'skills',name),{recursive:true}); mkdirSync(join(pkg,'licenses'),{recursive:true});
-  copyFileSync(join(work,'skills',name,'SKILL.md'),join(pkg,'skills',name,'SKILL.md')); copyFileSync(join(work,'skills',name,'helper.sh'),join(pkg,'skills',name,'helper.sh'));
+  copyFileSync(join(upstream,'SKILL.md'),join(pkg,'skills',name,'SKILL.md')); copyFileSync(join(upstream,'helper.sh'),join(pkg,'skills',name,'helper.sh'));
   copyFileSync(join(work,'LICENSE'),join(pkg,'licenses','LICENSE')); copyFileSync(join(work,'ThirdPartyNoticeText.txt'),join(pkg,'licenses','ThirdPartyNoticeText.txt'));
   const github=`https://github.com/fixture/${name}`;
   writeFileSync(join(pkg,'manifest'),[
     `package|${name}|0.1.0|-|Fixture skill`,
-    `source|${name}|third-party|${github}|skills/${name}|${pinned}|Fixture Author|MIT|[daily] offline test fixture`,
+    `source|${name}|third-party|${github}|${sourceDirectory === '.' ? '.' : `${sourceDirectory}/`}|${pinned}|Fixture Author|MIT|[daily] offline test fixture`,
     `skill|${name}|skills/${name}/SKILL.md|Use when checking fixtures.`,
     `script|${name}|skills/${name}/helper.sh|[executable] Fixture helper`,
     `asset|${name}|licenses/LICENSE|MIT license`,
     `asset|${name}|licenses/ThirdPartyNoticeText.txt|Third party notice`,
   ].join('\n')+'\n');
   const selection=join(base,'selection.json');
-  const row={skill:name,repository:github,directory:`skills/${name}/`,branch:'main',author:'Fixture Author',license:'MIT',attributionVerified:true};
+  const row={skill:name,repository:github,directory:`${sourceDirectory}/`,branch:'main',author:'Fixture Author',license:'MIT',attributionVerified:true};
   writeFileSync(selection,JSON.stringify([row]));
   const realGit=execFileSync('which',['git'],{encoding:'utf8'}).trim();
   writeFileSync(join(shim,'git'),`#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst args=process.argv.slice(2).map(a=>a===${JSON.stringify(github)}?${JSON.stringify(`file://${bare}`)}:a);\nif(args.some(a=>/^https?:/.test(a)))process.exit(1);\nexecFileSync(${JSON.stringify(realGit)},args,{stdio:'inherit'});\n`);
   chmodSync(join(shim,'git'),0o755);
-  return {base,work,bare,hub,selection,row,shim};
+  return {base,work,bare,hub,selection,row,shim,pinned};
 }
-function cli(f:any, command='check', selection=f.selection) {
+function cli(f:any, command='check', selection=f.selection, explicitNames?:string[]) {
   const args=['--experimental-strip-types',script,command,'--selection',selection];
-  if(command==='stage') args.push('--',...JSON.parse(readFileSync(selection,'utf8')).filter((x:any)=>!x.private).map((x:any)=>x.skill));
+  if (command === 'stage') {
+    const names = explicitNames ?? JSON.parse(readFileSync(selection, 'utf8'))
+      .filter((x: any) => !x.private)
+      .map((x: any) => x.skill);
+    args.push('--', ...names);
+  }
   return execFileSync(process.execPath,args,{cwd:f.hub,env:{...process.env,HUB_ROOT:f.hub,PATH:`${f.shim}:${process.env.PATH}`},encoding:'utf8',stdio:['ignore','pipe','pipe']});
 }
 function result(f:any,command='check',selection=f.selection) { return JSON.parse(cli(f,command,selection)); }
@@ -72,15 +79,15 @@ test('complete subtree comparison detects helper bytes, executable mode, additio
     chmodSync(join(f.work,'skills/demo/helper.sh'),0o644);
     runGit(f.work,'add','-A'); runGit(f.work,'commit','-qm','mode change');
     execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
-    assert.ok(result(f).findings[0].changes.includes('helper.sh'));
+    assert.ok(result(f).findings[0].changes.includes('skills/demo/helper.sh'));
     writeFileSync(join(f.work,'skills/demo/helper.sh'),'#!/bin/sh\necho changed\n');
     writeFileSync(join(f.work,'skills/demo/new.txt'),'new');
     runGit(f.work,'add','-A'); runGit(f.work,'commit','-qm','payload changes');
     execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
     const finding=result(f).findings[0];
     assert.equal(finding.status,'changed');
-    assert.ok(finding.changes.includes('helper.sh'));
-    assert.ok(finding.changes.includes('new.txt'));
+    assert.ok(finding.changes.includes('skills/demo/helper.sh'));
+    assert.ok(finding.changes.includes('skills/demo/new.txt'));
   } finally { rmSync(f.base,{recursive:true,force:true}); }
 });
 
@@ -98,9 +105,10 @@ test('unavailable, duplicate, unsafe paths, symlinks and private exports fail cl
     assert.equal(result(f,'check',moved).findings[0].status,'source-moved');
     const privateInput=join(f.base,'private.json'); writeFileSync(privateInput,JSON.stringify([{...f.row,private:true}]));
     const privateOutput=cli(f,'check',privateInput); assert.match(privateOutput,/private-detected/); assert.doesNotMatch(privateOutput,/Fixture notice|Fixture Author|[0-9a-f]{40}/);
-    const manifest=join(f.hub,'packages/demo/manifest'); writeFileSync(manifest,readFileSync(manifest,'utf8').replace('[daily] offline test fixture','[daily] [private] offline test fixture'));
-    const localPrivateInput=join(f.base,'private-local.json'); writeFileSync(localPrivateInput,JSON.stringify([{...f.row,private:true,localBare:f.bare}]));
+    const localPrivateInput=join(f.base,'private-local.json'); writeFileSync(localPrivateInput,JSON.stringify([{...f.row,private:true,localBare:f.bare,baselineRevision:f.pinned}]));
+    rmSync(join(f.hub,'packages/demo'),{recursive:true,force:true});
     assert.equal(result(f,'check',localPrivateInput).findings[0].status,'private-unchanged');
+    assert.throws(()=>cli(f,'stage',localPrivateInput,['demo']));
     writeFileSync(join(f.work,'skills/demo/helper.sh'),'secret-private-change'); runGit(f.work,'add','.'); runGit(f.work,'commit','-qm','private change');
     execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
     const redacted=cli(f,'check',localPrivateInput); assert.match(redacted,/private-changed/); assert.doesNotMatch(redacted,/secret-private-change|Fixture Author|[0-9a-f]{40}/);
@@ -110,7 +118,7 @@ test('unavailable, duplicate, unsafe paths, symlinks and private exports fail cl
   } finally { rmSync(f.base,{recursive:true,force:true}); }
 });
 
-test('stage refuses license changes to AGPL and undeclared hook automation', () => {
+test('stage refuses changed license terms and undeclared hook automation', () => {
   const license=fixture('license');
   try {
     writeFileSync(join(license.work,'LICENSE'),'MIT License\nReplacement terms that do not match the pinned license.\n');
@@ -204,5 +212,29 @@ test('explicit external selection bootstraps a new pinned package at 0.1.0', () 
       assert.throws(()=>cli(missing,'stage',missing.selection));
       assert.throws(()=>readFileSync(join(missing.hub,'packages/no-attribution/manifest')));
     } finally { rmSync(missing.base,{recursive:true,force:true}); }
+  } finally { rmSync(f.base,{recursive:true,force:true}); }
+});
+
+test('bootstrap and updates accept .agents/skills source paths only', () => {
+  const f=fixture('agents-probe','.agents/skills/agents-probe');
+  try {
+    rmSync(join(f.hub,'packages/agents-probe'),{recursive:true,force:true});
+    const input=JSON.parse(readFileSync(f.selection,'utf8'));
+    writeFileSync(f.selection,JSON.stringify([{...input[0],directory:'.agents/skills/agents-probe'}]));
+    const sourceSkill=join(f.work,'.agents/skills/agents-probe/SKILL.md');
+    const sourceHelper=join(f.work,'.agents/skills/agents-probe/helper.sh');
+    cli(f,'stage',f.selection);
+    assert.deepEqual(readFileSync(join(f.hub,'packages/agents-probe/skills/agents-probe/SKILL.md')),readFileSync(sourceSkill));
+    assert.match(readFileSync(join(f.hub,'packages/agents-probe/manifest'),'utf8'),/^source\|agents-probe\|third-party\|.*\|\.agents\/skills\/agents-probe\|/m);
+    const manifest = join(f.hub, 'packages/agents-probe/manifest');
+    writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('[executable] Upstream file', '[executable] Maintainer helper description'));
+    writeFileSync(join(f.hub, 'catalog.txt'), 'fixture-catalog\n');
+    writeFileSync(join(f.hub, 'scripts/hub/catalog.sh'), "#!/bin/sh\nprintf 'fixture-catalog\\n'\n");
+    writeFileSync(sourceHelper,'#!/bin/sh\necho updated\n');
+    runGit(f.work,'add','.'); runGit(f.work,'commit','-qm','helper update');
+    execFileSync('git',['-C',f.bare,'fetch','-q',f.work,'+refs/heads/main:refs/heads/main'],{stdio:'ignore'});
+    cli(f,'stage',f.selection);
+    assert.match(readFileSync(join(f.hub,'packages/agents-probe/manifest'),'utf8'),/^script\|agents-probe\|skills\/agents-probe\/helper\.sh\|\[executable\] Maintainer helper description$/m);
+    assert.match(readFileSync(join(f.hub,'packages/agents-probe/skills/agents-probe/helper.sh'),'utf8'),/echo updated/);
   } finally { rmSync(f.base,{recursive:true,force:true}); }
 });

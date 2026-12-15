@@ -13,7 +13,7 @@ Design and evidence: `docs/evolve-plan.md` (adapted from MUSE-Autoskill,
 arXiv:2605.27366 — trajectory-distilled, eval-gated skills beat human-authored
 ones and pay for themselves after ~3 reuses).
 
-Paths: `EVOLVE=${CLAUDE_PLUGIN_ROOT}/scripts/evolve`; resolve local state with
+Paths: `EVOLVE=${CLAUDE_PLUGIN_ROOT:-.huhhb/packages/evolve}/scripts/evolve`; resolve local state with
 `node $EVOLVE/honcho_client.ts status` (honors `XDG_DATA_HOME` — never
 assume the default). Same two modes as evolve-review: interactive shows diffs
 and applies on approval; headless stages everything via `overlay.ts propose`
@@ -83,7 +83,7 @@ verdicts: healthy=<n> refine=<n> merge=<n> prune=<n> create=<n>
 ## Hard rules
 
 - **Verdicts cite the house standard**, not taste:
-  `skills/writing-skills/references/skill-authoring.md` names which layer proves
+  `.huhhb/packages/evolve/references/skill-authoring.md` names which layer proves
   each property — turning "feels bloated" into S6/S12 and "never fires" into a
   bench row.
 - **A refinement ships only if it is not worse than what it replaces** —
@@ -95,10 +95,7 @@ verdicts: healthy=<n> refine=<n> merge=<n> prune=<n> create=<n>
   human merge + CI evals).
 - Archive, never delete. Pinned skills are exempt from merge/prune, never
   from refinement.
-- Upstream-synced skills (caveman family) are refined **upstream**. The mempalace-synced
-  skill is **retired from routing (2026-08-01)** — do not refine it upstream; removal is
-  planned in `plans/development/2026-08-02-memory-skill-migration-plan.md`
-  — propose an issue/PR against the source repo, never a local divergence.
+- Propose third-party skill changes upstream. Preserve the published source in the hub.
 - Verdicts need evidence you can quote (journal line, bench row, lint code).
   A library pass that "finds" work without receipts is inventing it —
   `healthy` across the board is a legitimate outcome.

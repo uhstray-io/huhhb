@@ -477,6 +477,12 @@ through gated proposals).
 Record every evolve change here: date, what changed, roadmap item or
 provenance.
 
+- **2026-12-15** — Bundled the hub authoring reference with Evolve so review and distillation work independently of Superpowers.
+
+- **2026-12-15** — Removed retired package examples from the upstream guidance in `evolve-skills`.
+
+- **2026-12-15** — Added a project-local Evolve runtime and six package manifests for the Bash hub. The five companion skills depend on the base package. The existing plugin root still works for v1 installations.
+
 - **2026-08-08** — E5 shipped: `--battle` pairwise judging (ADR-0005). Absolute
   1–5 scores answer "did this run get worse", never "is this version better
   than the one it replaces"; battle answers the second. Every bench run now

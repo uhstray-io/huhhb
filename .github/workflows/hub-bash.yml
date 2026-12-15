@@ -1,0 +1,24 @@
+name: Hub Bash
+on:
+  push:
+    branches: [main, refactor/hub]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  hub:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check generated catalog and exercise package operations
+        shell: /bin/bash -eo pipefail {0}
+        run: |
+          export PATH="/bin:/usr/bin:$PATH"
+          bash scripts/hub/catalog.sh | diff -u catalog.txt -
+          bash tests/hub/bash.sh
+          bash tests/hub/packages.sh

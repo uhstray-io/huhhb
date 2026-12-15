@@ -11,7 +11,7 @@ relate, where they overlap or collide, and where the real gaps are — so skills
 get used more effectively, more interoperably, and so a genuinely new skill is
 built only when nothing already covers the approach.
 
-Paths: `EVOLVE=${CLAUDE_PLUGIN_ROOT}/scripts/evolve`. The persisted map lives at
+Paths: `EVOLVE=${CLAUDE_PLUGIN_ROOT:-.huhhb/packages/evolve}/scripts/evolve`. The persisted map lives at
 `<state dir>/skill-map.md` (resolve the state dir with `honcho_client.ts
 status`). Two layers, as everywhere in evolve: `skill_graph.ts` does the
 deterministic part (discover, parse, dedup, structural overlap); **you draw

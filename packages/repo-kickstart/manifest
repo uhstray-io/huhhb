@@ -1,0 +1,4 @@
+package|repo-kickstart|0.3.4|-|Set up project development conventions
+source|repo-kickstart|first-party|https://github.com/uhstray-io/huhhb|skills/repo-kickstart|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|repo-kickstart|@skills/repo-kickstart/SKILL.md|Set up project development conventions
+asset|repo-kickstart|@skills/repo-kickstart/reference.md|Reference for repo-kickstart (reference.md)

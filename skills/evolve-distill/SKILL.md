@@ -14,7 +14,7 @@ output is a *proposal*, not a skill — it lands only after an eval and a human
 say so. That prevents the sprawl and poisoning that ungated auto-creation
 invites.
 
-Paths: `EVOLVE=${CLAUDE_PLUGIN_ROOT}/scripts/evolve`; resolve state with
+Paths: `EVOLVE=${CLAUDE_PLUGIN_ROOT:-.huhhb/packages/evolve}/scripts/evolve`; resolve state with
 `node $EVOLVE/honcho_client.ts status` (honors `XDG_DATA_HOME`).
 
 ## When NOT to distill
@@ -96,7 +96,7 @@ never present a fresh distilled skill as proven.
 ## Hard rules
 
 - **The house standard applies to generated skills too.** Read
-  `skills/writing-skills/references/skill-authoring.md` before proposing one.
+  `.huhhb/packages/evolve/references/skill-authoring.md` before proposing one.
   A pipeline whose output is exempt from the standard reintroduces every
   problem the standard exists to prevent, only faster. In particular: the
   description carries trigger conditions and never a workflow summary (D2), and

@@ -5,16 +5,20 @@ repository. This is the single agent-instructions file — it supersedes the
 former `AGENT.md`. Claude Code additionally reads `CLAUDE.md`, which must
 stay consistent with this file.
 
+## Hub v2 contributions
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before working on Hub v2. Its submission
+and testing rules take precedence over the v1 marketplace instructions below,
+including the mandatory PR, direct-push restrictions and G1 benchmark requirements.
+
 ## What This Is
 
-**huhhb** (pronounced "hub") is Uhstray.io's Claude Code skills marketplace —
-a curated collection of skills (slash commands, workflows, automation). Name
-is a play on "hub" + "uhh" (Uhstray).
-
-```bash
-claude plugin marketplace add uhstray-io/huhhb
-claude plugin install --scope user huhhb
-```
+**huhhb** (pronounced "hub") is Uhstray.io's project-local package hub.
+Read [the Bash guide](docs/hub-v2.md) for setup and verification. Work from
+`packages/<name>/manifest` and regenerate `catalog.txt` for every payload edit.
+The v1 catalog and plugin metadata remain inputs to legacy tests. Marketplace
+registration and tag automation are archived under `docs/legacy/`. Do not
+follow the v1 installation or release checklist for v2 packages.
 
 ## Primary Role
 

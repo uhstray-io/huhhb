@@ -8,7 +8,7 @@ Uhstray.io tracks work in Plane, a self-hosted project tracker that replaced tud
 
 ## 2. Setup
 
-1. Install the huhhb plugin. The [huhhb README](../../README.md#install) gives the install commands.
+1. Add the `plane-work-tracking` package with the huhhb manager.
 2. In Claude Code, run `/plane-work-tracking` and ask it to set up Plane work tracking. It shows each change for your approval, then does two things:
    - It writes a block into `~/.claude/CLAUDE.md`, between BEGIN and END markers, so every session knows the convention. The block also repeats the PR-title rule from section 9, so agents that open pull requests without loading the skill still follow it.
    - It creates the opt-in marker file `~/.claude/plane-tracking.on`. The session hook stays silent until this marker exists or the environment variable `HUHHB_PLANE` is set to `1`, `true`, `on` or `yes`.
@@ -210,4 +210,4 @@ If a session ends before close-out, the next session start shows an open claim a
 3. Remove the block between the BEGIN and END markers in `~/.claude/CLAUDE.md`.
 4. Optionally, remove the branch keys with `git config --unset branch.<branch>.planeProject` and the matching `planeModule`, `planeItem` and `planeItemStart` keys. The hook ignores them while it is off.
 
-The session hook is [hooks/plane-binding.sh](../../hooks/plane-binding.sh).
+The session hook is `.huhhb/packages/plane-work-tracking/hooks/plane-binding.sh`.

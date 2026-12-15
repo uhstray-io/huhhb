@@ -95,8 +95,6 @@ checks.
    **"found but skipped — not provably equivalent"** list so nothing is silently dropped.
    If you found a bug, report it here too — do not fix it.
 
-For very large repos you MAY delegate discovery to `cavecrew` subagents. Optional, not required.
-
 ## Examples — acceptable *only when the inline condition holds*
 
 These are illustrative, not exhaustive. The gate applies to any redundancy you find, not

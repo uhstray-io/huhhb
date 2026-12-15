@@ -1,0 +1,14 @@
+package|evolve|0.1.2|-|Run the Honcho memory workflow and session hooks with Node 22.18+
+source|evolve|first-party|https://github.com/uhstray-io/huhhb|skills/evolve|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve|@skills/evolve/SKILL.md|Run the Honcho memory workflow and session hooks with Node 22.18+
+hook|evolve|@hooks/evolve-inject.sh|Load cached context when configured|SessionStart
+hook|evolve|@hooks/evolve-capture.sh|Digest the session and flush observations to configured Honcho using Node|Stop
+script|evolve|@scripts/evolve/digest.ts|Node 22.18+ runtime for Evolve (digest.ts)
+script|evolve|@scripts/evolve/flush.ts|Node 22.18+ runtime for Evolve (flush.ts)
+script|evolve|@scripts/evolve/g2.ts|Node 22.18+ runtime for Evolve (g2.ts)
+script|evolve|@scripts/evolve/guardrails.ts|Node 22.18+ runtime for Evolve (guardrails.ts)
+script|evolve|@scripts/evolve/honcho_client.ts|Node 22.18+ runtime for Evolve (honcho_client.ts)
+script|evolve|@scripts/evolve/overlay.ts|Node 22.18+ runtime for Evolve (overlay.ts)
+script|evolve|@scripts/evolve/skill_graph.ts|Node 22.18+ runtime for Evolve (skill_graph.ts)
+config|evolve|scripts/package.json|Load the runtime as ES modules
+asset|evolve|references/skill-authoring.md|Hub authoring standard used by review and distillation

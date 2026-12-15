@@ -1,0 +1,7 @@
+package|pr-shepherd|0.2.2|-|Manage pull requests with claim and merge checks
+source|pr-shepherd|first-party|https://github.com/uhstray-io/huhhb|skills/pr-shepherd|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|pr-shepherd|@skills/pr-shepherd/SKILL.md|Manage pull requests with claim and merge checks
+asset|pr-shepherd|@skills/pr-shepherd/references/dry-run.md|Reference for pr-shepherd (references/dry-run.md)
+asset|pr-shepherd|@skills/pr-shepherd/references/janitor.md|Reference for pr-shepherd (references/janitor.md)
+hook|pr-shepherd|@hooks/pr-claim-check.sh|Check claims in outgoing pull request text|PreToolUse:Bash
+hook|pr-shepherd|@hooks/pr-merge-guard.sh|Check for unresolved review threads before merging|PreToolUse:Bash

@@ -1,6 +1,6 @@
 ---
 name: product-inception
-description: Use when the user EXPLICITLY requests product inception — "new product", "product inception", "new major initiative", "greenfield product planning" — or explicitly asks for a BMAD-style phase (product brief, PRD, product architecture) for a major initiative. Never inferred from task size — for a feature, change, or bug (even "use our full planning process"), use change-scale planning (brainstorming, then writing-plans) instead.
+description: Use when the user EXPLICITLY requests product inception — "new product", "product inception", "new major initiative", "greenfield product planning" — or explicitly asks for a BMAD-style phase (product brief, PRD, product architecture) for a major initiative. Never inferred from task size — for a feature, change, or bug (even "use our full planning process"), use ordinary feature planning instead.
 ---
 
 # product-inception
@@ -24,22 +24,21 @@ the previous phase's artifact is presented and HUMAN-approved — approval is
 never self-granted, "approved-in-principle" is not approval, and running
 autonomously does not waive a gate: present and WAIT. Do NOT write
 implementation code, file Plane work items, or start change-scale planning
-before the architecture document is approved. This skill never bypasses
-`brainstorming`'s hard gate — it adds gates in front of it.
+before the architecture document is approved. Respect the project’s design approval process.
 </HARD-GATE>
 
 ## When NOT to use
 
-A change-scale task through `brainstorming` → `writing-plans` costs
+A change-scale task through design and implementation planning costs
 **minutes**; full inception costs **hours** of phases, gates, and reviews. So:
 
 - Feature, change, bug, refactor — even phrased as "plan it properly" or
   "I want our full planning process" → **change-scale planning**
-  (`brainstorming` → `writing-plans`). Say so in one line and route away.
+  (design and implementation planning). Say so in one line and route away.
 - When in doubt about scale → **change-scale planning**. Inception must be
   explicitly requested, never inferred.
 - Mapping unknowns before planning → `discovering-context`. Settling a
-  design → `brainstorming`. This skill duplicates neither — it sequences
+  design → design discussion. This skill duplicates neither — it sequences
   product-level artifacts in front of them.
 
 ## Checklist
@@ -79,7 +78,7 @@ passes the same per-phase gate.
    `resolve`, given the project id and the name `Epic`); each `depends-on`
    becomes a blocked-by relation. Nothing is dispatched or started by the
    filing. When someone picks up an epic's Plane item, its change-scale
-   planning starts at `brainstorming`, seeded with brief/PRD/architecture.
+   planning starts at design discussion, seeded with brief/PRD/architecture.
    If the repo has no Plane project, present the Epic Queue as the hand-off
    and say so in one line.
 
@@ -96,7 +95,7 @@ breakdown today":
   its Plane item)
 
 A request for stories/sprints/decomposition is a request to start
-change-scale planning (`brainstorming`) on the first epic, seeded with
+change-scale planning (design discussion) on the first epic, seeded with
 brief/PRD/architecture — route it there, one line, no apology tour.
 
 ## Red flags — STOP, you are rationalizing

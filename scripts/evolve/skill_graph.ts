@@ -25,12 +25,16 @@ Tiers (the delineation the user asked for):
   overlaps  [--json] [--min S]      near-duplicate / cross-tier collision pairs`;
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-// repo root: the tree above scripts/evolve that carries marketplace.json —
-// works from a checkout and from the installed plugin (its skills/ is huhhb's)
+// A v2 package runs under PROJECT/.huhhb/packages/evolve/scripts/evolve.
+// Both agents receive the same skills. Inventory only one copy.
 const _repo = path.dirname(path.dirname(HERE));
+const project = path.resolve(_repo, "../../..");
 export const REPO_SKILLS: string | null = fs.existsSync(path.join(_repo, "marketplace.json"))
   ? path.join(_repo, "skills")
-  : null;
+  : fs.existsSync(path.join(project, ".huhhb", "manifest.lock"))
+    ? [".agents", ".claude"].map(dir => path.join(project, dir, "skills"))
+        .find(dir => fs.existsSync(dir)) ?? null
+    : null;
 export const USER_SKILLS =
   process.env.EVOLVE_USER_SKILLS || path.join(os.homedir(), ".claude", "skills");
 export const PLUGINS_ROOT =

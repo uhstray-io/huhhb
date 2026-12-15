@@ -79,8 +79,6 @@ Narrate at exactly these moments, nothing in between:
 ## 6. Output discipline and interplay
 
 - **Chat/CLI only** — never persist narration to a file.
-- **`caveman-commit`** — at the pre-commit checkpoint, if it's active, hand it the summary to
-  shape into the message. Offer it; don't impose.
 - **`training` (Sensei)** — if the user is in teaching mode, yield; narrating the how-and-why
   would undercut a skill that intentionally withholds answers.
 
@@ -142,12 +140,12 @@ of an edit verb.** This example is normative, not illustrative.
 | Value tweak or rename | One sentence; still draw the delta (§3) |
 | New component or redirected call path | Two sentences + before/after diagram |
 | Bug fix | Lead with the root cause, not the edit |
-| Pre-commit checkpoint | The full 5 — this is the one worth spending it on; intent-shaped for `caveman-commit` |
+| Pre-commit checkpoint | Include all five points to explain the intent of the commit. |
 
 ### Precedence
 
 A `VOICE & WORKING PROFILE` block in the user's `~/.claude/CLAUDE.md` **outranks
-everything here**. An active `caveman` outranks these voice defaults. Otherwise §7
+everything here**. Otherwise §7
 applies. An active `training` session overrides all of it — yield entirely (§6).
 
 ### Red flags — you are about to narrate vaguely

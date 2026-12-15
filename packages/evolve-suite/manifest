@@ -1,0 +1,2 @@
+package|evolve-suite|1.0.0|evolve,evolve-review,evolve-status,evolve-skills,evolve-distill,evolve-map|Install the full Evolve workflow
+source|evolve-suite|first-party|https://github.com/uhstray-io/huhhb|packages/evolve-suite|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit

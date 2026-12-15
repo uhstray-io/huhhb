@@ -1,6 +1,6 @@
 ---
 name: evaluate-tests
-description: Use when a repository's testing needs evaluating as a whole, to find which gaps matter and what to change — "evaluate the tests in this repo", "audit the testing", "what testing is missing here", "is CI protecting main", "is CI a real gate or only advisory", "can promotion or a release run by itself", "agents keep weakening the tests". Not for cutting tests that guard nothing (use prune-tests), writing a test (use test-driven-development) or a failing or flaky test (use systematic-debugging).
+description: Use when a repository's testing needs evaluating as a whole, to find which gaps matter and what to change — "evaluate the tests in this repo", "audit the testing", "what testing is missing here", "is CI protecting main", "is CI a real gate or only advisory", "can promotion or a release run by itself", "agents keep weakening the tests". Not for cutting tests that guard nothing (use prune-tests), writing a test or debugging a failing or flaky test.
 ---
 
 # evaluate-tests
@@ -95,7 +95,7 @@ A proposal is one entry: the check, the edge it gates, the rung it must reach, a
 
 ## After the report
 
-The user picks. Per picked proposal: a work item through `plane-work-tracking` where the repository has a Plane project, then `writing-plans`. Tests are written under `test-driven-development`. A decision about what the gate is goes to `repo-memory`.
+For each proposal the user selects, create a work item through `plane-work-tracking` if the repository uses Plane. Draft an implementation plan and follow the project’s testing conventions. Record architectural decisions about the gate through `repo-memory`.
 
 ## Gotchas
 

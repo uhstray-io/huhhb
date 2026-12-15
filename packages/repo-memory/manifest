@@ -1,0 +1,9 @@
+package|repo-memory|0.3.2|-|Maintain project architecture decisions and indexes with repository hooks
+source|repo-memory|first-party|https://github.com/uhstray-io/huhhb|skills/repo-memory|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|repo-memory|@skills/repo-memory/SKILL.md|Maintain project architecture decisions and indexes with repository hooks
+hook|repo-memory|@hooks/repo-memory-load.sh|Locate project architecture decisions|SessionStart
+hook|repo-memory|@hooks/repo-memory-lint.sh|Check edits to memory records using Node|PreToolUse:Write,Edit
+hook|repo-memory|@hooks/repo-memory-pr-consolidate.sh|Check pull request creation for pending journals using Node|PostToolUse:Bash
+script|repo-memory|@scripts/repo-memory-lint.ts|Check memory changes when called by the edit hook
+script|repo-memory|@hooks/repo-memory-pr-consolidate.js|Process the project journal when called by the pull request hook
+config|repo-memory|hooks/package.json|Load the journal processor as an ES module

@@ -9,7 +9,7 @@ This is where captured signal becomes durable adaptation. Everything below is
 doctrine distilled from production self-evolving systems; each rule earned its
 place by a failure mode someone shipped. Understand the why, don't just obey.
 
-Paths: `EVOLVE=${CLAUDE_PLUGIN_ROOT}/scripts/evolve`. Local state
+Paths: `EVOLVE=${CLAUDE_PLUGIN_ROOT:-.huhhb/packages/evolve}/scripts/evolve`. Local state
 (`journal.jsonl`, `pending/`, `state.json`, `conclusions.md`) lives in
 `$XDG_DATA_HOME/huhhb/evolve/`, defaulting to `~/.local/share/huhhb/evolve/`
 — **resolve it with `node $EVOLVE/honcho_client.ts status` first** (it
@@ -175,7 +175,7 @@ After triage, do what the deriver would have done:
   ## About this user
   - Prefers conventional commits, no emoji (cc:abc123, 2026-07-04)
   ## Skills
-  - writing-plans: end plans at rollout; user deletes verification sections (cc:abc123)
+  - explaining-plans: user prefers rollout notes beside each decision (cc:abc123)
   ```
 
 - **Supersede, don't accumulate**: a new conclusion that contradicts an old

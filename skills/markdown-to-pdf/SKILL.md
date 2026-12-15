@@ -12,8 +12,8 @@ footnotes, Pygments-highlighted code, and rendered `mermaid` diagrams.
 The skill ships a converter and a stylesheet — you drive them, you don't
 reimplement them:
 
-- `${CLAUDE_PLUGIN_ROOT}/skills/markdown-to-pdf/md2pdf.py` — the converter
-- `${CLAUDE_PLUGIN_ROOT}/skills/markdown-to-pdf/style.css` — the print theme
+- `md2pdf.py` — the converter
+- `style.css` — the print theme
 
 ## Stack (why these)
 
@@ -45,7 +45,8 @@ On macOS, if WeasyPrint can't find Pango, prefix the command with
 ## Usage
 
 ```bash
-DIR=${CLAUDE_PLUGIN_ROOT}/skills/markdown-to-pdf
+DIR="${CLAUDE_PLUGIN_ROOT:-.agents}/skills/markdown-to-pdf"
+if [ ! -f "$DIR/md2pdf.py" ]; then DIR=.claude/skills/markdown-to-pdf; fi
 uv run "$DIR/md2pdf.py" report.md                       # -> report.pdf
 uv run "$DIR/md2pdf.py" report.md -o out.pdf \
     --title "Q3 Report" --subtitle "Revenue review" \

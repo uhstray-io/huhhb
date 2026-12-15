@@ -1,0 +1,4 @@
+package|product-inception|0.1.2|-|Guide product briefs, requirements and architecture
+source|product-inception|first-party|https://github.com/uhstray-io/huhhb|skills/product-inception|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|product-inception|@skills/product-inception/SKILL.md|Guide product briefs, requirements and architecture
+asset|product-inception|@skills/product-inception/reference.md|Reference for product-inception (reference.md)

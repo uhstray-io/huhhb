@@ -14,7 +14,7 @@ you only need this protocol for explicit reads, explicit writes, and routing.
 Everything here is inert when evolve is unconfigured — check with:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/evolve/honcho_client.ts" status
+node "${CLAUDE_PLUGIN_ROOT:-.huhhb/packages/evolve}/scripts/evolve/honcho_client.ts" status
 ```
 
 If `status` shows it is unconfigured, onboard with `honcho_client.ts init`
@@ -65,7 +65,7 @@ side and is **never** used reflexively.
    node .../honcho_client.ts query search --q "pytest flags" --max 5
    ```
 4. **Targeted representation** — another peer's view:
-   `query rep --target skill__writing-plans --perspective agent__claude-code`
+   `query rep --target skill__explaining-plans --perspective agent__claude-code`
 5. **Dialectic chat (LLM — last resort).** Only inside `/evolve-review` runs
    or when the user explicitly asks a synthesis question. Keep
    `--level minimal` or `low` for lookups; `medium`+ only for multi-aspect
@@ -74,7 +74,7 @@ side and is **never** used reflexively.
    node .../honcho_client.ts query chat --q "..." --level low
    ```
 
-(`...` = `${CLAUDE_PLUGIN_ROOT}/scripts/evolve`.)
+(`...` = `${CLAUDE_PLUGIN_ROOT:-.huhhb/packages/evolve}/scripts/evolve`.)
 
 **Local mode** (`status` shows `mode: local` — no server): the ladder
 shortens to injected cache → `query rep` (conclusions.md + recent stated

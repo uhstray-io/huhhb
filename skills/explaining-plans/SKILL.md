@@ -5,8 +5,7 @@ description: >
   document in place with decision criteria, cited source context, target-outcome framing,
   and prose-introduced mermaid diagrams. Triggers on "explain the plan", "add rationale",
   "why did we choose", "cite the sources", "augment this spec", "add diagrams to the design",
-  and similar. Composes with writing-plans rather than replacing it — writing-plans authors
-  the plan; this skill makes it self-explaining.
+  and similar requests to explain the reasoning behind an existing plan.
 ---
 
 # Explaining Plans
@@ -15,15 +14,11 @@ description: >
 
 A plan, spec, or RFC is read later by people with no context. This skill **augments that
 same document in place** so it explains itself: why this path was chosen, what it's built
-on, and what it's supposed to achieve. It does not create a companion file and it does not
-replace `writing-plans` — it layers onto whatever document is being produced.
+on, and what it's supposed to achieve. Keep the rationale in the original document.
 
 **Announce at start:** "I'm using the explaining-plans skill to make this document self-explaining."
 
-**Relationship to `writing-plans`:** `writing-plans` decides *what the plan says*. This skill
-decides *how the plan justifies itself*. If you're authoring a plan from scratch, run
-`writing-plans` for structure, then this skill to enrich it. If a plan already exists, run
-this skill alone.
+If starting from scratch, draft the plan first. Then add the reasoning behind each decision.
 
 ## Default depth: `deep`
 
@@ -63,7 +58,7 @@ Full rules in the co-located [`principles.md`](./principles.md). The essentials:
 
 ## Workflow
 
-1. Read the target document (or the plan `writing-plans` just produced).
+1. Read the target document.
 2. Identify the decisions, the sources they rest on, and the intended outcome.
 3. Verify source claims against the repo/refs before citing — don't guess.
 4. Embed Decision Criteria, Source Context, and Target Outcome into the document.

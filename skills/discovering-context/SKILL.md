@@ -13,7 +13,7 @@ nodes are the pieces of context required to plan it, and whose edges are "B is
 needed to satisfy A". You interview the user to resolve decisions, add a node
 for each piece of context the goal depends on, then ask of **every node**:
 *"do I need more context to satisfy this?"* — expanding leaves until the graph
-saturates. The converged map is the input to `writing-plans`.
+saturates. The converged map is the input to implementation planning.
 
 **Core principle:** A plan is only as good as the context behind it. Discover
 and structure the context *first*, as a graph, so planning starts from a
@@ -22,7 +22,7 @@ complete picture instead of guesses.
 **This is the upstream phase.** It composes into the existing flow:
 
 ```
-discovering-context  →  writing-plans  →  the work
+discovering-context  →  implementation planning  →  the work
    (this skill)          (the plan)    (task by task)
 ```
 
@@ -34,14 +34,10 @@ context this goal depends on before we plan it."
 - The goal is large, ambiguous, or touches systems/decisions you don't yet understand
 - You catch yourself about to plan on assumptions ("I'll just assume they use JWT…")
 - Requirements exist but the *unknowns* haven't been enumerated
-- Before `writing-plans` on anything non-trivial
+- Before implementation planning on anything non-trivial
 
 **When NOT to use:** a small, fully-understood change with no open decisions —
-go straight to `writing-plans`. This is context-cartography, not design
-dialogue: for settling *what to build*, that is `brainstorming`; this skill
-maps *what you must know* to build it. Run them together on big work
-(brainstorm the design, discover the context) — they are complementary, not
-duplicates.
+go straight to implementation planning. On larger tasks, clarify what to build while mapping what you need to know.
 
 ## The Loop
 
@@ -55,7 +51,7 @@ digraph discovering_context {
     "Add child node + edge" [shape=box];
     "Two dry rounds\n(nothing new added)?" [shape=diamond];
     "Ask user: anything missing?" [shape=diamond];
-    "Write context-map.md\n→ hand to writing-plans" [shape=doublecircle];
+    "Write context-map.md\n→ hand to implementation planning" [shape=doublecircle];
 
     "Seed: root = GOAL" -> "Interview one branch\n(batched, recommended answers)";
     "Interview one branch\n(batched, recommended answers)" -> "Answer opens new questions?";
@@ -68,7 +64,7 @@ digraph discovering_context {
     "Two dry rounds\n(nothing new added)?" -> "Interview one branch\n(batched, recommended answers)" [label="no, keep expanding"];
     "Two dry rounds\n(nothing new added)?" -> "Ask user: anything missing?" [label="yes"];
     "Ask user: anything missing?" -> "Add/expand nodes\n(each = context needed)" [label="user names a gap"];
-    "Ask user: anything missing?" -> "Write context-map.md\n→ hand to writing-plans" [label="user confirms complete"];
+    "Ask user: anything missing?" -> "Write context-map.md\n→ hand to implementation planning" [label="user confirms complete"];
 }
 ```
 
@@ -185,7 +181,7 @@ graph TD
 | infra | store + transport constrained by what we run | needs-research | check deploy config |
 ````
 
-Hand the saved path to `writing-plans` as its input.
+Include the saved path in the implementation plan.
 
 ## Common Mistakes
 
@@ -199,10 +195,9 @@ Hand the saved path to `writing-plans` as its input.
 | Questions without recommendations | Every question ships your recommended answer as option 1. |
 | Requirement left as a vague word ("fast", "scalable") | Not a leaf until it has a measurable target value — a number. |
 | Declaring "done" by shape, not by check | Saturation = you verified every frontier node passes the leaf test. Then two dry rounds AND user confirmation. |
-| Rebuilding brainstorming | This maps *what you must know*, not *what to build*. Design decisions still route through `brainstorming`/`writing-plans`. |
+| Drifting into design | Record the open decision and who can answer it. |
 
 ## Composition
 
-- **REQUIRED NEXT SKILL:** hand the converged map to `writing-plans` to produce the implementation plan.
-- Complements `brainstorming` (design dialogue) — run alongside on large work; don't duplicate it.
+- Use the saved map as input when preparing the implementation plan.
 - The saved artifact lives beside plans in `plans/development/` per repo convention.

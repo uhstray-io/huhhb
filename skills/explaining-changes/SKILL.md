@@ -53,9 +53,6 @@ Self-invoke this narration at exactly these moments:
 
 ## Interplay with other skills
 
-- **`caveman-commit`:** at the pre-commit checkpoint, if `caveman-commit` is active, hand it
-  the change summary to shape into the commit message. Offer the summary; don't impose a
-  message of your own.
 - **`training` (Sensei):** if the user is in teaching mode, **yield** — that skill
   intentionally withholds answers, and narrating the changes would undercut it. Stay quiet
   about the how-and-why and let Sensei lead.
@@ -63,7 +60,7 @@ Self-invoke this narration at exactly these moments:
 ## Always-on (opt-in)
 
 By default this skill activates per session when its triggers match. To make narration
-**standing across every session**, opt in and the plugin's `SessionStart` hook primes it
+**standing across every session**, opt in and the package's `SessionStart` hook primes it
 automatically. Enable it either way:
 
 - **Env var** (recommended) — set `HUHHB_EXPLAIN_CHANGES=1`, e.g. in `~/.claude/settings.json`:
@@ -76,15 +73,13 @@ automatically. Enable it either way:
 Disable for a single session at any time by saying "stop explaining"; remove the env var or
 marker file to turn the always-on default back off.
 
-> Requires huhhb installed as a **plugin** (the hook ships with it). A loose
-> `~/.claude/skills/` copy of this skill has no hook, so the always-on opt-in won't apply there.
-> The hook runs via a POSIX shell (`sh`); on Windows, use Git Bash or WSL on PATH. The bundled
-> `.ps1` is a reference equivalent for manual setup — `plugin.json` invokes the `.sh` only.
+> The huhhb package includes both hooks. A standalone copy of the skill
+> lacks those hooks. Reload the agent and review its project trust prompts.
 
 ## Known limitation (be honest about this)
 
 Skill auto-matching alone cannot *guarantee* "always on" — Claude may not re-invoke at every
-checkpoint without a reminder. Two plugin hooks reinforce it: the `SessionStart` opt-in above
+checkpoint without a reminder. Two package hooks reinforce it: the `SessionStart` opt-in above
 primes narration each session, and a `PreToolUse` git-commit hook reinforces checkpoint 3.
 Both can only **inject reminders/context** — they nudge, they don't force narration. Treat
 narration as a standing intent and self-check at the three checkpoints; the hooks are
@@ -100,5 +95,5 @@ Full rules in the co-located [`principles.md`](./principles.md). The essentials:
 - **Educate, don't report:** frame the new behavior, not the edit list.
 - **Voice (§7):** identity, voice defaults, patterns, anti-patterns, context shifts, and
   the red flags that precede a vague narration. Precedence — a `VOICE & WORKING PROFILE`
-  block in `~/.claude/CLAUDE.md` outranks §7; `caveman` outranks its defaults; `training`
+  block in `~/.claude/CLAUDE.md` outranks §7. `training`
   overrides everything and you yield.

@@ -1,0 +1,127 @@
+package|discovering-context|0.1.2|-|Map dependencies and split a goal into decisions
+source|discovering-context|first-party|https://github.com/uhstray-io/huhhb|skills/discovering-context|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|discovering-context|@skills/discovering-context/SKILL.md|Map dependencies and split a goal into decisions|91855666daed5fff4c290d4825c9680d7200a9787fc0c0dc5a776b8dabd180dc
+package|evaluate-tests|0.1.1|-|Assess repository testing, coverage and promotion checks
+source|evaluate-tests|first-party|https://github.com/uhstray-io/huhhb|skills/evaluate-tests|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evaluate-tests|@skills/evaluate-tests/SKILL.md|Assess repository testing, coverage and promotion checks|791164c05e54111b411830cce230d79765d105f781395f196e73369614c3f614
+asset|evaluate-tests|@skills/evaluate-tests/references/drift-and-promotion.md|Reference for evaluate-tests (references/drift-and-promotion.md)|f3ccefc499344bf3346b6c4a1a6b5ce026effc5fd2ab3ee4d00ea649895fc5dd
+asset|evaluate-tests|@skills/evaluate-tests/references/gaps.md|Reference for evaluate-tests (references/gaps.md)|5ae99cd46dcaf3c31bd8a463c35948191ea01393a2a18de6f33f3b2e3406eebb
+asset|evaluate-tests|@skills/evaluate-tests/references/inventory.md|Reference for evaluate-tests (references/inventory.md)|8a1b67af5a1e5a31d6b3cd7c616e6e7bca9c1303812837d50ce4f4d8dfc55236
+asset|evaluate-tests|@skills/evaluate-tests/references/stages.md|Reference for evaluate-tests (references/stages.md)|81fc03c278a136f088fb5e27bf6a34fffd16503532033e33801a5bb1a4b1939b
+package|evolve|0.1.2|-|Run the Honcho memory workflow and session hooks with Node 22.18+
+source|evolve|first-party|https://github.com/uhstray-io/huhhb|skills/evolve|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve|@skills/evolve/SKILL.md|Run the Honcho memory workflow and session hooks with Node 22.18+|36a523022f94529c0c5849170509feb8d3d584b5c11385fb7f37e98e9bacd862
+hook|evolve|@hooks/evolve-inject.sh|Load cached context when configured|129a7296dd3ead037176d7da91ab20692ec6bc88e6e3b3313dd3a0625096f84f|SessionStart
+hook|evolve|@hooks/evolve-capture.sh|Digest the session and flush observations to configured Honcho using Node|d74251c7efe92067c8680fb88cb333b7cc1102fdb438997ce7fb19c4b4ed2cd4|Stop
+script|evolve|@scripts/evolve/digest.ts|Node 22.18+ runtime for Evolve (digest.ts)|0fb287f221c2f1da81e11ce1a29226db100568437073a7a81993f81a2a9416d0
+script|evolve|@scripts/evolve/flush.ts|Node 22.18+ runtime for Evolve (flush.ts)|12ceb0798da9ead46513701d7fde1bf32e2cbb65768c97b7cec2f83195fd1565
+script|evolve|@scripts/evolve/g2.ts|Node 22.18+ runtime for Evolve (g2.ts)|fba4934f6810e57c47d7d346c3a6d558f03f09819ec216e1a79cb19c581afbf4
+script|evolve|@scripts/evolve/guardrails.ts|Node 22.18+ runtime for Evolve (guardrails.ts)|66802fc7eedef4ea701c0f7ccba4f795c3491ef0fc085a072caf0284f9edd12e
+script|evolve|@scripts/evolve/honcho_client.ts|Node 22.18+ runtime for Evolve (honcho_client.ts)|1afba16e592700399f1d576b5c71c58474221bfe3209460062c42d7eade45720
+script|evolve|@scripts/evolve/overlay.ts|Node 22.18+ runtime for Evolve (overlay.ts)|858771128625de9d90a270d73f01b730434183bd26dd395ab49205e82fe8f0c2
+script|evolve|@scripts/evolve/skill_graph.ts|Node 22.18+ runtime for Evolve (skill_graph.ts)|aedf01b5f2b948ae7cabb889dfee29e56401893d6a8ceae99aeac902a139fed3
+config|evolve|scripts/package.json|Load the runtime as ES modules|1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae
+asset|evolve|references/skill-authoring.md|Hub authoring standard used by review and distillation|3eecdcc29ca6fa32e1854ebc496836c4c7a0b6ef36ab946d0ba1eaf3218eb09c
+package|evolve-distill|0.1.3|evolve|Distill repeated workflows into skills
+source|evolve-distill|first-party|https://github.com/uhstray-io/huhhb|skills/evolve-distill|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve-distill|@skills/evolve-distill/SKILL.md|Distill repeated workflows into skills|bf86d255b5dd0ad119677ec3df93a994139ce529b843faf789d432249456929a
+package|evolve-map|0.1.1|evolve|Map skills and identify overlap across sources
+source|evolve-map|first-party|https://github.com/uhstray-io/huhhb|skills/evolve-map|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve-map|@skills/evolve-map/SKILL.md|Map skills and identify overlap across sources|f756a1843342b2d9da5ab609bbc5d7f1a4432d91ad406d1b272f9d444890fdd3
+package|evolve-review|0.1.1|evolve|Review captured observations for reusable guidance
+source|evolve-review|first-party|https://github.com/uhstray-io/huhhb|skills/evolve-review|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve-review|@skills/evolve-review/SKILL.md|Review captured observations for reusable guidance|887443ce93ec8d0973d69d0ca49dec2bee7ade45db2ec28dc6f72f23e7818491
+package|evolve-skills|0.1.3|evolve|Review skill usage and evaluation trends in a hub checkout
+source|evolve-skills|first-party|https://github.com/uhstray-io/huhhb|skills/evolve-skills|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve-skills|@skills/evolve-skills/SKILL.md|Review skill usage and evaluation trends in a hub checkout|6d927d8872d05a5403bea3048b928147d63fe914ceb971c30cc3fa8b92b60521
+package|evolve-status|0.1.1|evolve|Check the health of the learning workflow
+source|evolve-status|first-party|https://github.com/uhstray-io/huhhb|skills/evolve-status|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve-status|@skills/evolve-status/SKILL.md|Check the health of the learning workflow|4930ac80b85b7a0cd122b5df9da015c96c1614a407fba83b42f1eb26206a4344
+package|evolve-suite|1.0.0|evolve,evolve-review,evolve-status,evolve-skills,evolve-distill,evolve-map|Install the full Evolve workflow
+source|evolve-suite|first-party|https://github.com/uhstray-io/huhhb|packages/evolve-suite|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+package|explaining-changes|0.1.2|-|Explain changes with session and commit reminders
+source|explaining-changes|first-party|https://github.com/uhstray-io/huhhb|skills/explaining-changes|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|explaining-changes|@skills/explaining-changes/SKILL.md|Explain changes with session and commit reminders|267cc110a4e396a50fe72b24860860e61a723ff4b58c3804e1473affdf1241b9
+asset|explaining-changes|@skills/explaining-changes/principles.md|Reference for explaining-changes (principles.md)|21f60812289e6028a4a18dfadd6d2bf4f95d3bd4eb4f36c00f5b16b14d393cd3
+hook|explaining-changes|@hooks/explain-changes-activate.sh|Enable narration when requested|d239647ed36c3f6d5e25c1b276ed356f13973b84cf63d77dec9658c13a9b05eb|SessionStart
+hook|explaining-changes|@hooks/precommit-explain.sh|Prompt for an explanation before committing|d0c10a5710dd05fd8e8774e9a632c022d97656e920a11ed8d75c67588d99132b|PreToolUse:Bash
+package|explaining-plans|0.1.1|-|Add rationale and diagrams to plans
+source|explaining-plans|first-party|https://github.com/uhstray-io/huhhb|skills/explaining-plans|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|explaining-plans|@skills/explaining-plans/SKILL.md|Add rationale and diagrams to plans|c14032cd94a52ecd0bfe4948a21d6af5056c8dee776e13f953c1f9d995addbd2
+asset|explaining-plans|@skills/explaining-plans/principles.md|Reference for explaining-plans (principles.md)|5bcecec32a0987ae189b41504d50a3fcdbd3a6020fd1ccb7b15a93901b5a532b
+package|fix-memory|0.1.0|-|Move misplaced memory records to the appropriate store
+source|fix-memory|first-party|https://github.com/uhstray-io/huhhb|skills/fix-memory|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|fix-memory|@skills/fix-memory/SKILL.md|Move misplaced memory records to the appropriate store|e506d8f7e0695c6f495a1574bf825226d7acbc8332fd6a32a11e59abbd4b5a01
+package|grounding|0.1.3|-|Checkpoint long sessions with an optional change-volume reminder
+source|grounding|first-party|https://github.com/uhstray-io/huhhb|skills/grounding|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|grounding|@skills/grounding/SKILL.md|Checkpoint long sessions with an optional change-volume reminder|323caccfb28e742bcd686e016208f450fca41478377809179f54acb70a4e2ee7
+asset|grounding|@skills/grounding/reference.md|Reference for grounding (reference.md)|9d7959945408372cb0860e00dc4fb7467fe2023ecb5d53cd868de796fbbfed6e
+asset|grounding|@skills/grounding/test-pressure.md|Reference for grounding (test-pressure.md)|35a01ae145a4a8776c2bb7bba9ed1a7f0b0bb0f302f3f669eb69a32f769655db
+hook|grounding|@hooks/grounding-check.sh|Check the changed line count when opted in|f58443a0fa3bb1a1e9cb3e75cf2502f44e432e74cb65f27049246e98bbb33454|UserPromptSubmit
+package|huhhb|2.0.0|-|Manage project packages for Codex and Claude Code
+source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
+skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|9a36892e99ffaf6f035c346a09e4ac08a26f05d07f52b737fc79a320b60b5615
+script|huhhb|bin/hub.sh|Run bash .huhhb/packages/huhhb/bin/hub.sh on request|0253044f333fba88dc1061e64fb00a5a010b52bd018394eb5d6fbf9f3d4d5d82
+package|humanizer|0.1.0|-|Edit prose to preserve the voice of its author
+source|humanizer|third-party|https://github.com/blader/humanizer|.|a32f24407364c74c812b43c15926d638bee1e072|Siqi Chen|MIT|Retrieve the listed upstream files at this revision and include the root license
+asset|humanizer|licenses/LICENSE|MIT license from Siqi Chen|4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96
+skill|humanizer|skills/humanizer/SKILL.md|Edit prose to preserve the voice of its author|3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc
+package|markdown-to-pdf|0.1.1|-|Render Markdown with uv and WeasyPrint
+source|markdown-to-pdf|first-party|https://github.com/uhstray-io/huhhb|skills/markdown-to-pdf|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|markdown-to-pdf|@skills/markdown-to-pdf/SKILL.md|Render Markdown with uv and WeasyPrint|e35520e52d0ed9c378d8d7d340209035f9740bf5226b76eb53e4370553612c82
+script|markdown-to-pdf|@skills/markdown-to-pdf/md2pdf.py|On-demand helper for markdown-to-pdf (md2pdf.py)|71af0b6afc296ce5e251fa3ea86d00c029c133f56ea016411b62b9fc87447c03
+asset|markdown-to-pdf|@skills/markdown-to-pdf/style.css|Reference for markdown-to-pdf (style.css)|aac7cd64baf32f3a06151762dcaeadead927486fd5e30d6e54d2d7449f71dabc
+package|memory-setup|0.1.0|-|Configure the code graph and Hindsight memory stores
+source|memory-setup|first-party|https://github.com/uhstray-io/huhhb|skills/memory-setup|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|memory-setup|@skills/memory-setup/SKILL.md|Configure the code graph and Hindsight memory stores|09706873b1fe18cc2a9356734ebbb5f209d4f006bbb6e181b4646cf717763c55
+asset|memory-setup|@skills/memory-setup/memory-init-template.md|Reference for memory-setup (memory-init-template.md)|838f17f531e5f037e867c95da01e99d9bd19109e37273800533954f053018004
+asset|memory-setup|@skills/memory-setup/reference.md|Reference for memory-setup (reference.md)|98c1d4a7cca9247a98c1eac10a3615934f6d394722e7b5b7abc4794499c51a3d
+package|onboarding|0.1.0|-|Guide Claude Code setup and configuration
+source|onboarding|first-party|https://github.com/uhstray-io/huhhb|skills/onboarding|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|onboarding|@skills/onboarding/SKILL.md|Guide Claude Code setup and configuration|81df58924ec102f3e7fb4b1fc3b5ada9af43ba89d18dc61d0adf539dacddbe67
+package|plane-work-tracking|0.1.3|-|Coordinate Plane work items with repository sessions
+source|plane-work-tracking|first-party|https://github.com/uhstray-io/huhhb|skills/plane-work-tracking|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+asset|plane-work-tracking|@skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)|eec16e32f80d90c3f2e69bec1f82228d59d99eb4dcddb185ee2c1e6d8e773f88
+skill|plane-work-tracking|@skills/plane-work-tracking/SKILL.md|Coordinate Plane work items with repository sessions|a46a652092144ed5aa87cd247b977f5fc62633fc9b81d90a1e72de6ad43cd0e0
+hook|plane-work-tracking|@hooks/plane-binding.sh|Report the bound Plane module and open work|1a13f6eb1faf9fac5492536e3a118201499d27c1750922907f01f9dca0ef7728|SessionStart
+package|pr-shepherd|0.2.2|-|Manage pull requests with claim and merge checks
+source|pr-shepherd|first-party|https://github.com/uhstray-io/huhhb|skills/pr-shepherd|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|pr-shepherd|@skills/pr-shepherd/SKILL.md|Manage pull requests with claim and merge checks|303e9dce72a05e5536ab3b6544e1cbd39bb4b28d814136ba0398c0c13b09179e
+asset|pr-shepherd|@skills/pr-shepherd/references/dry-run.md|Reference for pr-shepherd (references/dry-run.md)|bb9156c05b6247bc6464ed5f99ce524b7995c4f7068ef94f5f29753c75aabec2
+asset|pr-shepherd|@skills/pr-shepherd/references/janitor.md|Reference for pr-shepherd (references/janitor.md)|37f8404058f9b4a2436b2829ec9dae5191ef1f12545806e4d1e0f54a784bf4db
+hook|pr-shepherd|@hooks/pr-claim-check.sh|Check claims in outgoing pull request text|a015a918883056447349f30d304cf43dde3ac70721f7f0f540b5be5d4cd96f81|PreToolUse:Bash
+hook|pr-shepherd|@hooks/pr-merge-guard.sh|Check for unresolved review threads before merging|1ecf66e29e84837d97c21bd32e6f68a542469e64863e40826647b254aef3c76b|PreToolUse:Bash
+package|product-inception|0.1.2|-|Guide product briefs, requirements and architecture
+source|product-inception|first-party|https://github.com/uhstray-io/huhhb|skills/product-inception|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|product-inception|@skills/product-inception/SKILL.md|Guide product briefs, requirements and architecture|26de2e9fe0e47f92c8db6b0a811a0f7ede62098b64ddad7c05781f7875c59fb5
+asset|product-inception|@skills/product-inception/reference.md|Reference for product-inception (reference.md)|c25f5dc8b1d06806a880678b7d86edfe848a99bed5a7ea0d84f0a01835f35a8d
+package|prune-tests|0.1.0|-|Identify tests that protect no behavior
+source|prune-tests|third-party|https://github.com/caldoai/skills|skills/prune-tests|d5b68dace378219890d821adb3685538e2c69b04|Maze|MIT|Retrieve the listed upstream files at this revision and include the root license
+asset|prune-tests|licenses/LICENSE|MIT license from Maze|cbe11503c54a6eeecf65772e66fbbca7a37750bff9812c742b11dca47ceb539c
+skill|prune-tests|skills/prune-tests/SKILL.md|Identify tests that protect no behavior|bb0bf12ff67cdacd2db4ec84ff83b04fe9ca5259a352e5ddd126b55f20908397
+package|repo-kickstart|0.3.4|-|Set up project development conventions
+source|repo-kickstart|first-party|https://github.com/uhstray-io/huhhb|skills/repo-kickstart|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|repo-kickstart|@skills/repo-kickstart/SKILL.md|Set up project development conventions|fea9b7ed7d3b13a4c83bc2065d4c2b5d540820bcf901b2d21f1c46752e1b2965
+asset|repo-kickstart|@skills/repo-kickstart/reference.md|Reference for repo-kickstart (reference.md)|f8ce1b8e5f954ea6f2ef0e5647c91f17906c32c5bcfcb7ff603c7b1012266025
+package|repo-memory|0.3.2|-|Maintain project architecture decisions and indexes with repository hooks
+source|repo-memory|first-party|https://github.com/uhstray-io/huhhb|skills/repo-memory|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|repo-memory|@skills/repo-memory/SKILL.md|Maintain project architecture decisions and indexes with repository hooks|b0744ed6ddb5c62b583b06b54be9400cd2e3bf8eb859b4594c7bfe6cf7ac7a43
+hook|repo-memory|@hooks/repo-memory-load.sh|Locate project architecture decisions|d138d9fc7143bd589af9db4f811e58c7516d4a55e424bc1791b7e8c0abf50ddb|SessionStart
+hook|repo-memory|@hooks/repo-memory-lint.sh|Check edits to memory records using Node|3b6f22ceb1a86b692a270f088697994a98a924295f9d919dbbf4b5a1bc191d4c|PreToolUse:Write,Edit
+hook|repo-memory|@hooks/repo-memory-pr-consolidate.sh|Check pull request creation for pending journals using Node|e1fc97ebc03fb216b37313e3041182683bdc33d586894f02409da82365105db1|PostToolUse:Bash
+script|repo-memory|@scripts/repo-memory-lint.ts|Check memory changes when called by the edit hook|c3ffd688f8d470621d63d491d675563d386e1e1e5cf3a3035d3f846dd2df06c8
+script|repo-memory|@hooks/repo-memory-pr-consolidate.js|Process the project journal when called by the pull request hook|9a07f220d8199df7148fc8fd87dd68a525ea02a8fe4fb40c75fef9bf2ecd4fab
+config|repo-memory|hooks/package.json|Load the journal processor as an ES module|1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae
+package|strict-refactor|0.1.0|-|Decompose code without changing logic
+source|strict-refactor|first-party|https://github.com/uhstray-io/huhhb|skills/strict-refactor|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|strict-refactor|@skills/strict-refactor/SKILL.md|Decompose code without changing logic|6d430a81b5d3febeb9c342464c8b5f0338a72433e33ee0069a55e45c1b267de4
+package|strict-simplify|0.1.1|-|Simplify code while preserving behavior
+source|strict-simplify|first-party|https://github.com/uhstray-io/huhhb|skills/strict-simplify|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|strict-simplify|@skills/strict-simplify/SKILL.md|Simplify code while preserving behavior|5e438bea3274db71d9454be9a9b1aba7a4f53e71832132cd4afd28d25586d5e6
+package|training|0.1.0|-|Teach programming through guided questions
+source|training|first-party|https://github.com/uhstray-io/huhhb|skills/training|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|training|@skills/training/SKILL.md|Teach programming through guided questions|f3888b41a1ccfaca7d8bf911d18c9ef2a51dfadbcd647766065fe9788c67b1c4
+package|user-kickstart|0.1.0|-|Maintain personal writing preferences for Claude Code
+source|user-kickstart|first-party|https://github.com/uhstray-io/huhhb|skills/user-kickstart|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|user-kickstart|@skills/user-kickstart/SKILL.md|Maintain personal writing preferences for Claude Code|882abfcb2b157382a1e1861075c0d9f35bc1af4044c5b49cd0b45b3a8bfa9c2f
+asset|user-kickstart|@skills/user-kickstart/reference.md|Reference for user-kickstart (reference.md)|0ffb3413ae25347baed6d185effbed81cad98eeccf08359f21c83ad126802a95

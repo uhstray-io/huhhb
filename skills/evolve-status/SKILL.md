@@ -10,8 +10,8 @@ so this skill is how a user sees it working — or sees why it isn't. Run both
 commands and present the combined picture:
 
 ```bash
-node "${CLAUDE_PLUGIN_ROOT}/scripts/evolve/honcho_client.ts" status
-node "${CLAUDE_PLUGIN_ROOT}/scripts/evolve/overlay.ts" report
+node "${CLAUDE_PLUGIN_ROOT:-.huhhb/packages/evolve}/scripts/evolve/honcho_client.ts" status
+node "${CLAUDE_PLUGIN_ROOT:-.huhhb/packages/evolve}/scripts/evolve/overlay.ts" report
 ```
 
 ## How to read it

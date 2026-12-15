@@ -1,0 +1,3 @@
+package|strict-simplify|0.1.1|-|Simplify code while preserving behavior
+source|strict-simplify|first-party|https://github.com/uhstray-io/huhhb|skills/strict-simplify|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|strict-simplify|@skills/strict-simplify/SKILL.md|Simplify code while preserving behavior

@@ -114,6 +114,9 @@ package|prune-tests|0.1.0|-|Identify tests that protect no behavior
 source|prune-tests|third-party|https://github.com/caldoai/skills|skills/prune-tests|d5b68dace378219890d821adb3685538e2c69b04|Maze|MIT|Retrieve the listed upstream files at this revision and include the root license
 asset|prune-tests|licenses/LICENSE|MIT license from Maze|cbe11503c54a6eeecf65772e66fbbca7a37750bff9812c742b11dca47ceb539c
 skill|prune-tests|skills/prune-tests/SKILL.md|Identify tests that protect no behavior|bb0bf12ff67cdacd2db4ec84ff83b04fe9ca5259a352e5ddd126b55f20908397
+package|rage-prompt|0.1.0|-|Build a rage prompt for a coding agent or swarm with measurable engineering goals
+source|rage-prompt|first-party|https://github.com/uhstray-io/huhhb|packages/rage-prompt|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|rage-prompt|skills/rage-prompt/SKILL.md|Use /rage-prompt with a task and optional persona, intensity and profanity preferences to generate a paste-ready prompt|8456f1d59c7fc115070b3dfc4066175fe599bf3d3941f4d6ebf498ca7b5e31bb
 package|repo-kickstart|0.3.6|-|Set up project development conventions
 source|repo-kickstart|first-party|https://github.com/uhstray-io/huhhb|packages/repo-kickstart|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|repo-kickstart|skills/repo-kickstart/SKILL.md|Set up project development conventions|0c95bbb7eea5c4775c69ad6d4780a90c8bf35cc15e9d9c9ace12c4725bf61abe

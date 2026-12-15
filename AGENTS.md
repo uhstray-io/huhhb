@@ -86,14 +86,6 @@ Everything else routes away: code structure to the code graph, which
 regenerates it for free, and deliberation, outcomes and preferences to this
 repo's Hindsight bank, which is the only copy of them.
 
-`.claude/memory/` holds pre-2026-08 records and is **retired for new writes**, except
-the branch wip journal `.claude/memory/wip/`, which `.githooks/post-commit` appends to on
-each commit except merge commits, commits on a detached HEAD, commits that change no file,
-and commits that touch only `.claude/memory/`. At PR creation that journal is consolidated into one paragraph, stored with
-`sync_retain` in the Hindsight bank, and deleted only after the sync completes; it is kept
-if the sync fails. Legacy records are not deleted and not bulk-migrated; they are triaged
-individually by `fix-memory`.
-
 ### When to save
 
 Record an architecture decision when it is **architecturally significant** — it changes
@@ -116,7 +108,6 @@ A reversible implementation choice is not an ADR. Neither is a convention or a b
   behind it belongs in the bank.
 - Credential values, tokens, or real addresses — name the variable, never the value.
 
-Legacy `.claude/memory/` records are **repo-scoped** and retired for new writes, except the branch wip journal described above.
 MemPalace and Honcho are retired from default routing. Evolve can use Honcho when explicitly configured.
 
 <!-- two-store-memory:start -->

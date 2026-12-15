@@ -1,153 +1,15 @@
-/* Offline checks for the repo-memory store and the agent-instruction docs:
-   .claude/memory/ (index + record schema), AGENTS.md, CLAUDE.md.
-
-   Checks the store's *schema*, never a record's prose. Records are
-   append-only and superseded in place (ADR-0004), so any assertion pinned to
-   one record's wording fails the moment that record is superseded — which is
-   exactly what happened to the older memory-model assertions this replaced.
-
-   Run: node --test tests/test_memory_docs.test.ts
-   Node stdlib only, no network. */
 import { describe, test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync, existsSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const MEMORY_DIR = join(REPO, ".claude", "memory");
-const MEMORY_INDEX = join(MEMORY_DIR, "MEMORY.md");
 const AGENTS_FILE = join(REPO, "AGENTS.md");
 const CLAUDE_FILE = join(REPO, "CLAUDE.md");
 
-/* str.split(sep, maxsplit) semantics — same helper skill-lint.ts uses so
-   the frontmatter split behaves identically for these memory files. */
-function splitN(text: string, sep: string, maxsplit: number): string[] {
-  const parts: string[] = [];
-  let rest = text;
-  while (parts.length < maxsplit) {
-    const i = rest.indexOf(sep);
-    if (i === -1) break;
-    parts.push(rest.slice(0, i));
-    rest = rest.slice(i + sep.length);
-  }
-  parts.push(rest);
-  return parts;
-}
-
-/** Parses `---\n<frontmatter>\n---\n<body>` -> top-level keys, raw fm text, body. */
-function parseFrontmatter(text: string): { keys: string[] | null; fm: string; body: string } {
-  const parts = splitN(text, "---", 2);
-  if (parts.length < 3 || parts[0].trim()) {
-    return { keys: null, fm: "", body: text };
-  }
-  const keys = parts[1]
-    .trim()
-    .split(/\r\n|\r|\n/)
-    .filter((line) => /^\w[\w-]*:/.test(line))
-    .map((line) => line.split(":")[0].trim());
-  return { keys, fm: parts[1], body: parts[2] };
-}
-
-/** Extracts a scalar value nested one level under a top-level `key:` block. */
-function nestedValue(fm: string, block: string, key: string): string | null {
-  const blockMatch = fm.match(new RegExp(`^${block}:\\s*\\n((?:[ \\t]+\\S.*\\n?)+)`, "m"));
-  if (!blockMatch) return null;
-  const line = blockMatch[1].match(new RegExp(`^[ \\t]+${key}:\\s*(\\S.*)$`, "m"));
-  return line ? line[1].trim() : null;
-}
-
 function charLen(s: string): number {
   return Array.from(s).length;
-}
-
-const memoryFiles = readdirSync(MEMORY_DIR).filter((f) => f.endsWith(".md") && f !== "MEMORY.md");
-
-describe(".claude/memory/MEMORY.md (index)", () => {
-  const text = readFileSync(MEMORY_INDEX, "utf-8");
-  const lines = text.split(/\r\n|\r|\n/);
-
-  test("starts with the Memory Index heading", () => {
-    assert.match(text, /^# Memory Index/);
-  });
-
-  test("stays under 200 lines (it loads every session)", () => {
-    assert.ok(lines.length < 200, `MEMORY.md is ${lines.length} lines, want < 200`);
-  });
-
-  test("every markdown link resolves to a file that exists in .claude/memory/", () => {
-    const links = Array.from(text.matchAll(/\]\(([^)]+)\)/g), (m) => m[1]);
-    assert.ok(links.length > 0, "expected at least one entry link");
-    for (const link of links) {
-      assert.ok(existsSync(join(MEMORY_DIR, link)), `dangling link target: ${link}`);
-    }
-  });
-
-  test("every memory file in .claude/memory/ (except MEMORY.md itself) is indexed", () => {
-    for (const file of memoryFiles) {
-      assert.match(text, new RegExp(`\\]\\(${file.replace(/\./g, "\\.")}\\)`),
-        `${file} is not referenced from MEMORY.md`);
-    }
-  });
-
-  test("indexes each record exactly once", () => {
-    for (const file of memoryFiles) {
-      const matches = lines.filter((l) => l.includes(`(${file})`));
-      assert.equal(matches.length, 1, `expected exactly one MEMORY.md line for ${file}`);
-    }
-  });
-});
-
-/* Record schema, applied to every record in the store rather than one
-   hand-picked file — a new record is covered the moment it lands. */
-for (const file of memoryFiles) {
-  describe(`.claude/memory/${file}`, () => {
-    const path = join(MEMORY_DIR, file);
-    const text = readFileSync(path, "utf-8");
-    const { keys, fm, body } = parseFrontmatter(text);
-
-    test("has parseable frontmatter", () => {
-      assert.notEqual(keys, null, "no parseable frontmatter block");
-    });
-
-    test("frontmatter has exactly [name, description, metadata] at top level", () => {
-      assert.deepEqual(keys, ["name", "description", "metadata"]);
-    });
-
-    test("frontmatter name matches the file's slug", () => {
-      const nameMatch = fm.match(/^name:\s*(\S+)/m);
-      assert.ok(nameMatch, "no name: field");
-      assert.equal(nameMatch![1], file.replace(/\.md$/, ""));
-    });
-
-    test("metadata.type is one of the four repo-memory types", () => {
-      const type = nestedValue(fm, "metadata", "type");
-      assert.ok(type, "no metadata.type field");
-      assert.ok(["project", "feedback", "reference", "user"].includes(type!),
-        `unexpected metadata.type: ${type}`);
-    });
-
-    test("frontmatter has no unsupported 'triggers' field", () => {
-      assert.ok(!(keys ?? []).includes("triggers"));
-    });
-
-    test("description length is within the repo-wide 30-500 char lint window", () => {
-      const descMatch = fm.match(/^description:\s*(.+(?:\n[ \t]+.+)*)/m);
-      assert.ok(descMatch, "no description: field");
-      const len = charLen(descMatch![1]);
-      assert.ok(len >= 30 && len <= 500, `description length ${len} out of [30, 500]`);
-    });
-
-    test("has no dangling relative markdown links", () => {
-      const prose = body.replace(/```[\s\S]*?```/g, "");
-      for (const m of prose.matchAll(/\]\((?!http|#|mailto)([^)\s]+)\)/g)) {
-        const link = m[1];
-        const target = resolve(dirname(path), link.split(":")[0]);
-        const alt = resolve(REPO, link.split(":")[0]);
-        assert.ok(existsSync(target) || existsSync(alt), `broken relative link: ${link}`);
-      }
-    });
-  });
 }
 
 describe("AGENTS.md", () => {

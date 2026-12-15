@@ -25,16 +25,15 @@ for dir in packages/*; do
       package) echo "$line" ;;
       source)
         [[ $rel == first-party || $rel == third-party ]] || fail "unknown origin: $rel"
+        if [[ $rel == first-party ]]; then
+          IFS='|' read -r _ _ _ _ directory revision _ <<< "$line"
+          [[ $directory == "$dir" && $revision == self ]] || fail "first-party source must be $dir at self"
+        fi
         echo "$line" ;;
       skill|hook|script|command|config|asset|agent)
-        # @ references the existing repository source, avoiding a second copy.
         file="$dir/$rel"
-        if [[ $rel == @* ]]; then
-          file=${rel#@}
-        else
-          echo "$rel" >> "$tmp/declared"
-        fi
-        [[ $rel =~ ^@?[a-z][a-z0-9-]*/[a-zA-Z0-9_./-]+$ && $rel != */.* &&
+        echo "$rel" >> "$tmp/declared"
+        [[ $rel =~ ^[a-z][a-z0-9-]*/[a-zA-Z0-9_./-]+$ && $rel != */.* &&
            -f $file && ! -L $file && -z $extra ]] || fail "invalid file: $rel"
         if [[ $kind == skill ]]; then
           skill=${rel%/*}

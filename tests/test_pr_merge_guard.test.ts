@@ -9,7 +9,7 @@ import { chmodSync, mkdtempSync, readFileSync, realpathSync, writeFileSync } fro
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const HOOK = resolve(import.meta.dirname, "../hooks/pr-merge-guard.sh");
+const HOOK = resolve(import.meta.dirname, "../packages/pr-shepherd/hooks/pr-merge-guard.sh");
 const HAS_JQ = spawnSync("sh", ["-c", "command -v jq"]).status === 0;
 
 // Stub gh. Logs "<cwd>|<args>" per call to $FAKE_LOG.

@@ -8,7 +8,9 @@ The same package requirements apply to both.
 
 Group files that install, update and come out together into one package.
 A single `SKILL.md` can be a package. A suite can depend on separate packages.
-Declare those dependencies instead of copying their files into the suite.
+Declare dependencies by name. Put all payloads under `packages/NAME/`.
+The directory must stand alone. Each file except the manifest must appear
+exactly once. Keep maintainer tests under `tests/`.
 
 ## Manifest and version
 
@@ -40,13 +42,13 @@ Document any additional runtime tools in the skill and its package summary.
 Hooks run through Bash on SessionStart,
 UserPromptSubmit, PreToolUse, PostToolUse or Stop. Use `:Bash` or `:Write,Edit`
 on tool events to restrict the matching tools. List supporting files
-individually. Paths are relative to the package. Prefix existing shared
-sources with `@` to reuse a file from the repository's `skills/`, `hooks/`
-or `scripts/` directory. For example, `@skills/grounding/SKILL.md` installs
-as `skills/grounding/SKILL.md` under each agent directory.
+individually. Paths are relative to the package. See
+[grounding](packages/grounding/manifest) for a skill with a hook and
+[evolve-suite](packages/evolve-suite/manifest) for a collection.
 
-Regenerate and include the catalog with
-`bash scripts/hub/catalog.sh > catalog.txt`.
+For first-party sources use `packages/NAME` and `self`. Regenerate and
+include the catalog with `bash scripts/hub/catalog.sh > catalog.txt`.
+Review the generated diff for unexpected files or changed commands.
 
 ## Source and attribution
 

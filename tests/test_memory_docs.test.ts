@@ -1,10 +1,6 @@
 /* Offline checks for the repo-memory store and the agent-instruction docs:
    .claude/memory/ (index + record schema), AGENTS.md, CLAUDE.md.
 
-   Mirrors the frontmatter-parsing approach in scripts/skill-lint.ts (S1-S8)
-   but applied to repo-memory files and the two top-level agent-instruction
-   docs, per the schema documented in skills/repo-memory/SKILL.md.
-
    Checks the store's *schema*, never a record's prose. Records are
    append-only and superseded in place (ADR-0004), so any assertion pinned to
    one record's wording fails the moment that record is superseded — which is
@@ -188,38 +184,6 @@ describe("AGENTS.md", () => {
 
   test("Key Files calls out CLAUDE.md as a pointer, AGENTS.md as canonical", () => {
     assert.match(text, /`CLAUDE\.md` — a one-line pointer to this file \(AGENTS\.md is canonical\)/);
-  });
-
-  test("has a Marketplace Manifest section with a valid JSON example", () => {
-    const section = text.split(/^## Marketplace Manifest/m)[1] ?? "";
-    const jsonBlock = section.match(/```json\n([\s\S]*?)```/);
-    assert.ok(jsonBlock, "no fenced json block under Marketplace Manifest");
-    const parsed = JSON.parse(jsonBlock![1]);
-    assert.equal(parsed.name, "huhhb");
-    assert.equal(parsed.publisher, "uhstray-io");
-    assert.ok(Array.isArray(parsed.skills) && parsed.skills.length === 1);
-    const entry = parsed.skills[0];
-    for (const field of ["name", "path", "description", "category", "tags", "version"]) {
-      assert.ok(field in entry, `example skill entry is missing '${field}'`);
-    }
-  });
-
-  test("the example skill-entry fields match the real marketplace.json schema", () => {
-    const marketplace = JSON.parse(readFileSync(join(REPO, "marketplace.json"), "utf-8"));
-    const section = text.split(/^## Marketplace Manifest/m)[1] ?? "";
-    const jsonBlock = section.match(/```json\n([\s\S]*?)```/)![1];
-    const exampleKeys = Object.keys(JSON.parse(jsonBlock).skills[0]).sort();
-    const realKeys = Object.keys(marketplace.skills[0]).sort();
-    assert.deepEqual(exampleKeys, realKeys,
-      "AGENTS.md's example skill entry has drifted from the real marketplace.json shape");
-  });
-
-  test("has an Onboarding section referencing files that exist", () => {
-    assert.match(text, /^## Onboarding$/m);
-    assert.match(text, /`onboarding\/welcome\.md`/);
-    assert.match(text, /`onboarding\/skills-list\.md`/);
-    assert.ok(existsSync(join(REPO, "onboarding", "welcome.md")));
-    assert.ok(existsSync(join(REPO, "onboarding", "skills-list.md")));
   });
 
   /* Repo-memory was repurposed as the ADR store (ADR-0004, 2026-08-02): the typed

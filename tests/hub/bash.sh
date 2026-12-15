@@ -152,6 +152,19 @@ reject publish
 printf '%s\n' --- 'name: alpha' 'description: Use when malformed: example' --- > "$file"
 reject publish
 cp "$tmp/valid" "$file"
+cp "$p/manifest" "$tmp/alpha.manifest"
+echo 'asset|alpha|@skills/other/notes.md|Shared source' >> "$p/manifest"
+mkdir -p "$src/skills/other"
+touch "$src/skills/other/notes.md"
+reject publish
+sed 's,packages/alpha,packages/other,' "$tmp/alpha.manifest" > "$p/manifest"
+reject publish
+cp "$tmp/alpha.manifest" "$p/manifest"
+touch "$p/unlisted"
+reject publish
+mv "$p/unlisted" "$tmp/unlisted"
+publish
+echo 'ok - package boundaries, first-party provenance and complete manifests'
 make_package cycle cycle
 reject publish
 echo 'ok - digest, existing config, linked destinations and dependency cycles'

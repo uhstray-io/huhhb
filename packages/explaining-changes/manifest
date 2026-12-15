@@ -1,6 +1,6 @@
-package|explaining-changes|0.1.3|-|Explain changes with session and commit reminders
-source|explaining-changes|first-party|https://github.com/uhstray-io/huhhb|skills/explaining-changes|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-skill|explaining-changes|@skills/explaining-changes/SKILL.md|Explain changes with session and commit reminders
-asset|explaining-changes|@skills/explaining-changes/principles.md|Reference for explaining-changes (principles.md)
-hook|explaining-changes|@hooks/explain-changes-activate.sh|Enable narration when requested|SessionStart
-hook|explaining-changes|@hooks/precommit-explain.sh|Prompt for an explanation before committing|PreToolUse:Bash
+package|explaining-changes|0.1.4|-|Explain changes with session and commit reminders
+source|explaining-changes|first-party|https://github.com/uhstray-io/huhhb|packages/explaining-changes|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|explaining-changes|skills/explaining-changes/SKILL.md|Explain changes with session and commit reminders
+asset|explaining-changes|skills/explaining-changes/principles.md|Reference for explaining-changes (principles.md)
+hook|explaining-changes|hooks/explain-changes-activate.sh|Enable narration when requested|SessionStart
+hook|explaining-changes|hooks/precommit-explain.sh|Prompt for an explanation before committing|PreToolUse:Bash

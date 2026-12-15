@@ -7,7 +7,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 
-const HOOK = resolve(import.meta.dirname, "../hooks/pr-claim-check.sh");
+const HOOK = resolve(import.meta.dirname, "../packages/pr-shepherd/hooks/pr-claim-check.sh");
 
 function run(command: string, description = "") {
   const r = spawnSync("sh", [HOOK], {

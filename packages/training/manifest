@@ -1,3 +1,3 @@
-package|training|0.1.1|-|Teach programming through guided questions
-source|training|first-party|https://github.com/uhstray-io/huhhb|skills/training|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-skill|training|@skills/training/SKILL.md|Teach programming through guided questions
+package|training|0.1.2|-|Teach programming through guided questions
+source|training|first-party|https://github.com/uhstray-io/huhhb|packages/training|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|training|skills/training/SKILL.md|Teach programming through guided questions

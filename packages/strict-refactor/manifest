@@ -1,3 +1,3 @@
-package|strict-refactor|0.1.0|-|Decompose code without changing logic
-source|strict-refactor|first-party|https://github.com/uhstray-io/huhhb|skills/strict-refactor|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-skill|strict-refactor|@skills/strict-refactor/SKILL.md|Decompose code without changing logic
+package|strict-refactor|0.1.1|-|Decompose code without changing logic
+source|strict-refactor|first-party|https://github.com/uhstray-io/huhhb|packages/strict-refactor|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|strict-refactor|skills/strict-refactor/SKILL.md|Decompose code without changing logic

@@ -50,11 +50,17 @@ for (const [kind,, file] of rows) {
 }
 JS
 if [[ ${1:-} == --discovery ]]; then
+  node .huhhb/packages/evolve/scripts/evolve/skill_graph.ts inventory --tier repo --json > "$tmp/inventory"
+  node - "$tmp/inventory" <<'JS'
+const fs = require('node:fs')
+const actual = JSON.parse(fs.readFileSync(process.argv[2], 'utf8')).map(row => row.name)
+require('node:assert/strict').deepEqual(actual.sort(), fs.readdirSync('.agents/skills').sort())
+JS
   # Local opt-in only. Never execute submitted package code in catalog checks.
   while IFS='|' read -r kind id rel _; do
     [[ $kind == hook ]] || continue
     env -i PATH="$PATH" HOME="$HOME" CLAUDE_CONFIG_DIR="$CLAUDE_CONFIG_DIR" \
-      bash ".huhhb/packages/$id/${rel#@}" <<< '{}' > "$tmp/output"
+      bash ".huhhb/packages/$id/$rel" <<< '{}' > "$tmp/output"
   done < "$HUHHB_SOURCE/catalog.txt"
   echo 'Declared Bash hooks accepted an empty event'
   printf '[projects."%s"]\ntrust_level = "trusted"\n' "$(pwd -P)" > "$CODEX_HOME/config.toml"
@@ -68,7 +74,7 @@ if [[ ${1:-} == --discovery ]]; then
   } | codex app-server > "$tmp/codex"
   while IFS='|' read -r kind id rel _; do
     [[ $kind == hook ]] || continue
-    grep -Fq "bash .huhhb/packages/$id/${rel#@}" "$tmp/codex" || { echo "Missing hook $rel"; exit 1; }
+    grep -Fq "bash .huhhb/packages/$id/$rel" "$tmp/codex" || { echo "Missing hook $rel"; exit 1; }
   done < "$HUHHB_SOURCE/catalog.txt"
   echo '{"type":"control_request","request_id":"test","request":{"subtype":"initialize"}}' |
     claude -p --input-format stream-json --output-format stream-json --verbose --no-session-persistence > "$tmp/claude"

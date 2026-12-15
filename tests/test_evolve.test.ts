@@ -1,12 +1,5 @@
 #!/usr/bin/env node
-/* huhhb evolve — offline validation suite (criteria C-01..C-16 in
-docs/evolve-plan.md). Node stdlib only; the Honcho SDK is NOT required —
-tests that exercise the flusher's SDK path use it when it resolves for node
-and skip otherwise. Live criteria (C-17..C-22) are covered by smoke +
-evals.ts once a Honcho instance is configured.
-
-    node --test tests/test_evolve.test.ts
-*/
+// Offline runtime and hook tests. Only SDK integration tests need Honcho.
 
 import { describe, test, beforeEach, afterEach } from "node:test";
 import assert from "node:assert/strict";
@@ -16,15 +9,42 @@ import * as path from "node:path";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import * as digest from "../scripts/evolve/digest.ts";
-import * as guardrails from "../scripts/evolve/guardrails.ts";
-import * as overlay from "../scripts/evolve/overlay.ts";
-import { HONCHO_PKG } from "../scripts/evolve/honcho_client.ts";
-import { turn_bash, turn_result, turn_skill, turn_user } from "../scripts/evolve/evals.ts";
+import * as digest from "../packages/evolve/scripts/evolve/digest.ts";
+import * as guardrails from "../packages/evolve/scripts/evolve/guardrails.ts";
+import * as overlay from "../packages/evolve/scripts/evolve/overlay.ts";
+import { HONCHO_PKG } from "../packages/evolve/scripts/evolve/honcho_client.ts";
+function turn_user(text: string): Turn {
+  return { type: "user", message: { role: "user", content: [{ type: "text", text: text }] } };
+}
+
+function turn_tool(name: string, inp: Record<string, any>): Turn {
+  return {
+    type: "assistant",
+    message: { role: "assistant", content: [{ type: "tool_use", name: name, input: inp }] },
+  };
+}
+
+function turn_skill(name: string): Turn {
+  return turn_tool("Skill", { skill: name });
+}
+
+function turn_bash(cmd: string): Turn {
+  return turn_tool("Bash", { command: cmd });
+}
+
+function turn_result(text: string): Turn {
+  return {
+    type: "user",
+    message: {
+      role: "user",
+      content: [{ type: "tool_result", content: [{ type: "text", text: text }] }],
+    },
+  };
+}
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const EVOLVE = path.join(REPO, "scripts", "evolve");
-const HOOKS = path.join(REPO, "hooks");
+const EVOLVE = path.join(REPO, "packages", "evolve", "scripts", "evolve");
+const HOOKS = path.join(REPO, "packages", "evolve", "hooks");
 // Python probes the repo .venv for honcho-ai; the node analog is whether the
 // optional SDK (HONCHO_PKG — never a package.json dependency) resolves here.
 const HAS_HONCHO_SDK: boolean = await import(HONCHO_PKG).then(
@@ -255,8 +275,8 @@ describe("DetectorTests", () => {
   test("test_gerund_correction_attributes_skill_outcome", () => {
     // the downstream cascade: a missed correction silently misattributes
     // skill outcome as 'used' instead of 'partial'
-    const obs = obs_from([turn_skill("caveman"), turn_user("stop using emoji in headings")]);
-    assert.ok(obs.some((o) => o.skill === "caveman" && o.outcome === "partial"));
+    const obs = obs_from([turn_skill("grounding"), turn_user("stop using emoji in headings")]);
+    assert.ok(obs.some((o) => o.skill === "grounding" && o.outcome === "partial"));
   });
 
   test("test_benign_phrases_not_corrections", () => {
@@ -275,15 +295,15 @@ describe("DetectorTests", () => {
 
   test("test_skill_partial_within_window", () => {
     const obs = obs_from([
-      turn_skill("writing-plans"),
+      turn_skill("explaining-plans"),
       turn_user("stop adding the verification section"),
     ]);
-    assert.ok(obs.some((o) => o.skill === "writing-plans" && o.outcome === "partial"));
+    assert.ok(obs.some((o) => o.skill === "explaining-plans" && o.outcome === "partial"));
   });
 
   test("test_skill_used_when_no_correction", () => {
-    const obs = obs_from([turn_skill("caveman"), turn_user("looks good, thanks")]);
-    const skill_obs = obs.filter((o) => o.skill === "caveman");
+    const obs = obs_from([turn_skill("grounding"), turn_user("looks good, thanks")]);
+    const skill_obs = obs.filter((o) => o.skill === "grounding");
     assert.deepEqual(
       skill_obs.map((o) => o.outcome),
       ["used"],
@@ -291,13 +311,13 @@ describe("DetectorTests", () => {
   });
 
   test("test_correction_outside_window_not_attributed", () => {
-    const turns = [turn_skill("caveman")];
+    const turns = [turn_skill("grounding")];
     for (let i = 0; i < 3; i++) {
       turns.push(turn_user(`filler message ${i}`));
     }
     turns.push(turn_user("stop adding emoji to headings"));
     const obs = obs_from(turns);
-    assert.ok(!obs.some((o) => o.skill === "caveman" && o.outcome === "partial"));
+    assert.ok(!obs.some((o) => o.skill === "grounding" && o.outcome === "partial"));
   });
 
   test("test_install_fix_all_shell_formats", () => {
@@ -391,7 +411,7 @@ describe("DetectorTests", () => {
   test("test_system_reminder_stripped_and_wrappers_skipped", () => {
     const obs = obs_from([
       turn_user("<system-reminder>always use tabs</system-reminder>ok continue"),
-      turn_user("<command-name>/caveman</command-name>"),
+      turn_user("<command-name>/grounding</command-name>"),
     ]);
     assert.deepEqual(obs, []);
   });
@@ -850,74 +870,6 @@ describe("OverlayTests", () => {
 // ---------------------------------------------------------------- C-14/15
 
 describe("ManifestTests", () => {
-  test("test_versions_paths_and_mcp_mirror", () => {
-    const mp = JSON.parse(fs.readFileSync(path.join(REPO, "marketplace.json"), "utf-8"));
-    const pj = JSON.parse(
-      fs.readFileSync(path.join(REPO, ".claude-plugin", "plugin.json"), "utf-8"),
-    );
-    assert.equal(mp.version, pj.version);
-    for (const s of mp.skills) {
-      assert.ok(fs.existsSync(path.join(REPO, s.path)), s.path);
-    }
-    /* This plugin registers NO MCP server, in either of the two places that can
-       carry one. The mirror assertion this replaces existed to keep `.mcp.json`
-       and plugin.json in sync — which is only a problem worth solving while both
-       hold something. Registration is imposition: it reaches every installer
-       regardless of whether they want the tools, so adding one back should be a
-       deliberate act that trips this test rather than a quiet edit. */
-    /* Stated over the whole manifest directory, not just plugin.json, so a
-       third registration site is covered by construction rather than by
-       someone remembering to add a line here. */
-    const manifestDir = path.join(REPO, ".claude-plugin");
-    for (const f of fs.readdirSync(manifestDir, { recursive: true, encoding: "utf-8" }) as string[]) {
-      if (!f.endsWith(".json") || !fs.statSync(path.join(manifestDir, f)).isFile()) continue;
-      const json = JSON.parse(fs.readFileSync(path.join(manifestDir, f), "utf-8"));
-      assert.ok(!("mcpServers" in json),
-        `.claude-plugin/${f} must not register an MCP server — see AGENTS.md § Memory`);
-    }
-    /* Scope: this plugin's OWN manifest. Users opting into MemPalace write a
-       `.mcp.json` in their project or user config — that is the documented
-       opt-in path (skills/memory/reference.md) and is unaffected by this. */
-    assert.ok(!fs.existsSync(path.join(REPO, ".claude-plugin", ".mcp.json")),
-      "the plugin's own .mcp.json must not exist — plugin.json is the one place " +
-      "a shipped server would go; a user's opt-in .mcp.json is a different file");
-  });
-
-  test("test_skill_lint_gate_passes", () => {
-    // skill-lint is the single enforcement point for frontmatter shape
-    // (S2), trigger phrasing, and body budgets — run the real gate
-    const r = spawnSync(process.execPath, [path.join(REPO, "scripts", "skill-lint.ts")], {
-      encoding: "utf-8",
-    });
-    assert.equal(r.status, 0, r.stdout);
-  });
-
-  test("test_hooks_registered_with_guard_and_timeout", () => {
-    const pj = JSON.parse(
-      fs.readFileSync(path.join(REPO, ".claude-plugin", "plugin.json"), "utf-8"),
-    );
-    for (const [event, script] of [
-      ["Stop", "evolve-capture.sh"],
-      ["SessionStart", "evolve-inject.sh"],
-    ] as [string, string][]) {
-      const cmds = (pj.hooks[event] as Record<string, any>[])
-        .flatMap((grp) => grp.hooks as Record<string, any>[])
-        .filter((h) => h.command.includes(script));
-      assert.equal(cmds.length, 1, script);
-      assert.equal(cmds[0].timeout, 5);
-      assert.ok(cmds[0].command.includes('[ -f "$0" ] && exec sh "$0" || exit 0'), cmds[0].command);
-    }
-  });
-
-  test("test_guard_exits_zero_when_script_missing", () => {
-    const r = spawnSync(
-      "sh",
-      ["-c", '[ -f "$0" ] && exec sh "$0" || exit 0', "/nonexistent/hooks/evolve-capture.sh"],
-      { encoding: "utf-8" },
-    );
-    assert.equal(r.status, 0);
-  });
-
   test("test_no_honcho_source_vendored", () => {
     // .venv (pip-installed) and node_modules (npm-installed) are imports,
     // not vendoring — D13's line is copying the source into the tree
@@ -1280,7 +1232,7 @@ describe("SkillGraphTests", () => {
     const user = path.join(tmp, "user");
     const plug = path.join(tmp, "plugins", "acme", "skills");
     for (const [base, name, desc] of [
-      [user, "writing-plans", "Use when drafting a plan my way"], // shadows repo
+      [user, "explaining-plans", "Use when drafting a plan my way"], // shadows repo
       [user, "mine-local", "Use when doing my own thing daily"],
       [plug, "webfetch", "Use when fetching a URL over http"],
     ] as [string, string, string][]) {
@@ -1301,7 +1253,7 @@ describe("SkillGraphTests", () => {
     const env = _fixture();
     const recs: Record<string, any>[] = JSON.parse(_run(["inventory", "--json"], env).stdout);
     const by = new Map(recs.map((r) => [`${r.tier}:${r.name}`, r]));
-    assert.ok(by.has("user:writing-plans"));
+    assert.ok(by.has("user:explaining-plans"));
     assert.ok(by.has("plugin:webfetch"));
     assert.ok(by.get("user:mine-local")!.is_overlay);
     assert.ok(
@@ -1315,8 +1267,8 @@ describe("SkillGraphTests", () => {
     const pairs: Record<string, any>[] = JSON.parse(_run(["overlaps", "--json"], env).stdout);
     assert.ok(!pairs.some((p) => p.a === p.b), "no self-pairs");
     assert.ok(
-      pairs.some((p) => p.same_name && p.cross_tier && (p.a + p.b).includes("writing-plans")),
-      "user writing-plans must collide with repo writing-plans",
+      pairs.some((p) => p.same_name && p.cross_tier && (p.a + p.b).includes("explaining-plans")),
+      "user explaining-plans must collide with repo explaining-plans",
     );
   });
 
@@ -1596,485 +1548,6 @@ describe("DistillationGateTests", () => {
   });
 });
 
-// The G0/G1 gates are the TS scripts; skill-bench.ts exports its regression
-// surfaces (runScenario, cachedBaseline, promptHash) behind a main-module
-// guard, so the suite imports them directly. The cached-baseline test needs
-// a private history file, injected via SKILL_BENCH_HISTORY (the ESM stand-in
-// for Python's `sb.HISTORY = tmp` monkeypatch) — read at import time, so it
-// runs in a child process.
-
-describe("BenchTests", () => {
-  test("test_env_pinning_and_runs_zero_path", async () => {
-    // the runs=0 path must spawn no claude sessions and return no rows
-    // (Python's companion has_os check guarded a missing-import regression
-    // that cannot exist under ESM static imports)
-    const bench = await import(path.join(REPO, "scripts", "skill-bench.ts"));
-    const rows = bench.runScenario(
-      { prompt: "x", assert: "true", env: { X: "1" } } as any, 0, false);
-    assert.deepEqual(rows, []);
-  });
-
-  test("test_champion_row_picks_latest_passing_other_version", () => {
-    // R3: same-version rows are re-runs, failing rows set no bar — the
-    // champion is the newest fully-passing row from a different version
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bench-champ-"));
-    try {
-      const hist = path.join(tmp, "hist.jsonl");
-      const driver = path.join(tmp, "driver.mjs");
-      const rows = [
-        { skill: "s", scenario: "sc", version: "1.0", runs: 3, passes: 3, tokens: 1000 },
-        { skill: "s", scenario: "sc", version: "1.1", runs: 3, passes: 1, tokens: 500 },  // failed — no bar
-        { skill: "s", scenario: "sc", version: "2.0", runs: 3, passes: 3, tokens: 900 },  // current — re-run
-      ];
-      fs.writeFileSync(driver, [
-        `const m = await import(${JSON.stringify(
-          pathToFileURL(path.join(REPO, "scripts", "skill-bench.ts")).href)});`,
-        `const fs = await import("node:fs");`,
-        `fs.writeFileSync(process.env.SKILL_BENCH_HISTORY,`,
-        `  ${JSON.stringify(rows.map((r) => JSON.stringify(r)).join("\n") + "\n")});`,
-        `const champ = m.championRow("s", "sc", "2.0");`,
-        `const beat = m.beatsChampion({ passes: 3, runs: 3, tokens: 1050 }, champ);`,
-        `const regress = m.beatsChampion({ passes: 2, runs: 3, tokens: 800 }, champ);`,
-        `const blowout = m.beatsChampion({ passes: 3, runs: 3, tokens: 2000 }, champ);`,
-        `console.log(JSON.stringify({ champV: champ.version,`,
-        `  beat: beat.ok, regress: regress.ok, blowout: blowout.ok }));`,
-      ].join("\n"));
-      const r = spawnSync(process.execPath, [driver], {
-        encoding: "utf-8",
-        env: { ...process.env, SKILL_BENCH_HISTORY: hist },
-      });
-      assert.equal(r.status, 0, r.stderr);
-      const out = JSON.parse(r.stdout);
-      assert.equal(out.champV, "1.0", "failing 1.1 and same-version 2.0 must be skipped");
-      assert.ok(out.beat, "matching pass rate within token tolerance beats the champion");
-      assert.ok(!out.regress, "a regressed pass rate must never replace the champion");
-      assert.ok(!out.blowout, "a token blowout must never replace the champion");
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
-  });
-
-  test("test_cached_baseline_requires_baseline_passes", () => {
-    // rows predating the baseline_passes field can't prove the baseline
-    // ever completed — cachedBaseline must re-measure, not trust them
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bench-hist-"));
-    try {
-      const hist = path.join(tmp, "hist.jsonl");
-      const driver = path.join(tmp, "driver.mjs");
-      fs.writeFileSync(driver, [
-        `const m = await import(${JSON.stringify(
-          pathToFileURL(path.join(REPO, "scripts", "skill-bench.ts")).href)});`,
-        `const fs = await import("node:fs");`,
-        `fs.writeFileSync(process.env.SKILL_BENCH_HISTORY, JSON.stringify({`,
-        `  skill: "s", scenario: "sc", prompt_hash: m.promptHash("p"),`,
-        `  baseline_tokens: 100, baseline_ms: 5}) + "\\n");`,
-        `console.log(JSON.stringify({ is_none:`,
-        `  m.cachedBaseline("s", { id: "sc", prompt: "p" }) === null }));`,
-      ].join("\n"));
-      const r = spawnSync(process.execPath, [driver], {
-        encoding: "utf-8",
-        env: { ...process.env, SKILL_BENCH_HISTORY: hist },
-      });
-      assert.equal(r.status, 0, r.stderr);
-      assert.ok(JSON.parse(r.stdout).is_none);
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
-  });
-
-  test("test_the_b3_judge_receives_the_whole_answer", () => {
-    /* B3 used to hand the rubric judge r.result.slice(0, 2000), so a defect past
-       the 2000th character could never fail the quality gate, while battle has
-       always judged whole answers. This runs the real bench with a fake `claude`
-       first on PATH. The scenario answer is longer than 2000 characters and
-       carries a head marker and a tail marker. The judge's prompt, read from the
-       fake's log, must contain the entire answer verbatim. */
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bench-b3-whole-"));
-    try {
-      const bin = path.join(tmp, "bin");
-      const scratch = path.join(tmp, "scratch");
-      const outs = path.join(tmp, "outputs");
-      const judgeLog = path.join(tmp, "judge-prompts.log");
-      fs.mkdirSync(bin);
-      fs.mkdirSync(scratch);
-      const HEAD = "HEAD-MARKER-before-2000";
-      const TAIL = "TAIL-MARKER-past-2000";
-      const ANSWER = HEAD + "x".repeat(2050) + TAIL;
-      const JUDGE_CUE = "Score 1-5 how well this response satisfies the rubric";
-      // The fake answers the bench's three kinds of call. A judge call (its
-      // prompt carries JUDGE_CUE) is logged in full and scored 5. A stream-json
-      // trigger probe reports no Skill use. Any other call returns ANSWER.
-      const impl = path.join(tmp, "fake-claude.cjs");
-      fs.writeFileSync(impl, [
-        `const fs = require("node:fs");`,
-        `const argv = process.argv.slice(2);`,
-        `const fmt = argv[argv.indexOf("--output-format") + 1];`,
-        `const prompt = argv[argv.indexOf("-p") + 1] ?? "";`,
-        `const emit = (o) => process.stdout.write(JSON.stringify(o) + "\\n");`,
-        `if (fmt === "stream-json") {`,
-        `  emit({ type: "result", result: "no skill" });`,
-        `} else if (prompt.includes(${JSON.stringify(JUDGE_CUE)})) {`,
-        `  fs.appendFileSync(process.env.FAKE_CLAUDE_JUDGE_LOG, prompt + "\\n<<END>>\\n");`,
-        `  emit({ result: "NONE\\n5" });`,
-        `} else {`,
-        `  emit({ result: ${JSON.stringify(ANSWER)}, num_turns: 1, duration_ms: 100,`,
-        `    duration_api_ms: 80, usage: { input_tokens: 10, output_tokens: 10 } });`,
-        `}`,
-      ].join("\n") + "\n");
-      // A sh wrapper named claude, so PATH finds it like the real CLI. Quoting
-      // keeps a node path with spaces intact.
-      const claude = path.join(bin, "claude");
-      fs.writeFileSync(claude,
-        `#!/bin/sh\nexec '${process.execPath}' '${impl}' "$@"\n`);
-      fs.chmodSync(claude, 0o755);
-
-      // evolve-skills is the smallest spec with a judge rubric. --no-record
-      // and the private history, outputs and battles paths keep every write
-      // inside tmp. TMPDIR moves the per-run workdirs there too.
-      const r = spawnSync(process.execPath,
-        [path.join(REPO, "scripts", "skill-bench.ts"),
-          "evolve-skills", "--runs", "1", "--no-record"],
-        {
-          encoding: "utf-8", cwd: tmp, timeout: 120_000,
-          env: {
-            ...process.env,
-            PATH: `${bin}:${process.env.PATH}`,
-            TMPDIR: scratch,
-            SKILL_BENCH_HISTORY: path.join(tmp, "history.jsonl"),
-            SKILL_BENCH_OUTPUTS: outs,
-            SKILL_BENCH_BATTLES: path.join(tmp, "battles.jsonl"),
-            FAKE_CLAUDE_JUDGE_LOG: judgeLog,
-          },
-        });
-      assert.equal(r.error, undefined, String(r.error));
-      assert.match(r.stdout, /GATE (PASS|FAIL)/,
-        `the bench must reach its final gate line\n${r.stderr}`);
-      assert.match(r.stdout, /PASS B3 quality: judge median 5\/5/,
-        `the B3 gate must run and take the fake judge's score\n${r.stderr}`);
-      assert.ok(fs.existsSync(path.join(outs, "evolve-skills")),
-        "the bank must land in the private SKILL_BENCH_OUTPUTS, which proves the override took effect");
-
-      const seen = fs.existsSync(judgeLog) ? fs.readFileSync(judgeLog, "utf-8") : "";
-      assert.ok(seen.includes(JUDGE_CUE), "the rubric judge must have been called");
-      assert.ok(seen.includes(HEAD), "the judge's prompt must carry the head of the answer");
-      assert.ok(seen.includes(TAIL),
-        "the judge's prompt must carry the answer past character 2000, not a clipped head");
-      assert.ok(seen.includes(ANSWER),
-        "the judge must receive the entire answer verbatim");
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
-  });
-});
-
-// ------------------------------------------------------------ E5 battle mode
-// Pure surfaces only — verdict parsing, position-swap reconciliation and the
-// two decision rules. The judge calls and the output bank are I/O and stay out
-// of the offline suite; what is tested here is every way a verdict can be
-// refused, because refusing is the whole safety property.
-
-describe("BattleTests", () => {
-  let bench: any;
-  beforeEach(async () => {
-    bench = await import(path.join(REPO, "scripts", "skill-bench.ts"));
-  });
-
-  test("test_verdict_requires_evidence_present_in_both_sides", () => {
-    const A = "the skill declined to record a reversible rename";
-    const B = "wrote the record and both index rows";
-
-    const good = bench.parseBattleVerdict(
-      `QUOTE_A: declined to record\nQUOTE_B: both index rows\nA`, A, B);
-    assert.equal(good.verdict, "A");
-    assert.equal(good.reason, "cited");
-
-    // a quote that is not actually in the side it cites is not evidence —
-    // this is the check the 1-5 judge asks for and never performs
-    const fabricated = bench.parseBattleVerdict(
-      `QUOTE_A: declined to record\nQUOTE_B: superseded the earlier ADR\nB`, A, B);
-    assert.equal(fabricated.verdict, "TIE");
-    assert.equal(fabricated.reason, "unquotable-b");
-
-    const missing = bench.parseBattleVerdict(`QUOTE_A: declined to record\nA`, A, B);
-    assert.equal(missing.verdict, "TIE", "a one-sided citation cannot decide a pair");
-
-    // surrounding quotation marks the source never had must not fail the check
-    const wrapped = bench.parseBattleVerdict(
-      `QUOTE_A: "declined to record"\nQUOTE_B: 'both index rows'\nB`, A, B);
-    assert.equal(wrapped.verdict, "B");
-  });
-
-  test("test_parse_failure_is_distinguishable_from_a_real_tie", () => {
-    const A = "alpha";
-    const B = "bravo";
-    // both land on TIE, but conflating them is how judge()'s 0/5 came to read
-    // as a catastrophic score instead of "the last line wasn't a bare digit"
-    assert.equal(bench.parseBattleVerdict("I prefer the second one.", A, B).reason,
-      "unparseable");
-    assert.equal(bench.parseBattleVerdict("QUOTE_A: alpha\nQUOTE_B: bravo\nTIE", A, B).reason,
-      "judge-tie");
-    // a digit-scavenging parser would read the verdict off the quote line
-    assert.equal(bench.parseBattleVerdict("QUOTE_A: pick A always\nB", A, B).verdict,
-      "TIE", "verdict is the LAST line only");
-  });
-
-  test("test_position_swap_must_agree_after_unswapping", () => {
-    // call 1 presents champion as A; call 2 swaps the sides
-    assert.equal(bench.reconcileSwap("B", "A"), "challenger",
-      "challenger won from both positions");
-    assert.equal(bench.reconcileSwap("A", "B"), "champion",
-      "champion won from both positions");
-    // the judge picked whatever was shown first — bias, not a preference
-    assert.equal(bench.reconcileSwap("A", "A"), "TIE");
-    assert.equal(bench.reconcileSwap("B", "B"), "TIE");
-    assert.equal(bench.reconcileSwap("A", "TIE"), "TIE");
-  });
-
-  test("test_non_regression_passes_on_all_ties_but_not_on_a_losing_record", () => {
-    const t = (r: string[]) => bench.battleTally(r);
-    assert.ok(bench.nonRegression(t(["TIE", "TIE"])).ok,
-      "all ties is not-worse — nothing regressed");
-    assert.ok(bench.nonRegression(t([])).ok, "nothing decided is not-worse");
-    assert.ok(bench.nonRegression(t(["challenger", "champion"])).ok, "1W/1L holds the line");
-    assert.ok(!bench.nonRegression(t(["champion", "champion", "challenger"])).ok,
-      "more losses than wins is a regression");
-  });
-
-  test("test_superiority_needs_both_a_sample_floor_and_a_win_rate", () => {
-    const t = (r: string[]) => bench.battleTally(r);
-    const sweep2 = t(["challenger", "challenger"]);
-    assert.ok(bench.nonRegression(sweep2).ok);
-    assert.ok(!bench.superiority(sweep2).declared,
-      "a 2-scenario sweep is below the decided floor — report, declare nothing");
-
-    // 5 decided at 80% clears both bars
-    assert.ok(bench.superiority(t(["challenger", "challenger", "challenger",
-      "challenger", "champion"])).declared);
-    // 5 decided at 60% clears the floor but not the rate
-    assert.ok(!bench.superiority(t(["challenger", "challenger", "challenger",
-      "champion", "champion"])).declared);
-    // ties pad the record but never the denominator
-    const withTies = t(["challenger", "challenger", "TIE", "TIE", "TIE"]);
-    assert.equal(withTies.decided, 2);
-    assert.ok(!bench.superiority(withTies).declared);
-  });
-
-  test("test_battle_resolves_champion_outputs_through_the_history_join", () => {
-    // The load-bearing join: championRow yields a VERSION, the output bank is
-    // keyed by CONTENT HASH, and skill_hash on the history row is the only
-    // thing connecting them. Exercised end-to-end through the CLI with a
-    // seeded bank — no model calls, --dry-run stops short of judging.
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bench-battle-"));
-    try {
-      const hist = path.join(tmp, "hist.jsonl");
-      const outs = path.join(tmp, "outputs");
-      const env = { ...process.env, SKILL_BENCH_HISTORY: hist, SKILL_BENCH_OUTPUTS: outs };
-      const CHAMP = "a".repeat(bench.HASH_CHARS); // a bank key is exactly this wide
-      const seed = path.join(tmp, "seed.mjs");
-      fs.writeFileSync(seed, [
-        `const m = await import(${JSON.stringify(
-          pathToFileURL(path.join(REPO, "scripts", "skill-bench.ts")).href)});`,
-        `const fs = await import("node:fs"), path = await import("node:path");`,
-        `const spec = JSON.parse(fs.readFileSync(${JSON.stringify(
-          path.join(REPO, "tests", "bench", "repo-memory.json"))}, "utf-8"));`,
-        `const chall = m.skillContentHash("repo-memory");`,
-        // the challenger's version is whatever marketplace.json says today —
-        // battle reads it there, and challengerRow matches on it
-        `const mp = JSON.parse(fs.readFileSync(${JSON.stringify(
-          path.join(REPO, "marketplace.json"))}, "utf-8"));`,
-        `const cv = String(mp.skills.find((x) => x.name === "repo-memory").version);`,
-        `const rows = [];`,
-        `for (const s of spec.scenarios) {`,
-        `  const ph = m.promptHash(s.prompt, s.assert);`,
-        // prompt_hash is part of a champion's identity: a row without it measures
-        // some other prompt, so championRow will not accept it
-        `  rows.push(JSON.stringify({ skill: "repo-memory", scenario: s.id,`,
-        `    version: "0.0.1-old", runs: 3, passes: 3, tokens: 1000,`,
-        `    prompt_hash: ph, skill_hash: ${JSON.stringify(CHAMP)} }));`,
-        // and the challenger must have a fully-passing run of its own, or it
-        // does not get to contest the champion
-        `  rows.push(JSON.stringify({ skill: "repo-memory", scenario: s.id,`,
-        `    version: cv, runs: 3, passes: 3, tokens: 1000,`,
-        `    prompt_hash: ph, skill_hash: chall }));`,
-        `  for (const h of [${JSON.stringify(CHAMP)}, chall]) {`,
-        `    const p = m.outputPath("repo-memory", s.id, ph, h);`,
-        `    fs.mkdirSync(path.dirname(p), { recursive: true });`,
-        `    fs.writeFileSync(p, "output for " + h);`,
-        `  }`,
-        `}`,
-        `fs.writeFileSync(process.env.SKILL_BENCH_HISTORY, rows.join("\\n") + "\\n");`,
-      ].join("\n"));
-      const s = spawnSync(process.execPath, [seed], { encoding: "utf-8", env });
-      assert.equal(s.status, 0, s.stderr);
-
-      const r = spawnSync(process.execPath,
-        [path.join(REPO, "scripts", "skill-bench.ts"),
-          "--battle", "repo-memory", "--dry-run"],
-        { encoding: "utf-8", env, cwd: REPO });
-      assert.equal(r.status, 0, r.stderr);
-      assert.match(r.stdout, /would judge/,
-        "a banked champion and challenger must resolve to a judgeable pair");
-      /* Every scenario with a rubric resolves. The only permitted exclusions are
-         the negative-activation scenarios — excluded for a CAPABILITY reason
-         (they carry no rubric and bank no output), not because battle checks
-         their type. Derived from the spec rather than named here, so the rule is
-         stated once and a spec that grows a second probe is covered. */
-      const spec = JSON.parse(fs.readFileSync(
-        path.join(REPO, "tests", "bench", "repo-memory.json"), "utf-8"));
-      const expected = spec.scenarios.filter((s: any) => s.expect_no_activation)
-        .map((s: any) => s.id).sort();
-      assert.ok(expected.length, "the spec must still carry a negative-activation scenario");
-      const skipped = r.stdout.split("\n").filter((l) => l.includes("SKIP"))
-        .map((l) => expected.find((id: string) => l.includes(id)) ?? l.trim()).sort();
-      assert.deepEqual(skipped, expected,
-        "battle must skip exactly the non-judgeable scenarios, by whichever guard catches it");
-      assert.match(r.stdout, new RegExp(`champion ${CHAMP}`),
-        "the champion hash must come from the history row, not the working tree");
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
-  });
-
-  test("test_a_challenger_that_failed_its_own_assert_cannot_contest_the_champion", () => {
-    /* Outputs are banked before any gate runs, on purpose, so --review can
-       inspect a failure. Battle used to require only that the banked FILE
-       existed, so a challenger that never passed its own assert could still be
-       judged and take a BATTLE PASS off a judge that liked its prose. Same
-       fixture as the join test, with the challenger's row failing. */
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "bench-battle-fail-"));
-    try {
-      const hist = path.join(tmp, "hist.jsonl");
-      const outs = path.join(tmp, "outputs");
-      const env = { ...process.env, SKILL_BENCH_HISTORY: hist, SKILL_BENCH_OUTPUTS: outs };
-      const CHAMP = "b".repeat(bench.HASH_CHARS);
-      const seed = path.join(tmp, "seed.mjs");
-      fs.writeFileSync(seed, [
-        `const m = await import(${JSON.stringify(
-          pathToFileURL(path.join(REPO, "scripts", "skill-bench.ts")).href)});`,
-        `const fs = await import("node:fs"), path = await import("node:path");`,
-        `const spec = JSON.parse(fs.readFileSync(${JSON.stringify(
-          path.join(REPO, "tests", "bench", "repo-memory.json"))}, "utf-8"));`,
-        `const chall = m.skillContentHash("repo-memory");`,
-        `const mp = JSON.parse(fs.readFileSync(${JSON.stringify(
-          path.join(REPO, "marketplace.json"))}, "utf-8"));`,
-        `const cv = String(mp.skills.find((x) => x.name === "repo-memory").version);`,
-        `const rows = [];`,
-        `for (const s of spec.scenarios) {`,
-        `  const ph = m.promptHash(s.prompt, s.assert);`,
-        `  rows.push(JSON.stringify({ skill: "repo-memory", scenario: s.id,`,
-        `    version: "0.0.1-old", runs: 3, passes: 3, tokens: 1000,`,
-        `    prompt_hash: ph, skill_hash: ${JSON.stringify(CHAMP)} }));`,
-        // the only difference from the join test: 2 of 3 runs passed
-        `  rows.push(JSON.stringify({ skill: "repo-memory", scenario: s.id,`,
-        `    version: cv, runs: 3, passes: 2, tokens: 1000,`,
-        `    prompt_hash: ph, skill_hash: chall }));`,
-        `  for (const h of [${JSON.stringify(CHAMP)}, chall]) {`,
-        `    const p = m.outputPath("repo-memory", s.id, ph, h);`,
-        `    fs.mkdirSync(path.dirname(p), { recursive: true });`,
-        `    fs.writeFileSync(p, "output for " + h);`,
-        `  }`,
-        `}`,
-        `fs.writeFileSync(process.env.SKILL_BENCH_HISTORY, rows.join("\\n") + "\\n");`,
-      ].join("\n"));
-      const s = spawnSync(process.execPath, [seed], { encoding: "utf-8", env });
-      assert.equal(s.status, 0, s.stderr);
-
-      const r = spawnSync(process.execPath,
-        [path.join(REPO, "scripts", "skill-bench.ts"),
-          "--battle", "repo-memory", "--dry-run"],
-        { encoding: "utf-8", env, cwd: REPO });
-      assert.equal(r.status, 0, r.stderr);
-      assert.doesNotMatch(r.stdout, /would judge/,
-        "a challenger with a failing run must never reach the judge");
-      assert.match(r.stdout, /no fully-passing run for this scenario/,
-        "and the skip must say why, not look like a missing bank");
-    } finally {
-      fs.rmSync(tmp, { recursive: true, force: true });
-    }
-  });
-
-  test("test_negative_activation_scenarios_need_no_assert", () => {
-    // E2 negative scenarios are decided by the trigger probe, so they carry no
-    // assert. Requiring one would force a placeholder that later reads as a
-    // real check — the dry-run path is what proves the spec still validates.
-    const r = spawnSync(process.execPath,
-      [path.join(REPO, "scripts", "skill-bench.ts"), "repo-memory", "--dry-run"],
-      { encoding: "utf-8", cwd: REPO });
-    assert.equal(r.status, 0, r.stderr);
-    assert.match(r.stdout, /negative activation — trigger probe only/,
-      "a negative scenario must be routed to the probe, not the assert path");
-    assert.doesNotMatch(r.stdout,
-      /stays-silent-on-a-change-proposal[\s\S]{0,120}assert:/,
-      "a negative scenario must never render an assert plan");
-    assert.match(r.stdout, /dry-run OK/);
-  });
-
-  test("test_lint_s9_to_s12_predicates_fire_and_stay_silent", async () => {
-    // S9 and S10 currently fire on zero skills in the marketplace, which is
-    // indistinguishable from a check that can never fire at all. These rows are
-    // the difference: each predicate must reject a violating input AND accept a
-    // clean one, so a broken regex cannot masquerade as a clean repo.
-    const lint = await import(path.join(REPO, "scripts", "skill-lint.ts"));
-
-    // S9 — spec name charset
-    for (const ok of ["repo-memory", "evolve", "markdown-to-pdf", "s3"]) {
-      assert.ok(lint.NAME_CHARSET.test(ok), `${ok} is a valid skill name`);
-    }
-    for (const bad of ["Repo-Memory", "repo_memory", "repo--memory", "-repo", "repo-"]) {
-      assert.ok(!lint.NAME_CHARSET.test(bad), `${bad} must be rejected`);
-    }
-
-    /* S10 — how deep a shipped file sits below its skill dir. These are
-       skill-relative paths out of `git ls-files`, not links: `../`, absolute
-       and `#anchor` forms cannot reach this check. */
-    assert.equal(lint.refDepth("SKILL.md"), 0, "a file beside SKILL.md is level zero");
-    assert.equal(lint.refDepth("references/api.md"), 1, "a reference is one level down");
-    assert.equal(lint.refDepth("references/api/errors.md"), 2, "nested reference");
-
-    // S11 — third-person description
-    assert.ok(lint.FIRST_PERSON.test("Use when I need to record a decision"));
-    assert.ok(lint.FIRST_PERSON.test("Helps us keep the specs current"));
-    assert.ok(!lint.FIRST_PERSON.test(
-      "Use when a decision about this repository's architecture needs recording"),
-      "a correct third-person description must not warn");
-    // the pronoun check is case-sensitive on 'I' so ordinary words survive it
-    for (const innocent of ["Use when indexing a repository", "Wear it well", "ambitious"]) {
-      assert.ok(!lint.FIRST_PERSON.test(innocent), `${innocent} must not trip S11`);
-    }
-
-    // S12 — body line cap
-    assert.equal(typeof lint.BODY_WARN_LINES, "number");
-    assert.ok(lint.BODY_WARN_LINES > 0);
-  });
-
-  test("test_skill_content_hash_agrees_between_a_git_ref_and_the_worktree", (t) => {
-    /* The doc-comment promises "a ref hash and a worktree hash of identical
-       content agree". Nothing checked it, so a drift between the two branches
-       would have silently made every --champion battle compare against a bank
-       key that could never exist. Both sides enumerate from git precisely so
-       that a file git ignores cannot move one of them and not the other. */
-    const skill = "repo-memory";
-    const dirty = spawnSync("git", ["status", "--porcelain", "--", `skills/${skill}`],
-      { encoding: "utf-8", cwd: REPO }).stdout.trim();
-    // skip rather than assert something weaker under the same name
-    if (dirty) return t.skip(`skills/${skill} is dirty — nothing to compare`);
-    assert.equal(bench.skillContentHash(skill), bench.skillContentHash(skill, "HEAD"),
-      "a clean skill must hash identically whether read from git or from disk");
-  });
-
-  test("test_skill_content_hash_is_stable_and_covers_every_file", () => {
-    // the bank key must change when ANY file in the skill changes, or a
-    // revised skill silently re-uses its predecessor's banked output
-    const a = bench.skillContentHash("repo-memory");
-    assert.match(a, new RegExp(`^[0-9a-f]{${bench.HASH_CHARS}}$`));
-    assert.equal(a, bench.skillContentHash("repo-memory"), "must be deterministic");
-    assert.notEqual(a, bench.skillContentHash("explaining-changes"));
-    assert.throws(() => bench.skillContentHash("no-such-skill-here"));
-  });
-});
-
-// ---------------------------------------------------------------- C-16
-
 describe("SkillContractTests", () => {
   let sb: Sandbox;
   beforeEach(() => {
@@ -2113,11 +1586,11 @@ describe("SkillContractTests", () => {
   });
 });
 
-describe("G2Tests", () => {
-  // g2.ts — field-promotion verdicts from the screened journal.
+describe("UsageTests", () => {
+  // usage.ts — usage counts from the screened journal.
 
   function _report(entries: Record<string, any>[]): Record<string, Record<string, any>> {
-    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "g2-"));
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "usage-"));
     try {
       const journal = path.join(tmp, "data", "huhhb", "evolve", "journal.jsonl");
       fs.mkdirSync(path.dirname(journal), { recursive: true });
@@ -2128,7 +1601,7 @@ describe("G2Tests", () => {
         XDG_CONFIG_HOME: path.join(tmp, "config"),
         EVOLVE_MODE: "local",
       };
-      const r = spawnSync(process.execPath, [path.join(EVOLVE, "g2.ts"), "report", "--json"], {
+      const r = spawnSync(process.execPath, [path.join(EVOLVE, "usage.ts"), "report", "--json"], {
         encoding: "utf-8",
         env: env as NodeJS.ProcessEnv,
       });
@@ -2163,23 +1636,23 @@ describe("G2Tests", () => {
     return { type: "correction", session_id: sid, ts: ts, content: "[correction] not like that" };
   }
 
-  test("test_clean_heavy_use_promotes", () => {
+  test("test_usage_counts", () => {
     const entries: Record<string, any>[] = [];
     for (let i = 0; i < 10; i++) {
       entries.push(_use("planner", `s${i}`));
     }
     const rows = _report(entries);
-    assert.equal(rows["planner"].verdict, "promote");
+    assert.equal(rows["planner"].runs, 10);
     assert.equal(rows["planner"].f1, 1.0);
   });
 
-  test("test_recurring_correction_pressure_blocks_promotion", () => {
+  test("test_counts_distinct_sessions_with_corrections", () => {
     const entries: Record<string, any>[] = [];
     for (let i = 0; i < 10; i++) {
       entries.push(_use("planner", `s${i}`));
     }
     entries.push(_corr("s0"), _corr("s1")); // ≥2 sessions = recurring
-    assert.equal(_report(entries)["planner"].verdict, "improve");
+    assert.equal(_report(entries)["planner"].pressure_sessions, 2);
   });
 
   test("test_correction_before_use_is_not_pressure", () => {
@@ -2191,12 +1664,11 @@ describe("G2Tests", () => {
     ];
     const row = _report(entries)["planner"];
     assert.equal(row.pressure_sessions, 1); // only s1 counts
-    assert.notEqual(row.verdict, "improve");
   });
 
-  test("test_stale_low_confidence_demotes", () => {
+  test("test_inactivity_never_flags_removal", () => {
     const entries = [_use("dusty", "s0", "partial", "2026-01-01T00:00:00Z")];
-    assert.equal(_report(entries)["dusty"].verdict, "demote");
+    assert.equal("verdict" in _report(entries)["dusty"], false);
   });
 
   test("test_quarantined_session_earns_no_confidence", () => {

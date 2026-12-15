@@ -65,6 +65,7 @@ Find a decision three ways: **by domain** (the tables below), **by date** (the y
 | ADR | Decision | Status | Record |
 |-----|----------|--------|--------|
 | [ADR-0002](2026/2026-08.md#adr-0002--fold-memory-health-into-memory-setup-and-retire-memory-onboarding) | Memory health folded into memory-setup; memory-onboarding retired | Accepted | 2026-08 |
+| [ADR-0009](2026/2026-12.md#adr-0009--distribute-project-local-packages-from-self-contained-directories) | Distribute project-local packages from self-contained directories | Accepted | 2026-12 |
 
 ### Planning and specs
 
@@ -79,10 +80,11 @@ Find a decision three ways: **by domain** (the tables below), **by date** (the y
 
 | ADR | Decision | Status | Record |
 |-----|----------|--------|--------|
-| [ADR-0005](2026/2026-08.md#adr-0005--prove-a-skill-refinement-pairwise-against-a-champion-not-on-absolute-judge-scores) | Skill refinements prove superiority pairwise against a champion; objective gates first, judge second, humans last | Accepted | 2026-08 |
+| [ADR-0005](2026/2026-08.md#adr-0005--prove-a-skill-refinement-pairwise-against-a-champion-not-on-absolute-judge-scores) | Skill refinements prove superiority pairwise against a champion; objective gates first, judge second, humans last | Superseded by ADR-0010 | 2026-08 |
+| [ADR-0010](2026/2026-12.md#adr-0010--validate-package-delivery-and-declared-automation) | Validate package delivery and declared automation | Accepted | 2026-12 |
 
 ## Years
 
 | Year | Decisions | Index |
 |------|-----------|-------|
-| 2026 | 8 | [2026/INDEX.md](2026/INDEX.md) |
+| 2026 | 10 | [2026/INDEX.md](2026/INDEX.md) |

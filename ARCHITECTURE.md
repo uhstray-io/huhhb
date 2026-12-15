@@ -1,47 +1,37 @@
-# ARCHITECTURE.md
+# Hub v2 architecture
 
-Current-state architecture of **huhhb**, Uhstray.io's Claude Code skills
-marketplace. Proposals and decision deltas live in
-**[plans/architecture/](plans/architecture/)**.
+## Source layout
 
-## Overview
+Each directory under [packages](packages/) owns a versioned manifest and
+all its files. A package may depend on other packages. The manager resolves
+dependencies once, rejects cycles and checks for duplicate destinations.
 
-huhhb is a **content repo, not an application** — its product is a curated set
-of skills that Claude Code loads. There is no server and no build.
+| Path inside a package | Destination in a project |
+| --- | --- |
+| `skills/NAME/` including supporting files | `.agents/skills/NAME/` and/or `.claude/skills/NAME/` |
+| `hooks/FILE.sh` | `.huhhb/packages/PACKAGE/hooks/FILE.sh` with agent event registration |
+| `agents/NAME.md` or `agents/NAME.toml` | `.claude/agents/` or `.codex/agents/` respectively |
+| Other declared files | `.huhhb/packages/PACKAGE/` preserving relative paths |
 
-```
-skills/<name>/SKILL.md   ── the skills themselves (flat, one dir each)
-marketplace.json         ── manifest Claude Code reads to list/install skills
-.claude-plugin/          ── plugin.json (version → update detection, hooks;
-                            registers no MCP servers — see AGENTS.md § Memory)
-hooks/                   ── SessionStart / PreToolUse / PostToolUse / Stop / UserPromptSubmit scripts (registered in .claude-plugin/plugin.json)
-onboarding/              ── first-run tour (welcome.md) and skill list (skills-list.md); nothing runs them automatically
-scripts/                 ── quality gates + tooling (TypeScript, run via node)
-  ├─ skill-lint.ts       ── G0: frontmatter/link/manifest checks
-  ├─ skill-bench.ts      ── G1: real `claude -p` scenario runs
-  └─ evolve/             ── the self-learning suite (MIT; imports only)
-tests/                   ── offline test suite + bench/ scenarios
-plans/                   ── dated development plans + architecture ADRs
-docs/evolve-plan.md      ── evolve living plan, guardrails, roadmap
-```
+[Grounding](packages/grounding/) is a small working example.
+[Evolve](packages/evolve/) includes a runtime and [Evolve Suite](packages/evolve-suite/)
+groups packages by name. The [manager](packages/huhhb/) installs like any
+other package after bootstrap.
 
-**Data flow:** Claude Code reads `marketplace.json` → installs/loads skills →
-`hooks/` fire on lifecycle events. The evolve suite adds a learning loop: a Stop
-hook digests each session into typed observations, a Honcho-backed deriver turns
-them into conclusions, and a SessionStart hook injects what was learned into the
-next session. evolve is **inert until Honcho is configured** (env-only creds).
+## Distribution
 
-## Key decisions
+1. The [compiler](scripts/hub/catalog.sh) validates files against each
+   manifest and generates [catalog.txt](catalog.txt) with SHA-256 digests.
+2. The [Bash manager](packages/huhhb/bin/hub.sh) reads one snapshot and the
+   project's lockfile. It builds a plan for all configured supported agents.
+3. The user reviews the files, commands, triggers and dependencies. An update
+   also shows the file diff. Approval applies to the exact plan.
+4. The manager verifies payloads and existing files, writes the project
+   changes and updates `.huhhb/manifest.lock`. The project owns these files.
+   Commit them together. See [recovery and settings limits](docs/hub-v2.md).
+5. Removal keeps explicit requests and any packages still needed by them.
+   Local edits stop the operation. No background process updates packages.
 
-- **TypeScript infra, no build step** — first-party infrastructure (scripts,
-  tests, hooks, evolve) is TypeScript on Node ≥ 22.18 native type stripping;
-  stdlib only, zero runtime deps. Skills may ship payload scripts in any
-  language that fits (e.g. Python via `uv`); see AGENTS.md.
-- **AGENTS.md is canonical**; `CLAUDE.md` mirrors it for Claude Code. Two files,
-  one source of truth — they must stay consistent.
-- **MCP servers are external packages, never vendored** — the opt-in MemPalace
-  server runs from PyPI via `uvx`, and the plugin registers no MCP server; our code is MIT and only *imports* installed packages.
-- **Three quality gates** — G0 lint (free, every PR), G1 bench (tokens, on
-  change), G2 field promotion (evolve telemetry). Detail in `docs/evolve-plan.md`.
-- **Planning in dated Markdown** — plans are `plans/development/YYYY-MM-DD-<slug>.md`;
-  decisions are ADRs in `plans/architecture/`, and work is tracked in Plane (ADR-0007).
+The compiler rejects paths outside each package. The manager can still
+read early v2 snapshots with shared source paths when restoring a Git pin.
+V1 installations have a [manual migration](MIGRATION.md).

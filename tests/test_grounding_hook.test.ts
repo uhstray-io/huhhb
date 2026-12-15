@@ -8,7 +8,7 @@ import { appendFileSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const HOOK = resolve(import.meta.dirname, "../hooks/grounding-check.sh");
+const HOOK = resolve(import.meta.dirname, "../packages/grounding/hooks/grounding-check.sh");
 const SID = "test-session";
 
 const GIT_ENV = {

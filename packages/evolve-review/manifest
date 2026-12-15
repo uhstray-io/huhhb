@@ -1,3 +1,3 @@
-package|evolve-review|0.1.2|evolve|Review captured observations for reusable guidance
-source|evolve-review|first-party|https://github.com/uhstray-io/huhhb|skills/evolve-review|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-skill|evolve-review|@skills/evolve-review/SKILL.md|Review captured observations for reusable guidance
+package|evolve-review|0.1.3|evolve|Review captured observations for reusable guidance
+source|evolve-review|first-party|https://github.com/uhstray-io/huhhb|packages/evolve-review|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve-review|skills/evolve-review/SKILL.md|Review captured observations for reusable guidance

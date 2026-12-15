@@ -33,3 +33,24 @@ list are documents. Test your selection in an isolated project first.
 To undo a trial, remove its packages through the manager, removing `huhhb`
 last. For a committed migration, review and revert the migration commit
 if appropriate. The v2 manager never uninstalls v1 on your behalf.
+
+## Updating an early v2 checkout
+
+If the project already has `.huhhb/manifest.lock`, keep it. Run
+`bash .huhhb/packages/huhhb/bin/hub.sh status` and review any local changes.
+Package paths inside the hub moved. The project paths stay the same.
+
+For early Evolve users, the field promotion command has been replaced by
+`usage.ts report`. Update `evolve` and `evolve-skills` together if both are
+installed. Updating the suite alone keeps dependency pins. To refresh all
+six skills in an existing complete suite, point `HUHHB_SOURCE` at the
+updated checkout or use a published snapshot and review the plan.
+
+```bash
+bash .huhhb/packages/huhhb/bin/hub.sh update evolve evolve-distill evolve-map \
+  evolve-review evolve-skills evolve-status --prompt
+bash .huhhb/packages/huhhb/bin/hub.sh status
+```
+
+Only include installed packages. Review changes to hooks and settings
+before approving. Commit the updated files and lockfile together.

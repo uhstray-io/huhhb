@@ -1,3 +1,3 @@
-package|evolve-distill|0.1.4|evolve|Distill repeated workflows into skills
-source|evolve-distill|first-party|https://github.com/uhstray-io/huhhb|skills/evolve-distill|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-skill|evolve-distill|@skills/evolve-distill/SKILL.md|Distill repeated workflows into skills
+package|evolve-distill|0.1.5|evolve|Distill repeated workflows into skills
+source|evolve-distill|first-party|https://github.com/uhstray-io/huhhb|packages/evolve-distill|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
+skill|evolve-distill|skills/evolve-distill/SKILL.md|Distill repeated workflows into skills

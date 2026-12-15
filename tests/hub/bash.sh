@@ -60,7 +60,19 @@ apply add alpha session
 echo 'ok - each host separately and a second host joining a pinned project'
 cd "$tmp/child repo"
 hub list > "$tmp/list"
-grep -q '^package|alpha|' "$tmp/list"
+grep -q '^alpha .*1.0.0' "$tmp/list"
+hub search SAMPLE Alpha > "$tmp/search"
+grep -q '^alpha ' "$tmp/search"
+grep -q '^1 package' "$tmp/search"
+hub search '.*' | grep -q '^0 package'
+hub info suite > "$tmp/info"
+grep -q '^session 1.0.0' "$tmp/info"
+grep -q 'Automatic SessionStart' "$tmp/info"
+reject hub info unknown
+reject hub search
+reject hub doctor
+reject hub list --prompt
+hub outdated | grep -q 'No installed packages'
 hub init > "$tmp/plan"
 [[ ! -e .huhhb ]]
 apply init
@@ -86,10 +98,25 @@ installed=.agents/skills/alpha/SKILL.md
 cmp "$file" "$installed"
 echo 'ok - init, nested dependencies, shared pins, hooks and removal'
 
+mkdir .huhhb-installing
+reject hub doctor
+rmdir .huhhb-installing
+cp .huhhb/manifest.lock "$tmp/valid-lock"
+grep -v '^pin|alpha|' "$tmp/valid-lock" > .huhhb/manifest.lock
+reject hub doctor
+cp "$tmp/valid-lock" .huhhb/manifest.lock
 echo 'second version' >> "$file"
+publish
+hub outdated alpha | grep -q 'alpha 1.0.0 -> 1.0.0 (changed)'
 sed 's/1.0.0/1.0.1/' "$p/manifest" > "$tmp/m"
 mv "$tmp/m" "$p/manifest"
 publish
+cp .huhhb/manifest.lock "$tmp/unchanged"
+hub outdated alpha | grep -q 'alpha 1.0.0 -> 1.0.1 (changed)'
+hub outdated huhhb | grep -q '(unchanged)'
+reject hub outdated unknown
+hub doctor | grep -q 'hashes match'
+cmp .huhhb/manifest.lock "$tmp/unchanged"
 preview=$(hub update alpha)
 [[ $preview == *'+second version'* ]]
 reject hub update alpha --approve stale
@@ -97,6 +124,7 @@ apply update alpha
 cmp "$file" "$installed"
 echo 'local' >> "$installed"
 reject hub status
+reject hub doctor
 reject hub update alpha
 reject hub remove alpha
 cp "$file" "$installed"
@@ -108,6 +136,7 @@ reject publish
 for name in suite other; do mv "$src/packages/$name" "$tmp/$name"; done
 publish
 reject hub update alpha
+hub outdated alpha | grep -q '(unavailable)'
 hub status > /dev/null
 [[ -f $installed ]]
 apply remove alpha

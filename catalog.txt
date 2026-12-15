@@ -58,10 +58,17 @@ source|grounding|first-party|https://github.com/uhstray-io/huhhb|packages/ground
 skill|grounding|skills/grounding/SKILL.md|Checkpoint long sessions with an optional change-volume reminder|8d39443f2047d507739cede7aeed753989681bb69a8ae5c803b5925b61fd15f1
 asset|grounding|skills/grounding/reference.md|Reference for grounding (reference.md)|9d7959945408372cb0860e00dc4fb7467fe2023ecb5d53cd868de796fbbfed6e
 hook|grounding|hooks/grounding-check.sh|Check the changed line count when opted in|f58443a0fa3bb1a1e9cb3e75cf2502f44e432e74cb65f27049246e98bbb33454|UserPromptSubmit
-package|huhhb|2.0.1|-|Manage project packages for Codex and Claude Code
+package|huhhb|2.1.0|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
-skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|9a36892e99ffaf6f035c346a09e4ac08a26f05d07f52b737fc79a320b60b5615
-script|huhhb|bin/hub.sh|Run bash .huhhb/packages/huhhb/bin/hub.sh on request|bf730effe344674a0c559cedf6efd650d230ae0e59b8fa59737825dab3ccc000
+skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|9e1b1bd8cafce77ba77513938b7c1e6036af50911a64de64bf638a8cddf7fd6a
+script|huhhb|bin/hub.sh|Run bash .huhhb/packages/huhhb/bin/hub.sh on request|ec98c1e7c8fde46131ff45381cce437a1d4401ae054c8a3b552d9165e53a477b
+skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by name or description|85628765fecc47389d781b34e67c2a8652ebdee4109740255a8ad83135ccb43e
+skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|6150fc52a11a45891d19e16c0499ca41dab27bb58e399935b446c936679f852d
+skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|5b18f7fbd91937326e2250bd21cec0047015493cc9ca3f3dcd53dbb701c552de
+skill|huhhb|skills/huhhb-update/SKILL.md|Compare snapshots and explicitly update named pins|32f2b55f7f7fb8ebbd6fc74b2f26776790e7cb6d6b18a7056f240c257fc0b051
+skill|huhhb|skills/huhhb-remove/SKILL.md|Preview removal and dependency cleanup|eb80842348961833f582f262c83dbe63693f1100360fbbddc910464900da06e6
+skill|huhhb|skills/huhhb-status/SKILL.md|Check installed versions, pins and local file hashes|55a348697ddc2eea05cf3fcfa6007f70d608d9638ad9be673f41a2add84d5885
+skill|huhhb|skills/huhhb-doctor/SKILL.md|Diagnose project setup and file drift offline|c84f7f3d68616e8f8d25dae8f5a2c2675c5051ce710a018559e53a6d37bdf73c
 package|humanizer|0.1.0|-|Edit prose to preserve the voice of its author
 source|humanizer|third-party|https://github.com/blader/humanizer|.|a32f24407364c74c812b43c15926d638bee1e072|Siqi Chen|MIT|Retrieve the listed upstream files at this revision and include the root license
 asset|humanizer|licenses/LICENSE|MIT license from Siqi Chen|4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96

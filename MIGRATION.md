@@ -1,7 +1,7 @@
 # Moving from the v1 marketplace to Hub v2
 
 V1 installs a plugin that may affect several projects. V2 installs the
-management skill and selected packages inside each repository. The two
+management package and selected skills inside each repository. The two
 systems can register overlapping hooks.
 
 **Before uninstalling**, check the v2 catalog for packages you rely on.

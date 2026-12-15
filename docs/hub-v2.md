@@ -5,6 +5,7 @@ one skill, a set of skills with hooks, or a suite that names other packages.
 The project keeps the installed files and pins in Git. A checkout works
 without contacting the hub. No background job updates or retires packages.
 
+The [walkthrough](../WALKTHROUGH.md) covers the eight manager skills.
 The catalog includes the manager, 26 migrated skills and one optional
 suite. The Bash implementation targets macOS and Linux with Bash 3.2+,
 awk, standard Unix file tools, curl and either shasum or sha256sum.
@@ -48,6 +49,10 @@ action below.
 | Action | Result |
 | --- | --- |
 | `list` | Show current packages, versions, direct dependencies and descriptions. |
+| `search memory` | Search names and summaries by literal text. |
+| `info evolve-suite` | Inspect the selected snapshot and all nested dependencies. |
+| `outdated` | Compare installed packages with the selected snapshot. Optionally provide package names. Pins stay unchanged. |
+| `doctor` | Check the project root, installation marker, lockfile dependencies and managed file hashes offline. |
 | `status` | Check local files against installed SHA-256 hashes offline. |
 | `add grounding evolve-suite` | Resolve all required packages in one plan, retaining installed pins. |
 | `update grounding` | Compare the named package with the current snapshot. Review changed files before applying. |

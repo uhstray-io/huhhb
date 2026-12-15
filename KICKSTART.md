@@ -1,6 +1,6 @@
 # Review the hub locally
 
-Start with [the user walkthrough](README.md). Read [CONTRIBUTING.md](CONTRIBUTING.md)
+Start with [the user walkthrough](WALKTHROUGH.md). Read [CONTRIBUTING.md](CONTRIBUTING.md)
 before editing. The installer uses Bash and system tools. The test harness
 also uses Git and Node 22.18+ for fixtures, assertions and package tests.
 
@@ -14,6 +14,8 @@ set -eo pipefail
 bash scripts/hub/catalog.sh | diff -u catalog.txt -
 bash tests/hub/bash.sh
 bash tests/hub/packages.sh
+bash tests/hub/walkthrough.sh
+bash tests/hub/bootstrap.sh
 node --test tests/test*.ts
 ```
 

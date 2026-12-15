@@ -12,20 +12,28 @@ hash() {
 action=${1:-help}
 case $action in
   help|-h|--help)
-    echo 'hub.sh list | status | init | add NAME... | update NAME... | remove NAME...'
+    echo 'hub.sh list | search TEXT | info NAME | status | doctor | outdated [NAME...]'
+    echo 'hub.sh init | add NAME... | update NAME... | remove NAME...'
+    echo 'Changes preview by default. Use --prompt to confirm or --approve with the reviewed digest.'
     echo 'Options: --ref FULL_COMMIT, --agents codex,claude, --approve PLAN_SHA256, --prompt'
     exit ;;
-  init|list|status|add|update|remove) shift ;;
+  init|list|search|info|status|doctor|outdated|add|update|remove) shift ;;
   *) die "unknown action: $action" ;;
 esac
-names="" ref="" approval="" agents="" prompt=""
+names="" query="" ref="" approval="" agents="" prompt=""
 while (( $# )); do
   case $1 in
     --ref) ref=${2:?missing revision}; shift ;;
     --approve) approval=${2:?missing approval}; shift ;;
     --prompt) prompt=1 ;;
     --agents) agents=${2:?missing agents}; shift ;;
-    *) [[ $1 =~ ^[a-z][a-z0-9-]*$ ]] || die "invalid package: $1"
+    --*) die "unknown option: $1" ;;
+    *) if [[ $action == search ]]; then
+         query="${query:+$query }$1"
+         shift
+         continue
+       fi
+       [[ $1 =~ ^[a-z][a-z0-9-]*$ ]] || die "invalid package: $1"
        names="${names:+$names,}$1" ;;
   esac
   shift
@@ -35,11 +43,18 @@ if [[ $action == init ]]; then
   action=add names=huhhb
 fi
 case $action in
-  list|status) [[ -z $names ]] || die "$action takes no packages" ;;
+  list|status|doctor) [[ -z $names ]] || die "$action takes no packages" ;;
+  search) [[ $query =~ [^[:space:]] ]] || die 'provide search text' ;;
+  info) [[ -n $names && $names != *,* ]] || die 'name one package' ;;
+  outdated) ;;
   *) [[ -n $names ]] || die 'name at least one package' ;;
 esac
+case $action in
+  list|search|info|outdated|status|doctor)
+    [[ -z $prompt$approval$agents ]] || die "$action is read-only" ;;
+esac
 [[ -z $ref || $ref =~ ^[0-9a-f]{40}$ ]] || die 'provide a full commit hash'
-[[ -z $ref || ( $action != remove && $action != status ) ]] || die 'unexpected --ref'
+[[ -z $ref || ( $action != remove && $action != status && $action != doctor ) ]] || die 'unexpected --ref'
 case $agents in
   '') [[ ! -d .codex && ! -d .agents && ! -f AGENTS.md && ! -f AGENTS.override.md ]] || agents=codex
       [[ ! -d .claude && ! -f CLAUDE.md ]] || agents="${agents:+$agents,}claude"
@@ -100,9 +115,38 @@ verify() {
   done < "$tmp/old"
   [[ $changed == 0 ]] || die 'resolve the reported differences before proceeding'
 }
-if [[ $action == status ]]; then
-  grep -E '^(package|pin|agents)\|' "$tmp/old" || :
-  verify
+if [[ $action == status || $action == doctor ]]; then
+  if [[ $action == doctor ]]; then
+    echo "Detected agents: $agents"
+    [[ ! -e .huhhb-installing ]] || die 'installation marker present. Check for an active or interrupted operation.'
+    [[ -s $tmp/old ]] || die 'no lockfile. Confirm the project root or run init.'
+    awk -F'|' '
+      $1=="agents" { hosts=$2 }
+      $1=="package" { pkg[$2]++; deps[$2]=$4 }
+      $1=="pin" { pin[$2]++ }
+      $1=="write" { files++ }
+      END {
+        if (!hosts) exit 1
+        for (id in pkg) {
+          if (pkg[id]!=1 || pin[id]!=1) exit 1
+          if (deps[id]=="-") continue
+          n=split(deps[id],needed,",")
+          for (i=1;i<=n;i++) if (!(needed[i] in pkg)) exit 1
+        }
+        for (id in pin) if (!(id in pkg)) exit 1
+        print "Installed agents: " hosts
+        print "Tracked files: " files+0
+      }' "$tmp/old" || die 'inconsistent lockfile. Review the committed copy before restoring it.'
+    verify
+    echo 'Managed file hashes match. Reload the agents and check project trust if skills are missing.'
+  else
+    awk -F'|' '
+      $1=="agents" {print "Agents: " $2}
+      $1=="package" {version[$2]=$3}
+      $1=="pin" {print $2 " " version[$2] " (" $3 ") " $4; count++}
+      END { if (!count) print "No installed packages." }' "$tmp/old"
+    verify
+  fi
   exit
 fi
 
@@ -128,10 +172,62 @@ if [[ $action != remove ]]; then
   fetch catalog.txt "$tmp/catalog"
   ref=${ref:-local-$(hash "$tmp/catalog")}
 fi
-if [[ $action == list ]]; then
-  grep '^package|' "$tmp/catalog"
-  exit
-fi
+case $action in
+  list|search)
+    QUERY="$query" awk -F'|' '
+      BEGIN { q=tolower(ENVIRON["QUERY"]) }
+      $1=="package" && index(tolower($2 " " $5),q) {
+        printf "%-22s %-10s %s", $2,$3,$5
+        if ($4!="-") printf " [requires %s]",$4
+        print ""; count++
+      }
+      END { print count+0 " package(s)" }' "$tmp/catalog"
+    exit ;;
+  info)
+    awk -F'|' -v name="$names" '
+      function show(id,    n,i,child) {
+        if (seen[id]++) return
+        if (!(id in title)) { print "Package unavailable: " id > "/dev/stderr"; exit 1 }
+        print title[id]
+        printf "%s", details[id]
+        if (deps[id]=="-") return
+        print "  Requires: " deps[id]
+        n=split(deps[id],child,",")
+        for(i=1;i<=n;i++) show(child[i])
+      }
+      $1=="package" { title[$2]=$2 " " $3 " - " $5; deps[$2]=$4; next }
+      $1=="source" { line=$3 " | " $7 " | " $8 " | " $4 " " $5 " @ " $6 }
+      $1=="hook" { sub(/^@/,"",$3); line="Automatic " $6 " | bash .huhhb/packages/" $2 "/" $3 " | " $4 }
+      $1!="source" && $1!="hook" { line=$1 " " $3 " | " $4 }
+      { details[$2]=details[$2] "  " line ORS }
+      END { show(name) }' "$tmp/catalog"
+    exit ;;
+  outdated)
+    # Compare entire package declarations including hashes. Unrelated changes
+    # to the hub commit alone do not make an installed package outdated.
+    awk -F'|' -v names="$names" '
+      BEGIN { n=split(names,wanted,","); for(i=1;i<=n;i++) selected[wanted[i]]=1 }
+      $1 ~ /^(write|base|agents|pin)$/ { next }
+      names && !($2 in selected) { next }
+      FILENAME==ARGV[1] {
+        if ($1=="package") { ids[++count]=$2; installed[$2]=$3 }
+        old[$0]=1; next
+      }
+      $1=="package" { available[$2]=$3 }
+      $0 in old { delete old[$0]; next }
+      { changed[$2]=1 }
+      END {
+        for (id in selected) if (!(id in installed)) { print "Not installed: " id > "/dev/stderr"; exit 1 }
+        for (row in old) { split(row,part,"|"); changed[part[2]]=1 }
+        for (i=1;i<=count;i++) {
+          id=ids[i]
+          state=(!(id in available) ? "unavailable" : (changed[id] ? "changed" : "unchanged"))
+          print id " " installed[id] " -> " (available[id] ? available[id] : "-") " (" state ")"
+        }
+        if (!count) print "No installed packages."
+      }' "$tmp/old" "$tmp/catalog"
+    exit ;;
+esac
 verify
 
 # Walk the installed graph from explicit roots. Retain each pin unless the
@@ -322,11 +418,22 @@ for kind in pin package skill hook agent command script config asset source writ
   ' "$tmp/old" "$tmp/new" | sort)
   if [[ -n $changes ]]; then
     case $kind in
-      hook) echo 'AUTOMATIC hooks (last field is the trigger):' ;;
+      hook) echo 'Automatic hooks' ;;
       skill|command) echo "On demand: $kind" ;;
-      pin) if [[ $changes == *'|auto|'* ]]; then echo 'Warning: includes dependent packages.'; fi ;;
+      pin) echo 'Package pins'
+           if [[ $changes == *'|auto|'* ]]; then echo 'Warning: includes dependent packages.'; fi ;;
+      write) echo 'Project files' ;;
+      *) echo "Changes to $kind" ;;
     esac
-    printf '%s\n' "$changes"
+    awk -F'|' -v kind="$kind" '
+      { sign=substr($1,1,1) }
+      kind=="pin"     { print sign, $2, "(" $3 ")", $4; next }
+      kind=="package" { print sign, $2, $3, "-", $5; if ($4!="-") print "  Requires: " $4; next }
+      kind=="source"  { print sign, $2, $3, $7, $8, $4, $5, "@", $6; next }
+      kind=="write"   { print sign, $2; next }
+      kind=="hook"    { print sign, $2, $6, $3, "-", $4; next }
+      { print sign, $2, $3, "-", $4 }
+    ' <<< "$changes"
   fi
 done
 if [[ -s $tmp/hooks ]]; then

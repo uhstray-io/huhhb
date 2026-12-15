@@ -4,6 +4,8 @@ Uhstray’s hub installs versioned packages into a project for Codex and
 Claude Code. A package can contain a skill, supporting files, automation
 or a set of other packages. The project owns the installed files.
 
+**[Walk through a complete installation](WALKTHROUGH.md)** with sample conversations, approval previews, updates and removal.
+
 ## Try a local checkout
 
 Use a disposable directory first. From this checkout on macOS or Linux, run
@@ -38,7 +40,7 @@ unset HUHHB_SOURCE
 
 ## Find a package
 
-The [package directory](packages/) includes 26 skills from v1, the manager and
+The [package directory](packages/) includes 26 skills from v1, eight management skills in one manager package and
 one optional collection. Individual packages can be installed separately.
 
 | Collection | Includes |

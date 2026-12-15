@@ -1,4 +1,4 @@
-package|huhhb|2.2.1|-|Manage project packages for Codex and Claude Code
+package|huhhb|2.3.0|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
 skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request
 script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux

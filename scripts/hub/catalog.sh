@@ -37,18 +37,19 @@ for dir in packages/*; do
            -f $file && ! -L $file && -z $extra ]] || fail "invalid file: $rel"
         if [[ $kind == skill ]]; then
           skill=${rel%/*}
-          # Only read the opening frontmatter. Examples in a body can contain
-          # a second name/description pair unrelated to the skill itself.
-          awk -v name="${skill##*/}" -v origin="$origin" '
-            NR==1 { if ($0!="---") exit 1; next }
-            $0=="---" { closed=1; exit }
-            /^name: / { if ($0=="name: " name) found++ }
-            /^description: .+/ {
-              if (origin=="first-party" && ($0 !~ /^description: Use when / || /: .*: | #/)) exit 1
-              desc++
-            }
-            END { if (!closed || found!=1 || desc!=1) exit 1 }
-          ' "$file" || fail "invalid skill metadata: $rel"
+          # Hub owns the parser so discovery and installation apply one rule.
+          disclosure=$(bash "$PWD/packages/huhhb/bin/hub.sh" --skill-disclosure "$file" "${skill##*/}" "$origin") ||
+            fail "invalid skill metadata or embedded automation: $rel"
+          desc="$desc$disclosure"
+        fi
+        if [[ $desc == '[executable] '* ]]; then
+          [[ ( $kind == script || $kind == asset ) &&
+             $rel =~ ^skills/[a-z][a-z0-9-]*/[A-Za-z0-9_./-]+$ &&
+             $rel != */SKILL.md && $rel != *//* ]] ||
+            fail "invalid executable helper: $rel"
+          [[ ${desc#'[executable] '} =~ [^[:space:]] ]] || fail "empty executable description: $rel"
+        elif [[ $desc == *'[executable]'* ]]; then
+          fail "invalid executable marker: $rel"
         fi
         if [[ $kind == hook ]]; then bash -n "$file"; fi
         echo "$kind|$id|$rel|$desc|$(hash "$file")${event:+|$event}" ;;

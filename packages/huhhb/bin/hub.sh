@@ -4,6 +4,67 @@ set -euo pipefail
 export LC_ALL=C
 unset CDPATH
 die() { printf 'huhhb: %s\n' "$*" >&2; exit 1; }
+skill_disclosure() {
+  local file=$1 name=$2 origin=${3:-third-party}
+  awk -v name="$name" -v origin="$origin" '
+    function fail() { invalid=1; exit 1 }
+    BEGIN { quote=sprintf("%c",39) }
+    NR==1 { if ($0!="---") fail(); next }
+    $0=="---" { closed=1; exit }
+    {
+      trim=$0; sub(/^[[:space:]]*/,"",trim)
+      if (trim=="" || trim ~ /^#/) next
+      if (trim ~ /^<</ ||
+          (trim !~ /^description[[:space:]]*:/ && index(trim,"{") && index(trim,"hooks"))) fail()
+      if (trim ~ /^[?!]/ || substr(trim,1,1)=="!" || substr(trim,1,1)=="*" ||
+          substr(trim,1,1)==quote || substr(trim,1,1)=="\"") fail()
+      if ($0 !~ /^[[:space:]]/ && $0 !~ /^[a-zA-Z][a-zA-Z0-9_-]*:/) fail()
+      if ($0 ~ /^[[:space:]]+hooks[[:space:]]*:/) fail()
+    }
+    /^name: / { if ($0=="name: " name) found++; else fail() }
+    /^description: .+/ {
+      if (origin=="first-party" && ($0 !~ /^description: Use when / || /: .*: | #/)) fail()
+      desc++
+    }
+    /^hooks[[:space:]]*:/ { if ($0!="hooks:" || hooks++) fail(); in_hooks=1; next }
+    in_hooks {
+      if (state==0 && $0=="  Stop:") { state=1; next }
+      if (state==1 && $0=="    - hooks:") { state=2; next }
+      if (state==2 && $0=="        - type: command") { state=3; next }
+      prefix="          command: " quote
+      if (state==3 && index($0,prefix)==1 && substr($0,length($0))==quote) {
+        raw=substr($0,length(prefix)+1); raw=substr(raw,1,length(raw)-1)
+        check=raw; gsub(quote quote,"",check)
+        if (index(check,quote) || raw ~ /[[:cntrl:]]/) fail()
+        gsub(quote quote,quote,raw)
+        if (!length(raw)) fail()
+        command=raw; state=4; next
+      }
+      prefix="          timeout: "
+      if (state==4 && index($0,prefix)==1 && substr($0,length(prefix)+1) ~ /^[1-9][0-9]*$/) {
+        timeout=substr($0,length(prefix)+1)+0
+        if (timeout>2147483647) fail()
+        state=5; next
+      }
+      if (state==5 && $0 ~ /^[a-z][a-z0-9_-]*:/) { in_hooks=0; next }
+      fail()
+    }
+    END {
+      if (invalid || !closed || found!=1 || desc!=1 || (hooks && state!=5)) exit 1
+      if (hooks) {
+        gsub(/%/,"%25",command); gsub(/[|]/,"%7C",command)
+        printf " [embedded Stop hook: timeout=%d; command=%s]", timeout, command
+      }
+    }
+  ' "$file"
+}
+# Internal interface for catalog.sh; it keeps the parser shared without making
+# the consumer depend on a separate helper file.
+if [[ ${1:-} == --skill-disclosure ]]; then
+  [[ $# == 4 ]] || die 'invalid skill parser request'
+  skill_disclosure "$2" "$3" "$4"
+  exit
+fi
 # Reject accidental invocation through Windows shell emulation.
 case $(uname -s) in
   Darwin|Linux) ;;
@@ -13,6 +74,21 @@ esac
 hash() {
   if command -v sha256sum >/dev/null; then sha256sum < "$1"
   else shasum -a 256 < "$1"; fi | cut -d ' ' -f1
+}
+mode_ok() {
+  local mode=$1 path=$2 bits permissions
+  [[ $mode == executable || $mode == helper || $mode == ordinary ]] || return 1
+  case $(uname -s) in
+    Darwin) bits=$(stat -f '%Lp' "$path") || return 1 ;;
+    Linux) bits=$(stat -c '%a' "$path") || return 1 ;;
+    *) return 1 ;;
+  esac
+  [[ $bits =~ ^[0-7]{3,4}$ ]] || return 1
+  permissions=$((8#$bits & 07777))
+  if [[ $mode == executable ]]; then (( (permissions & 0100) == 0100 )) || return 1
+  else (( (permissions & 0111) == 0 )) || return 1; fi
+  [[ $mode == helper || $mode == executable ]] || return 0
+  (( (permissions & 07022) == 0 ))
 }
 
 action=${1:-help}
@@ -110,11 +186,12 @@ check_path "$lock"
 : > "$tmp/old"
 if [[ -f $lock ]]; then cp "$lock" "$tmp/old"; fi
 verify() {
-  local kind path digest changed=0
-  while IFS='|' read -r kind path digest; do
+  local kind path digest mode changed=0
+  while IFS='|' read -r kind path digest mode; do
     [[ $kind == write ]] || continue
     check_path "$path"
-    if [[ ! -f $path || $(hash "$path") != "$digest" ]]; then
+    if [[ ! -f $path || $(hash "$path") != "$digest" ]] ||
+       { [[ -n $mode ]] && ! mode_ok "$mode" "$path"; }; then
       printf 'Local change or missing file: %s\n' "$path" >&2
       changed=1
     fi
@@ -171,6 +248,20 @@ fetch() {
   else
     git -C "$src" show "$ref:$path" > "$out"
   fi
+}
+show_declarations() {
+  awk -F'|' '
+    $1=="skill" {
+      marker=" [embedded Stop hook: "; at=index($4,marker)
+      if (at) {
+        disclosure=substr($4,at); gsub(/%7C/,"|",disclosure); gsub(/%25/,"%",disclosure)
+        print "Stop disclosure " $2 " " $3 " -" disclosure
+      }
+    }
+    ($1=="script" || $1=="asset") && substr($4,1,13)=="[executable] " {
+      print "Executable mode " $2 " " $3
+    }
+  ' "$tmp/resolved"
 }
 : > "$tmp/catalog"
 if [[ $action != remove ]]; then
@@ -316,32 +407,47 @@ END {
 }' "$tmp/old" "$tmp/catalog" > "$tmp/resolved"
 sort "$tmp/resolved" > "$tmp/new"
 echo "agents|$agents" >> "$tmp/new"
+declarations=$(show_declarations)
 
 mkdir "$tmp/stage"
 : > "$tmp/hooks"
 : > "$tmp/jobs"
 : > "$tmp/paths"
 : > "$tmp/shared"
+managed() {
+  awk -F'|' -v path="$1" -v digest="$2" \
+    '$1=="write" && $2==path && $3==digest { found=1 } END { exit !found }' "$tmp/old" "$tmp/shared"
+}
 register() {
-  local dest=$1 digest=$2
+  local dest=$1 digest=$2 mode=$3
   check_path "$dest"
   if grep -Fiqx "$dest" "$tmp/paths"; then die "duplicate target: $dest"; fi
   [[ ! -e $dest || -f $dest ]] || die "expected a regular file: $dest"
-  if [[ -e $dest ]] && ! grep -Fqx "write|$dest|$(hash "$dest")" "$tmp/old" &&
-     ! grep -Fqx "write|$dest|$(hash "$dest")" "$tmp/shared"; then
+  if [[ -e $dest ]] && ! managed "$dest" "$(hash "$dest")"; then
     die "unmanaged file already exists: $dest"
   fi
   echo "$dest" >> "$tmp/paths"
-  echo "write|$dest|$digest" >> "$tmp/new"
+  echo "write|$dest|$digest|$mode" >> "$tmp/new"
 }
 schedule() {
-  register "$1" "$digest"
-  if [[ ! -f $1 || $(hash "$1") != "$digest" ]]; then
-    echo "$1|$id|$source_rel|$digest" >> "$tmp/jobs"
+  local mode=ordinary
+  if [[ $_description == '[executable] '* ]]; then mode=executable
+  elif [[ $kind == script || $kind == asset ]]; then mode=helper; fi
+  register "$1" "$digest" "$mode"
+  if [[ ! -f $1 || $(hash "$1") != "$digest" ]] || ! mode_ok "$mode" "$1" || [[ $kind == skill ]]; then
+    echo "$1|$id|$source_rel|$digest|$mode|$kind|$_description" >> "$tmp/jobs"
   fi
 }
 while IFS='|' read -r kind id source_rel _description digest event; do
   rel=${source_rel#@}
+  if [[ $_description == '[executable] '* ]]; then
+    [[ ${_description#'[executable] '} =~ [^[:space:]] ]] || die "empty executable description: $rel"
+    [[ ( $kind == script || $kind == asset ) &&
+       $source_rel != @* && $rel =~ ^skills/[a-z][a-z0-9-]*/[A-Za-z0-9_./-]+$ &&
+       $rel != */SKILL.md && $rel != *//* ]] || die "invalid executable helper: $rel"
+  elif [[ $_description == *'[executable]'* ]]; then
+    die "invalid executable marker: $rel"
+  fi
   case $kind in
     package|source|pin) continue ;;
     agent)
@@ -412,14 +518,18 @@ for agent in codex claude; do
     else
       cp "$tmp/config" "$staged"
     fi
-    register "$dest" "$(hash "$staged")"
+    register "$dest" "$(hash "$staged")" ordinary
   elif [[ -f $base ]]; then
     cp "$base" "$staged"
     echo "Restore original $dest"
   fi
 done
 sort -o "$tmp/new" "$tmp/new"
-if cmp -s "$tmp/new" "$tmp/old"; then echo 'Already up to date.'; exit; fi
+if cmp -s "$tmp/new" "$tmp/old"; then
+  echo 'Already up to date.'
+  if [[ -n $declarations ]]; then echo 'Embedded automation and executable helpers:'; printf '%s\n' "$declarations"; fi
+  exit
+fi
 echo "Target agents: $agents"
 echo 'Changes (- old, + new). Direct packages were requested. Auto packages are dependencies.'
 for kind in pin package skill hook agent command script config asset source write; do
@@ -446,17 +556,31 @@ for kind in pin package skill hook agent command script config asset source writ
       kind=="source"  { print sign, $2, $3, $7, $8, $4, $5, "@", $6; next }
       kind=="write"   { print sign, $2; next }
       kind=="hook"    { print sign, $2, $6, $3, "-", $4; next }
-      { print sign, $2, $3, "-", $4 }
+      {
+        marker=" [embedded Stop hook: "; at=index($4,marker)
+        if (at) {
+          disclosure=substr($4,at)
+          gsub(/%7C/, "|", disclosure); gsub(/%25/, "%", disclosure)
+          if (sign=="+") $4=substr($4,1,at-1) " [Stop disclosure listed below]"
+          else $4=substr($4,1,at-1) disclosure
+        }
+        if (substr($4,1,13)=="[executable] ") {
+          sub(/^\[executable\] /,"",$4)
+          rowkind=$1; sub(/^[+-] /,"",rowkind)
+          print sign, "executable", rowkind, $2, $3, "-", $4
+        } else print sign, $2, $3, "-", $4
+      }
     ' <<< "$changes"
   fi
 done
+if [[ -n $declarations ]]; then echo 'Embedded automation and executable helpers:'; printf '%s\n' "$declarations"; fi
 if [[ -s $tmp/hooks ]]; then
   echo 'Automatic commands after this change (trigger|command):'
   cat "$tmp/hooks"
 fi
 stage_files() {
-  local path id rel digest cache origin from
-  while IFS='|' read -r path id origin digest; do
+  local path id rel rel_name digest mode kind description automation prefix cache origin from
+  while IFS='|' read -r path id origin digest mode kind description; do
     rel=${origin#@}
     from=packages/$id/$rel
     if [[ $origin == @* ]]; then from=$rel; fi
@@ -472,8 +596,22 @@ stage_files() {
       fi
       [[ $(hash "$cache") == "$digest" ]] || die "hash mismatch: $rel"
     fi
+    if [[ $kind == skill ]]; then
+      rel_name=${rel#skills/}; rel_name=${rel_name%%/*}
+      automation=$(skill_disclosure "$cache" "$rel_name") || die "unreviewable skill automation: $rel"
+      if [[ -n $automation ]]; then
+        [[ ${description: -${#automation}} == "$automation" ]] || die "missing or mismatched automation disclosure: $rel"
+        prefix=${description%"$automation"}
+        [[ $prefix != *'[embedded Stop hook:'* ]] || die "ambiguous automation disclosure: $rel"
+      else
+        [[ $description != *'[embedded Stop hook:'* ]] || die "unverified automation disclosure: $rel"
+      fi
+    fi
     mkdir -p "$tmp/stage/${path%/*}"
     cp "$cache" "$tmp/stage/$path"
+    if [[ $mode == executable ]]; then chmod a+x "$tmp/stage/$path"
+    else chmod a-x "$tmp/stage/$path"; fi
+    if [[ $mode == executable || $mode == helper ]]; then chmod a-s,go-w "$tmp/stage/$path"; fi
     if [[ $action == update && -f $path ]]; then
       diff -u "$path" "$cache" || [[ $? == 1 ]]
     fi
@@ -507,7 +645,7 @@ else
   [[ ! -s $tmp/old ]] || die 'missing lockfile'
 fi
 verify
-while IFS='|' read -r _ path digest; do
+while IFS='|' read -r _ path digest mode; do
   [[ -f $path && $(hash "$path") == "$digest" ]] || die "settings changed: $path"
 done < "$tmp/shared"
 awk -F'|' '$1=="write" {print $2}' "$tmp/old" "$tmp/new" | sort -u > "$tmp/work"
@@ -517,12 +655,13 @@ cp "$tmp/new" "$tmp/stage/$lock"
 : > "$tmp/journal"
 rollback=1
 while IFS= read -r path; do
+  mode=$(awk -F'|' -v path="$path" '$1=="write" && $2==path { print $4 }' "$tmp/new")
   check_path "$path"
   if [[ -e $path ]]; then
     if [[ $path != "$lock" ]]; then
-      grep -Fqx "write|$path|$(hash "$path")" "$tmp/old" "$tmp/shared" || die "project changed: $path"
+      managed "$path" "$(hash "$path")" || die "project changed: $path"
     fi
-    if cmp -s "$path" "$tmp/stage/$path"; then continue; fi
+    if cmp -s "$path" "$tmp/stage/$path" && mode_ok "$mode" "$path"; then continue; fi
     if [[ ! -f $tmp/stage/$path ]] && grep -Fqx "$path" "$tmp/paths"; then continue; fi
     mkdir -p "$tmp/backup/${path%/*}"
     cp -p "$path" "$tmp/backup/$path"

@@ -58,10 +58,10 @@ source|grounding|first-party|https://github.com/uhstray-io/huhhb|packages/ground
 skill|grounding|skills/grounding/SKILL.md|Checkpoint long sessions with an optional change-volume reminder|8d39443f2047d507739cede7aeed753989681bb69a8ae5c803b5925b61fd15f1
 asset|grounding|skills/grounding/reference.md|Reference for grounding (reference.md)|9d7959945408372cb0860e00dc4fb7467fe2023ecb5d53cd868de796fbbfed6e
 hook|grounding|hooks/grounding-check.sh|Check the changed line count when opted in|f58443a0fa3bb1a1e9cb3e75cf2502f44e432e74cb65f27049246e98bbb33454|UserPromptSubmit
-package|huhhb|2.2.1|-|Manage project packages for Codex and Claude Code
+package|huhhb|2.3.0|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
 skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|696064a7d873caaa263dc8dccf7f206e2356b154c3f5054b253bef70bf0602f8
-script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|f876a595e25b8ba9b1ce446b18778fb91c8cf16c15cfad943831a84dba5a8056
+script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|94df49cf0ef574e54964df8e2d3033b7513991a42d2fb03ff8019452310048ba
 skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by name or description|f55eb2548213520c5b875f7dd564c3fd9b29053eb8ca30f81896f4a92a1eb178
 skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|93c3a7fceb81747be30e9ff6af2b25bea9a32746a3940968355c363dbc412724
 skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|5a4e4855ca66643effb528f6f9099af8e073506876960fcbe09bfed53d6b7c72

@@ -7,7 +7,7 @@ die() { printf 'huhhb: %s\n' "$*" >&2; exit 1; }
 # Reject accidental invocation through Windows shell emulation.
 case $(uname -s) in
   Darwin|Linux) ;;
-  MINGW*|MSYS*|CYGWIN*|Windows*) die 'Windows support awaits native PowerShell validation.' ;;
+  MINGW*|MSYS*|CYGWIN*|Windows*) die 'Windows support uses bin/hub.ps1 with Windows PowerShell 5.1.' ;;
   *) die 'unsupported host, expected macOS or Linux' ;;
 esac
 hash() {

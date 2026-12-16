@@ -1,10 +1,23 @@
 # Review the hub locally
 
 Start with [the user walkthrough](WALKTHROUGH.md). Read [CONTRIBUTING.md](CONTRIBUTING.md)
-before editing. The installer uses Bash and system tools. The test harness
+before editing. The manager runs in Windows PowerShell 5.1 on Windows
+and Bash on Linux and macOS. The test harness
 also uses Git and Node 22.18+ for fixtures, assertions and package tests.
 
-## Validate a checkout
+## Validate a Windows checkout
+
+Run `node tests/hub/windows.ts` from the repository root on Windows.
+The test starts `powershell.exe` with the same flags as the skills, uses
+temporary directories with spaces and brackets, and exercises the entire
+catalog offline. Git and Node 22.18+ are test dependencies.
+
+On a trusted checkout with both agent CLIs installed, run
+`node tests/hub/windows.ts --discovery`. It installs the local plugin in
+temporary Codex and Claude Code homes and checks the skills and cached
+scripts. The Hub Windows workflow runs the offline suite on Windows.
+
+## Validate a Linux or macOS checkout
 
 Run from the repository root. An empty diff means the committed catalog
 matches all package files.
@@ -34,5 +47,4 @@ The second checks the full catalog and runs the Bash hooks with empty
 events. The last checks a sample session hook. Review changed
 automation with a representative event as well.
 
-Windows support is deferred until Windows PowerShell 5.1 can be validated
-on Windows. Linux and macOS checks run in the Hub Bash workflow.
+Linux and macOS checks run in the Hub Bash workflow.

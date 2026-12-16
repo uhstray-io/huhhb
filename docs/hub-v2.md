@@ -6,16 +6,17 @@ The project keeps the installed files and pins in Git. A checkout works
 without contacting the hub. No background job updates or retires packages.
 
 The [walkthrough](../WALKTHROUGH.md) covers the eight manager skills.
-The catalog includes the manager, 26 migrated skills and one optional
+The catalog includes the manager, individual skills and an optional
 suite. The Bash implementation targets macOS and Linux with Bash 3.2+,
 awk, standard Unix file tools, curl and either shasum or sha256sum.
 
 ## Agent entry point
 
 Install the [management plugin](../WALKTHROUGH.md) through the agent.
-The agent resolves `../../bin/hub.sh` relative to its installed skill
-directory and invokes it with Bash in the consumer project. It uses the
-host OS of the command tool. Unsupported platforms stop before any writes.
+The agent resolves `../../bin/hub.ps1` on native Windows and
+`../../bin/hub.sh` on macOS or Linux relative to its installed skill
+directory. It runs the manager in the consumer project using the host OS
+of the command tool. Unsupported platforms stop before any writes.
 Browsing requires no project initialization. The first approved package
 creates the lockfile.
 
@@ -29,6 +30,32 @@ New targets receive their own copies. Shared scripts live in `.huhhb/packages/`.
 Review the diff and commit the lockfile, payloads and agent configuration
 together. Check for ignored files, especially `.codex/hooks.json`. Reload
 the agents and review any project or hook trust prompts they present.
+
+## Windows
+
+Manager 2.3.0 ships a standalone Windows PowerShell 5.1 script. The agent
+uses the following command from the project root with the absolute plugin
+path and each argument passed separately.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy RemoteSigned -File "C:\path with spaces\huhhb\bin\hub.ps1" search rage
+```
+
+The [execution policy applies to that process](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_execution_policies?view=powershell-5.1).
+Group Policy still applies. If Windows blocks the script, check the
+plugin source and organizational policy. Files downloaded through a
+browser can carry an Internet zone mark. Use the agent's marketplace
+installation and keep the system policy intact.
+
+The manager needs neither Bash nor Node. Local historical reads with
+`HUHHB_SOURCE` and `--ref` require Git. Hook commands still use Bash and
+the preview lists them. The manager never launches those commands.
+
+The catalog and lockfile track exact bytes. The hub checkout enforces LF
+for package text. In a consumer project using Git line-ending conversion,
+keep managed text files at LF across checkouts. Review any drift with Git
+before approving changes. The manager rejects linked destinations, including
+Windows junctions, and leaves existing settings untouched on conflicts.
 
 ## Operations
 
@@ -123,5 +150,5 @@ CLIs installed to check skill discovery, Codex hook registration and a
 Claude Code session-start hook without a model request.
 Run `bash tests/hub/packages.sh` to install and remove the complete catalog.
 On a trusted checkout, add `--discovery` to exercise each Bash hook with an
-empty event and check that both CLIs discover every skill. PowerShell is
-deferred and must be validated on Windows before release.
+empty event and check that both CLIs discover every skill. Validate Windows
+PowerShell 5.1 on Windows with the [native checks](../KICKSTART.md#validate-a-windows-checkout).

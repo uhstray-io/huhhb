@@ -695,6 +695,8 @@ while IFS= read -r path; do
   if [[ -f $tmp/stage/$path ]]; then
     mkdir -p "${path%/*}"
     cp "$tmp/stage/$path" .huhhb-installing/next
+    # The final copy can mask the approved owner execute bit again.
+    if [[ $mode == executable ]]; then chmod u+x .huhhb-installing/next; fi
     echo "$path" >> "$tmp/journal"
     mv -f .huhhb-installing/next "$path"
   else

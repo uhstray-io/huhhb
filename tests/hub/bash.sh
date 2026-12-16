@@ -55,6 +55,26 @@ git -C "$src" add .
 git -C "$src" -c user.name=fixture -c user.email=test@example.invalid -c commit.gpgsign=false commit -qm snapshot
 rev=$(git -C "$src" rev-parse HEAD)
 mkdir "$tmp/claude" "$tmp/codex"
+# Mask only the final helper copy so temporary directories stay traversable.
+mkdir "$tmp/masked-copy" "$tmp/copy-bin"
+cat > "$tmp/copy-bin/cp" <<'CP'
+#!/bin/sh
+case "$1:$2" in
+  */stage/.agents/skills/alpha/scripts/run.sh:.huhhb-installing/next) umask 0177 ;;
+  */stage/.claude/skills/alpha/scripts/run.sh:.huhhb-installing/next) umask 0377 ;;
+esac
+exec /bin/cp "$@"
+CP
+chmod +x "$tmp/copy-bin/cp"
+(
+  cd "$tmp/masked-copy"
+  umask 022
+  PATH="$tmp/copy-bin:$PATH" apply add alpha --ref "$rev"
+  [[ $(file_mode .agents/skills/alpha/scripts/run.sh) == 700 ]]
+  [[ $(file_mode .claude/skills/alpha/scripts/run.sh) == 500 ]]
+  [[ $(file_mode .agents/skills/alpha/scripts/ordinary.sh) == 644 ]]
+)
+echo 'ok - final copy restores only owner execute on declared helpers'
 mkdir "$tmp/restrictive"
 cd "$tmp/restrictive"
 old_umask=$(umask)

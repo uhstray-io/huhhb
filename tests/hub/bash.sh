@@ -14,6 +14,8 @@ apply() {
   preview=$(hub "$@")
   [[ $preview == *'--approve '* ]] || { echo "missing plan: $preview"; exit 1; }
   hub "$@" --approve "${preview##* }" > "$tmp/output"
+  # Windows PowerShell reads exactly path and digest after the write tag.
+  awk -F'|' '$1=="write" && NF!=3 {print "invalid shared write row: " $2; exit 1}' .huhhb/manifest.lock
   hub status > /dev/null
 }
 reject() {
@@ -156,15 +158,28 @@ bash .huhhb/packages/huhhb/bin/hub.sh status
 cmp .agents/skills/huhhb/SKILL.md .claude/skills/huhhb/SKILL.md
 apply add alpha --ref "$rev"
 [[ -x .agents/skills/alpha/scripts/run.sh ]]
-awk -F'|' 'BEGIN {OFS="|"} $1=="write" {print $1,$2,$3; next} {print}' .huhhb/manifest.lock > "$tmp/old-lock"
-mv "$tmp/old-lock" .huhhb/manifest.lock
+grep -q '^write|\.agents/skills/alpha/scripts/run\.sh|[0-9a-f]*$' .huhhb/manifest.lock
+cp .huhhb/manifest.lock "$tmp/old-lock"
+awk -F'|' '$1=="write" && $2==".claude/skills/alpha/scripts/run.sh" {$0=$0 "|helper"} {print}' \
+  "$tmp/old-lock" > .huhhb/manifest.lock
+reject hub status
+grep -q 'inconsistent lockfile write mode' "$tmp/error"
+cp "$tmp/old-lock" .huhhb/manifest.lock
+chmod a-x .claude/skills/alpha/scripts/run.sh
+reject hub status
+reject hub doctor
+reject hub update alpha
+reject hub remove alpha
+cmp "$tmp/old-lock" .huhhb/manifest.lock
+chmod a+x .claude/skills/alpha/scripts/run.sh
 hub status > /dev/null
 cp .agents/skills/alpha/SKILL.md "$tmp/old-skill"
 echo drift >> .agents/skills/alpha/SKILL.md
 reject hub status
 cp "$tmp/old-skill" .agents/skills/alpha/SKILL.md
-apply add alpha
-grep -q '^write|.agents/skills/alpha/scripts/run.sh|[0-9a-f]*|executable$' .huhhb/manifest.lock
+hub add alpha | grep 'Already up to date.' > /dev/null
+cmp "$tmp/old-lock" .huhhb/manifest.lock
+echo 'ok - shared three-field writes retain pinned mode checks on both hosts'
 apply add suite other
 grep -Fq "pin|alpha|direct|$rev" .huhhb/manifest.lock
 grep -q '^pin|session|auto|' .huhhb/manifest.lock
@@ -175,6 +190,12 @@ const command = hooks.SessionStart[0].hooks[0].command
 if (command !== "bash .huhhb/packages/session/hooks/start.sh") process.exit(1)
 '
 [[ $(bash .huhhb/packages/session/hooks/start.sh) == ready ]]
+# The previous local installer copied executable hook files as-is.
+chmod a+x .huhhb/packages/session/hooks/start.sh
+hub doctor > /dev/null
+chmod o+w .huhhb/packages/session/hooks/start.sh
+reject hub status
+chmod o-w .huhhb/packages/session/hooks/start.sh
 reject hub remove alpha
 reject hub remove session
 apply remove suite
@@ -213,6 +234,12 @@ mv "$tmp/m" "$p/manifest"
 publish
 preview=$(hub update alpha)
 [[ $preview == *'executable script alpha skills/alpha/scripts/run.sh'* ]]
+cp "$src/catalog.txt" "$tmp/mode-change"
+sed 's/|Run the named helper|/|[executable] Renamed helper|/' "$tmp/mode-change" > "$src/catalog.txt"
+reject hub update alpha --approve "${preview##* }"
+grep -q 'plan changed' "$tmp/error"
+[[ -x .agents/skills/alpha/scripts/run.sh ]]
+cp "$tmp/mode-change" "$src/catalog.txt"
 apply update alpha
 [[ ! -x .agents/skills/alpha/scripts/run.sh && ! -x .claude/skills/alpha/scripts/run.sh ]]
 sed 's/script|alpha|skills\/alpha\/scripts\/run.sh|Run the named helper/script|alpha|skills\/alpha\/scripts\/run.sh|[executable] Run the named helper/' "$p/manifest" > "$tmp/m"
@@ -404,6 +431,14 @@ old_umask=$(umask)
 umask 000
 remote_hub add remote --ref "$remote_ref" --approve "${preview##* }" > "$tmp/remote-output"
 umask "$old_umask"
+# Reconstruct the previous manager's token for the same fresh install.
+legacy_token=$(node - "$PWD" <<'JS'
+const sha = data => require('node:crypto').createHash('sha256').update(data).digest('hex')
+const lock = require('node:fs').readFileSync('.huhhb/manifest.lock')
+console.log(sha([process.argv[2], 'add', 'remote', '', sha(''), sha(lock), sha(''), ''].join('\n')))
+JS
+)
+[[ ${preview##* } != "$legacy_token" ]]
 [[ -x .agents/skills/remote/scripts/run.sh ]]
 [[ $(file_mode .agents/skills/remote/scripts/run.sh) == 755 ]]
 cmp "$tmp/remote/payload" .agents/skills/remote/scripts/run.sh

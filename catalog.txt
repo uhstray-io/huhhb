@@ -58,17 +58,18 @@ source|grounding|first-party|https://github.com/uhstray-io/huhhb|packages/ground
 skill|grounding|skills/grounding/SKILL.md|Checkpoint long sessions with an optional change-volume reminder|8d39443f2047d507739cede7aeed753989681bb69a8ae5c803b5925b61fd15f1
 asset|grounding|skills/grounding/reference.md|Reference for grounding (reference.md)|9d7959945408372cb0860e00dc4fb7467fe2023ecb5d53cd868de796fbbfed6e
 hook|grounding|hooks/grounding-check.sh|Check the changed line count when opted in|f58443a0fa3bb1a1e9cb3e75cf2502f44e432e74cb65f27049246e98bbb33454|UserPromptSubmit
-package|huhhb|2.3.0|-|Manage project packages for Codex and Claude Code
+package|huhhb|2.4.0|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
 skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|696064a7d873caaa263dc8dccf7f206e2356b154c3f5054b253bef70bf0602f8
-script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|b83ac012fed7f1825f7ea3ab3e61b952b8997426d2e19b02976b847edebce77b
-skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by name or description|f55eb2548213520c5b875f7dd564c3fd9b29053eb8ca30f81896f4a92a1eb178
-skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|93c3a7fceb81747be30e9ff6af2b25bea9a32746a3940968355c363dbc412724
-skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|5a4e4855ca66643effb528f6f9099af8e073506876960fcbe09bfed53d6b7c72
-skill|huhhb|skills/huhhb-update/SKILL.md|Compare snapshots and explicitly update named pins|8c0a36b9514c67de4be3ed56c0ecd57c06d497df14cca03725aafee9d50f8dba
-skill|huhhb|skills/huhhb-remove/SKILL.md|Preview removal and dependency cleanup|35e56a8059fa31fdcfc9bf6e2a3029572094eb0bf54bf1106a37c058e87d7083
-skill|huhhb|skills/huhhb-status/SKILL.md|Check installed versions, pins and local file hashes|f6b6f2f9da4be6feab75b4b20d54dbde07cf537c5bea91aa77c7096b6d0fa0e5
-skill|huhhb|skills/huhhb-doctor/SKILL.md|Diagnose project setup and file drift offline|9e6a9b2383d31ab962b3d9b38f8c694697ceeb7d551afded2bf19a3d09e7de6c
+script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|99d72626c1f1a295cc0b1a40e80b7b5547c819a9e6c4f11c4284e775344dc301
+script|huhhb|bin/hub.ps1|Agent runs bundled bin/hub.ps1 with Windows PowerShell 5.1|7fd388df5837ad2ad349ba936e605572e0274a019dd0b0dba25a8d484b4faad3
+skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by name or description|da12180d731432f6213a7eccb56d7866b399bde6540bcade0fac7622d842a1d6
+skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|2056b08922815e1657dc41ad5aebf360b1dfb7d316fd5a3d630a030c912d99a0
+skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|44be998fd1be3124c3643817e71fc11e998b6f47e83ab53b8519c16e4dc5c35c
+skill|huhhb|skills/huhhb-update/SKILL.md|Compare snapshots and explicitly update named pins|c11454e95b9b9bfab193739723c01aefdc5c25356106a1e0d5910bf790210316
+skill|huhhb|skills/huhhb-remove/SKILL.md|Preview removal and dependency cleanup|8b9d677b3e92012115c4b694cd7ec0943cd66bb5b1f4b611f65865c04cc80d16
+skill|huhhb|skills/huhhb-status/SKILL.md|Check installed versions, pins and local file hashes|441ea1d48de9e37387c8a8cad6e9e1cb99bee4365fe8366447a06ceda7b27f04
+skill|huhhb|skills/huhhb-doctor/SKILL.md|Diagnose project setup and file drift offline|b00ff99a231eeb2850c6a61691816d448ad7735f9f07a2d71e9716b25bd80747
 config|huhhb|skills/huhhb/agents/openai.yaml|Require explicit user invocation of huhhb in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
 config|huhhb|skills/huhhb-add/agents/openai.yaml|Require explicit user invocation of huhhb-add in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
 config|huhhb|skills/huhhb-doctor/agents/openai.yaml|Require explicit user invocation of huhhb-doctor in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94

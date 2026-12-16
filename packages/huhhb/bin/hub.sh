@@ -68,7 +68,7 @@ fi
 # Reject accidental invocation through Windows shell emulation.
 case $(uname -s) in
   Darwin|Linux) ;;
-  MINGW*|MSYS*|CYGWIN*|Windows*) die 'Windows support awaits native PowerShell validation.' ;;
+  MINGW*|MSYS*|CYGWIN*|Windows*) die 'Windows support uses bin/hub.ps1 with Windows PowerShell 5.1.' ;;
   *) die 'unsupported host, expected macOS or Linux' ;;
 esac
 hash() {
@@ -85,6 +85,11 @@ mode_ok() {
   esac
   [[ $bits =~ ^[0-7]{3,4}$ ]] || return 1
   permissions=$((8#$bits & 07777))
+  # Older local copies retained the source execute bits on hooks and templates.
+  # These paths are outside the executable skill declaration format.
+  if [[ $path =~ ^\.huhhb/packages/[a-z][a-z0-9-]*/(hooks|templates)/ ]]; then
+    (( (permissions & 07002) == 0 )); return
+  fi
   if [[ $mode == executable ]]; then (( (permissions & 0100) == 0100 )) || return 1
   else (( (permissions & 0111) == 0 )) || return 1; fi
   [[ $mode == helper || $mode == executable ]] || return 0
@@ -186,17 +191,33 @@ check_path() {
 check_path "$lock"
 : > "$tmp/old"
 if [[ -f $lock ]]; then cp "$lock" "$tmp/old"; fi
+# Both managers persist write|path|digest. Recover POSIX modes from pinned
+# declarations, even when the source is offline or the lock was reordered.
+awk -F'|' '
+  NR==FNR {
+    if ($1=="script" || $1=="asset") {
+      rel=$3; sub(/^@/,"",rel)
+      key=(rel ~ /^skills\// ? rel : ".huhhb/packages/" $2 "/" rel)
+      modes[key]=(index($4,"[executable] ")==1 ? "executable" : "helper")
+    }
+    next
+  }
+  $1=="write" {
+    key=$2; sub(/^\.(agents|claude)\/skills\//,"skills/",key)
+    mode=(key in modes ? modes[key] : "ordinary")
+    if (NF!=3 && !(NF==4 && $4==mode)) exit 1
+    print $2 "|" $3 "|" mode
+  }
+' "$tmp/old" "$tmp/old" > "$tmp/verify" || die 'inconsistent lockfile write mode'
 verify() {
-  local kind path digest mode changed=0
-  while IFS='|' read -r kind path digest mode; do
-    [[ $kind == write ]] || continue
+  local path digest mode changed=0
+  while IFS='|' read -r path digest mode; do
     check_path "$path"
-    if [[ ! -f $path || $(hash "$path") != "$digest" ]] ||
-       { [[ -n $mode ]] && ! mode_ok "$mode" "$path"; }; then
+    if [[ ! -f $path || $(hash "$path") != "$digest" ]] || ! mode_ok "$mode" "$path"; then
       printf 'Local change or missing file: %s\n' "$path" >&2
       changed=1
     fi
-  done < "$tmp/old"
+  done < "$tmp/verify"
   [[ $changed == 0 ]] || die 'resolve the reported differences before proceeding'
 }
 if [[ $action == status || $action == doctor ]]; then
@@ -414,6 +435,7 @@ mkdir "$tmp/stage"
 : > "$tmp/hooks"
 : > "$tmp/jobs"
 : > "$tmp/paths"
+: > "$tmp/modes"
 : > "$tmp/shared"
 managed() {
   awk -F'|' -v path="$1" -v digest="$2" \
@@ -428,7 +450,8 @@ register() {
     die "unmanaged file already exists: $dest"
   fi
   echo "$dest" >> "$tmp/paths"
-  echo "write|$dest|$digest|$mode" >> "$tmp/new"
+  echo "$dest|$mode" >> "$tmp/modes"
+  echo "write|$dest|$digest" >> "$tmp/new"
 }
 schedule() {
   local mode=ordinary
@@ -623,6 +646,8 @@ if [[ $action == update ]]; then stage_files; fi
   printf '%s\n' "$PWD" "$action" "$names" "$src"
   hash "$tmp/old"
   hash "$tmp/new"
+  # Older previews with the same portable lock did not approve execute bits.
+  hash "$tmp/modes"
   hash "$tmp/shared"
 } > "$tmp/plan"
 token=$(hash "$tmp/plan")
@@ -656,7 +681,7 @@ cp "$tmp/new" "$tmp/stage/$lock"
 : > "$tmp/journal"
 rollback=1
 while IFS= read -r path; do
-  mode=$(awk -F'|' -v path="$path" '$1=="write" && $2==path { print $4 }' "$tmp/new")
+  mode=$(awk -F'|' -v path="$path" '$1==path { print $2 }' "$tmp/modes")
   check_path "$path"
   if [[ -e $path ]]; then
     if [[ $path != "$lock" ]]; then

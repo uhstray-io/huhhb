@@ -42,8 +42,10 @@ The agent reports command failures and never substitutes manual edits.
 
 1. The [compiler](scripts/hub/catalog.sh) validates files against each
    manifest and generates [catalog.txt](catalog.txt) with SHA-256 digests.
-2. The [Bash manager](packages/huhhb/bin/hub.sh) reads one snapshot and the
-   project's lockfile. It builds a plan for all configured supported agents.
+2. The [Windows PowerShell manager](packages/huhhb/bin/hub.ps1) on Windows
+   and the [Bash manager](packages/huhhb/bin/hub.sh) on macOS and Linux
+   read the same snapshot and lockfile format. Each builds a plan for all
+   configured supported agents.
 3. The user reviews the files, commands, triggers and dependencies. An update
    also shows the file diff. Approval applies to the exact plan.
 4. The manager verifies payloads and existing files, writes the project

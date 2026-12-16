@@ -73,6 +73,7 @@ example, a session-start hook should initialize when a new session opens.
 For installer changes, exercise the affected install, update or removal path
 and check that unrelated project files and settings survive.
 
-Run `bash tests/hub/bash.sh` for Bash installer changes. Future PowerShell
-changes require validation on a Windows machine using Windows PowerShell 5.1.
+Run `bash tests/hub/bash.sh` for Bash installer changes. For Windows changes,
+run `node tests/hub/windows.ts` on Windows with Windows PowerShell 5.1.
+See [KICKSTART.md](KICKSTART.md) for plugin discovery checks.
 No effectiveness benchmarks are required.

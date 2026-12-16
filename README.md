@@ -7,7 +7,7 @@ and shows you a plan. You choose what goes into the project.
 
 ## Install the hub
 
-On macOS or Linux, run the two commands for your agent in a terminal.
+On Windows, macOS or Linux, run the two commands for your agent in a terminal.
 If you use both agents, run both sets. If you have v1 installed, follow
 the [migration guide](MIGRATION.md) first.
 
@@ -57,9 +57,14 @@ After approval, it installs the selected packages for the configured agents
 and records revisions and hashes in `.huhhb/manifest.lock`. Commit those
 changes with your project. Updates happen only when requested.
 
-The agent chooses the runtime for its environment. macOS and Linux use
-the bundled Bash manager. Native Windows support awaits PowerShell validation.
-Some packages have their own requirements, such as Node for Evolve.
+On Windows the agent launches the bundled manager with Windows PowerShell
+5.1. No extra runtime, administrator access or permanent policy change is
+needed for package management. macOS and Linux use Bash.
+
+Individual packages can have extra requirements. The current automatic
+hooks run Bash, and Evolve uses Node. Check the plan before approving.
+For a Windows example without hooks, try `/huhhb-search rage` followed by
+`/huhhb-info rage-prompt`.
 
 **[Follow the complete agent walkthrough](WALKTHROUGH.md)**
 

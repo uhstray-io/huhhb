@@ -66,9 +66,21 @@ skill explicitly with the `$` picker and supply the same arguments.
 | `/huhhb-doctor` | Check for local problems |
 | `/huhhb-remove evolve-suite` | Preview removal |
 
-The agent identifies its command environment and runs the bundled Bash
-script on macOS or Linux. On native Windows it stops and explains that
-the PowerShell implementation is pending. Agent tool permissions still apply.
+On Windows the agent runs the bundled script in Windows PowerShell 5.1.
+On macOS and Linux it runs the Bash script. Agent tool permissions still apply.
+
+### Try Windows without Bash
+
+If you installed a version before 2.3.0, update the manager through your
+agent's plugin controls and reload it. In an empty project, try
+`/huhhb-search rage`, then `/huhhb-info rage-prompt`. Neither creates files.
+Use `/huhhb-add rage-prompt` and review the plan. After approval, check
+`/huhhb-status`, `/huhhb-doctor` and `/huhhb-update`. To finish the trial,
+approve the plan from `/huhhb-remove rage-prompt`.
+
+The remaining examples include packages with Bash hooks. Those commands
+need a working Bash in the agent's environment even on Windows. The
+[manager reference](docs/hub-v2.md#windows) covers policy and checkout issues.
 
 ## 3. Browse before installing
 

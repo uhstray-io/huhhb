@@ -214,7 +214,7 @@ test('folded descriptions and a Hub-supported embedded Stop hook stage with a di
       '  Stop:',
       '    - hooks:',
       '        - type: command',
-      "          command: 'echo \"literal % and |, plus doubled ''quote''\"'",
+      "          command: 'echo \"literal [embedded Stop hook: inner] % and |, plus doubled ''quote''\"'",
       '          timeout: 17',
       '---',
       'Body.',
@@ -229,25 +229,26 @@ test('folded descriptions and a Hub-supported embedded Stop hook stage with a di
     assert.ok(checked.changes.includes('skills/folded-stop/SKILL.md'));
     assert.deepEqual(checked.disclosureChange, {
       before: null,
-      after: `[embedded Stop hook: timeout=17; command=echo "literal %25 and %7C, plus doubled 'quote'"]`,
+      after: `[embedded Stop hook: timeout=17; command=echo "literal [embedded Stop hook: inner] %25 and %7C, plus doubled 'quote'"]`,
     });
     const staged = JSON.parse(cli(f, 'stage', f.selection));
     assert.deepEqual(staged.disclosures, [{
       skill: 'folded-stop',
       before: null,
-      after: `[embedded Stop hook: timeout=17; command=echo "literal %25 and %7C, plus doubled 'quote'"]`,
+      after: `[embedded Stop hook: timeout=17; command=echo "literal [embedded Stop hook: inner] %25 and %7C, plus doubled 'quote'"]`,
     }]);
     const manifest = readFileSync(join(f.hub, 'packages/folded-stop/manifest'), 'utf8');
     assert.match(manifest, /^skill\|folded-stop\|skills\/folded-stop\/SKILL\.md\|Use when reviewing careful Stop behavior with quoted text, percent % and pipe characters\.$/m);
     assert.doesNotMatch(manifest, /embedded Stop hook/);
     const catalog = execFileSync('bash', [catalogScript], { cwd: f.hub, encoding: 'utf8' });
-    assert.equal(catalog.split('[embedded Stop hook: timeout=17; command=echo "literal %25 and %7C, plus doubled \'quote\'"]').length - 1, 1);
+    const disclosure = `[embedded Stop hook: timeout=17; command=echo "literal [embedded Stop hook: inner] %25 and %7C, plus doubled 'quote'"]`;
+    assert.equal(catalog.split(disclosure).length - 1, 1);
     const previewProject = join(f.base, 'preview project');
     mkdirSync(previewProject);
     const preview = execFileSync('bash', [manager, 'add', 'folded-stop', '--agents', 'codex'], {
       cwd: previewProject, env: { ...process.env, HUHHB_SOURCE: f.hub }, encoding: 'utf8',
     });
-    assert.match(preview, /Stop disclosure folded-stop skills\/folded-stop\/SKILL\.md - \[embedded Stop hook: timeout=17; command=echo "literal % and \|, plus doubled 'quote'"\]/);
+    assert.match(preview, /Stop disclosure folded-stop skills\/folded-stop\/SKILL\.md - \[embedded Stop hook: timeout=17; command=echo "literal \[embedded Stop hook: inner\] % and \|, plus doubled 'quote'"\]/);
     assert.match(preview, /--approve [0-9a-f]{64}/);
     assert.equal(existsSync(join(previewProject, '.huhhb')), false);
     assert.equal(existsSync(join(previewProject, '.agents')), false);
@@ -258,6 +259,7 @@ test('folded descriptions and a Hub-supported embedded Stop hook stage with a di
     for (const stale of [
       catalog.replace('[embedded Stop hook: timeout=17;', '[embedded Stop hook: timeout=18;'),
       catalog.replace('[embedded Stop hook: timeout=17; command=', 'command='),
+      catalog.replace(disclosure, `${disclosure} ${disclosure}`),
     ]) {
       writeFileSync(join(f.hub, 'catalog.txt'), stale);
       assert.equal(result(f).findings[0].status, 'local-drift');
@@ -271,15 +273,15 @@ test('folded descriptions and a Hub-supported embedded Stop hook stage with a di
     assert.equal(result(f).findings[0].disclosureChange, undefined);
     assert.equal(JSON.parse(cli(f, 'stage', f.selection)).disclosures, undefined);
 
-    const changed = content.replace('literal % and |', 'updated % and |').replace('timeout: 17', 'timeout: 23');
+    const changed = content.replace('literal [embedded Stop hook: inner] % and |', 'updated [embedded Stop hook: inner] % and |').replace('timeout: 17', 'timeout: 23');
     writeFileSync(skill, changed);
     runGit(f.work, 'add', '.'); runGit(f.work, 'commit', '-qm', 'change Stop timeout');
     gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     const changeResult = JSON.parse(cli(f, 'stage', f.selection));
     assert.deepEqual(changeResult.disclosures, [{
       skill: 'folded-stop',
-      before: `[embedded Stop hook: timeout=17; command=echo "literal %25 and %7C, plus doubled 'quote'"]`,
-      after: `[embedded Stop hook: timeout=23; command=echo "updated %25 and %7C, plus doubled 'quote'"]`,
+      before: `[embedded Stop hook: timeout=17; command=echo "literal [embedded Stop hook: inner] %25 and %7C, plus doubled 'quote'"]`,
+      after: `[embedded Stop hook: timeout=23; command=echo "updated [embedded Stop hook: inner] %25 and %7C, plus doubled 'quote'"]`,
     }]);
     assert.match(execFileSync('bash', [catalogScript], { cwd: f.hub, encoding: 'utf8' }), /timeout=23/);
 
@@ -291,7 +293,7 @@ test('folded descriptions and a Hub-supported embedded Stop hook stage with a di
     const removeResult = JSON.parse(cli(f, 'stage', f.selection));
     assert.deepEqual(removeResult.disclosures, [{
       skill: 'folded-stop',
-      before: `[embedded Stop hook: timeout=23; command=echo "updated %25 and %7C, plus doubled 'quote'"]`,
+      before: `[embedded Stop hook: timeout=23; command=echo "updated [embedded Stop hook: inner] %25 and %7C, plus doubled 'quote'"]`,
       after: null,
     }]);
     assert.doesNotMatch(execFileSync('bash', [catalogScript], { cwd: f.hub, encoding: 'utf8' }), /embedded Stop hook/);

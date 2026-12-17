@@ -412,8 +412,12 @@ function inspect(items: Selection[], sources: Source[], temp: string): any[] {
           .filter(line => line.startsWith(`skill|${item.skill}|skills/${item.skill}/SKILL.md|`));
         const catalogDescription = catalogRows.length === 1 ? catalogRows[0].split('|')[3] : undefined;
         const markers = catalogDescription?.match(/\[embedded Stop hook:/g) ?? [];
-        if (catalogRows.length > 1 || (oldSkill.disclosure
-          ? markers.length !== 1 || !catalogDescription?.endsWith(` ${oldSkill.disclosure}`)
+        const suffix = oldSkill.disclosure && ` ${oldSkill.disclosure}`;
+        const prefix = suffix && catalogDescription?.endsWith(suffix)
+          ? catalogDescription.slice(0, -suffix.length)
+          : '';
+        if (catalogRows.length > 1 || (suffix
+          ? !catalogDescription?.endsWith(suffix) || prefix.includes('[embedded Stop hook:')
           : markers.length > 0)) fail('local catalog drift');
       }
 

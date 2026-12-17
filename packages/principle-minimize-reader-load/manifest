@@ -1,0 +1,5 @@
+package|principle-minimize-reader-load|0.1.0|-|Reduce indirection, hidden state, and layers a reader must track.
+source|principle-minimize-reader-load|third-party|https://github.com/backnotprop/pstack|skills/principle-minimize-reader-load|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-minimize-reader-load|skills/principle-minimize-reader-load/SKILL.md|"Apply when reviewing or shaping code that's hard to trace. Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope."
+asset|principle-minimize-reader-load|skills/principle-minimize-reader-load/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-minimize-reader-load|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

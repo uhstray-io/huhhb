@@ -1,0 +1,5 @@
+package|principle-boundary-discipline|0.1.0|-|Validate data at system boundaries and keep internal logic typed.
+source|principle-boundary-discipline|third-party|https://github.com/backnotprop/pstack|skills/principle-boundary-discipline|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-boundary-discipline|skills/principle-boundary-discipline/SKILL.md|"Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions."
+asset|principle-boundary-discipline|skills/principle-boundary-discipline/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-boundary-discipline|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

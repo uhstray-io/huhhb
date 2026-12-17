@@ -1,0 +1,5 @@
+package|unslop|0.1.0|-|Remove AI-style tells and filler from writing.
+source|unslop|third-party|https://github.com/backnotprop/pstack|skills/unslop|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|unslop|skills/unslop/SKILL.md|Cut AI tells from any writing.
+asset|unslop|skills/unslop/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|unslop|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

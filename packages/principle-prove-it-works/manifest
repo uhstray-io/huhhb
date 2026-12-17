@@ -1,0 +1,5 @@
+package|principle-prove-it-works|0.1.0|-|Check the real artifact before reporting a task complete.
+source|principle-prove-it-works|third-party|https://github.com/backnotprop/pstack|skills/principle-prove-it-works|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-prove-it-works|skills/principle-prove-it-works/SKILL.md|"Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'"
+asset|principle-prove-it-works|skills/principle-prove-it-works/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-prove-it-works|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

@@ -1,0 +1,5 @@
+package|principle-redesign-from-first-principles|0.1.0|-|Reconsider the existing design when a new requirement arrives.
+source|principle-redesign-from-first-principles|third-party|https://github.com/backnotprop/pstack|skills/principle-redesign-from-first-principles|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-redesign-from-first-principles|skills/principle-redesign-from-first-principles/SKILL.md|"Apply when integrating a new requirement into an existing design."
+asset|principle-redesign-from-first-principles|skills/principle-redesign-from-first-principles/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-redesign-from-first-principles|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

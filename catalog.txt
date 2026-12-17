@@ -30,7 +30,7 @@ source|discovering-context|first-party|https://github.com/uhstray-io/huhhb|packa
 skill|discovering-context|skills/discovering-context/SKILL.md|Map dependencies and split a goal into decisions|91855666daed5fff4c290d4825c9680d7200a9787fc0c0dc5a776b8dabd180dc
 package|emil-design-eng|0.1.0|choreograph|Apply design engineering guidance to UI polish and component details, with choreograph recipes for coordinated motion
 source|emil-design-eng|third-party|https://github.com/emilkowalski/skills|skills/emil-design-eng|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
-skill|emil-design-eng|skills/emil-design-eng/SKILL.md|Apply design engineering guidance to UI polish and component details. No hooks|4227d85116f3aedbfaf59bead116ce21dbb7071d5134551ae8cca5dc2a52c6a8
+skill|emil-design-eng|skills/emil-design-eng/SKILL.md|Apply design engineering guidance on matching UI polish requests or explicit invocation. No hooks|4227d85116f3aedbfaf59bead116ce21dbb7071d5134551ae8cca5dc2a52c6a8
 asset|emil-design-eng|licenses/LICENSE|Upstream file|4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b
 package|evaluate-tests|0.1.2|-|Assess repository testing, coverage and promotion checks
 source|evaluate-tests|first-party|https://github.com/uhstray-io/huhhb|packages/evaluate-tests|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
@@ -173,7 +173,7 @@ source|onboarding|first-party|https://github.com/uhstray-io/huhhb|packages/onboa
 skill|onboarding|skills/onboarding/SKILL.md|Guide Codex and Claude Code setup and configuration|292b1b3acec8374e7b28e49013fdb1698cfbf4ab769ea4e798bd51a5dc9a9e36
 package|pick-ui-library|0.1.0|-|Recommend UI component libraries for frontend tasks
 source|pick-ui-library|third-party|https://github.com/emilkowalski/skills|skills/pick-ui-library|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
-skill|pick-ui-library|skills/pick-ui-library/SKILL.md|Recommend a suitable library for frontend UI tasks. No hooks|6a563113a951c2b06a2c67065070abab88e5ddc75ee1b44b75dec525c31308fc
+skill|pick-ui-library|skills/pick-ui-library/SKILL.md|Recommend a frontend UI library on explicit request. The skill declares disable-model-invocation. No hooks|6a563113a951c2b06a2c67065070abab88e5ddc75ee1b44b75dec525c31308fc
 asset|pick-ui-library|licenses/LICENSE|Upstream file|4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b
 package|plane-work-tracking|0.1.5|-|Coordinate Plane work items with repository sessions
 source|plane-work-tracking|first-party|https://github.com/uhstray-io/huhhb|packages/plane-work-tracking|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
@@ -352,7 +352,7 @@ asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/nati
 asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/runtime-observation.md|Runtime observation and recovery guide|f9a8638b02e7b59a446dd4d7849cb46989eccab027ec1753facd92c6c0dddae8
 asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/vb6-native-ocx.md|VB6 native OCX analysis guide|d8d91338d4324d1a38b304c39f101473c894318c57b9a5699a0fe5436e34137b
 asset|reverse-engineer-anything|licenses/LICENSE|Upstream file|798f9e4d18e49b30bf2f12696c8ced73dc4e1413da375a333d01281543a1ea8b
-asset|reverse-engineer-anything|licenses/THIRD_PARTY_NOTICES.md|Upstream file|68b8689cc04eb64213299705df16999d557fd5071d7bda407a3308edc920a5ec
+asset|reverse-engineer-anything|licenses/THIRD_PARTY_NOTICES.md|Read the original notice at https://github.com/morluto/rea/blob/f99327f5d4e18da5cd0b9060d7fd838f46f9f83f/THIRD_PARTY_NOTICES.md to resolve relative references. Referenced runtime files are outside this package.|68b8689cc04eb64213299705df16999d557fd5071d7bda407a3308edc920a5ec
 package|review-animations|0.1.0|choreograph|Review motion changes against the included standards, with choreograph recipes for coordinated motion
 source|review-animations|third-party|https://github.com/emilkowalski/skills|skills/review-animations|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
 skill|review-animations|skills/review-animations/SKILL.md|Review motion changes against the included standards, with choreography guidance from choreograph. No hooks|1b883627bc5b1fc7ed0b37dd5277ca37195b678e0474429af91129a179235d2f

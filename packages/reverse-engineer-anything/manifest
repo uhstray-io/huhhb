@@ -11,4 +11,4 @@ asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/nati
 asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/runtime-observation.md|Runtime observation and recovery guide
 asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/vb6-native-ocx.md|VB6 native OCX analysis guide
 asset|reverse-engineer-anything|licenses/LICENSE|Upstream file
-asset|reverse-engineer-anything|licenses/THIRD_PARTY_NOTICES.md|Upstream file
+asset|reverse-engineer-anything|licenses/THIRD_PARTY_NOTICES.md|Read the original notice at https://github.com/morluto/rea/blob/f99327f5d4e18da5cd0b9060d7fd838f46f9f83f/THIRD_PARTY_NOTICES.md to resolve relative references. Referenced runtime files are outside this package.

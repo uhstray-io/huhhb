@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, mkdirSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 type Selection = {
   skill: string;
@@ -318,6 +319,43 @@ function sameNestedLicenses(before: TreeFile[], after: TreeFile[]): boolean {
 function treeMap(files: TreeFile[]): Map<string, string> {
   return new Map(files.map(file => [file.path, `${file.mode}:${hash(file.bytes)}`]));
 }
+function description(bytes: Buffer, id: string): { text: string; disclosure: string } {
+  const file = resolve(dirname(fileURLToPath(import.meta.url)), '../../packages/huhhb/bin/hub.sh');
+  const s = bytes.toString('utf8');
+  if (!Buffer.from(s).equals(bytes)) fail('invalid upstream skill encoding');
+  const match = s.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) fail('invalid upstream skill metadata or embedded automation');
+  let disclosure: string;
+  try {
+    disclosure = execFileSync('bash', [file, '--skill-disclosure', '-', id, 'third-party'], {
+      input: Buffer.from(match[0]), encoding: 'utf8', maxBuffer: 1024 * 1024,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+  } catch {
+    fail('invalid upstream skill metadata or embedded automation');
+  }
+  const lines = match[1].split(/\r?\n/);
+  const names = lines.map((line, index) => /^name: /.test(line) ? index : -1).filter(index => index >= 0);
+  const descriptions = lines.map((line, index) => /^description:\s*.+$/.test(line) ? index : -1).filter(index => index >= 0);
+  if (names.length !== 1 || descriptions.length !== 1 || lines[names[0]].slice(6).trim() !== id) {
+    fail('invalid upstream skill name or description');
+  }
+  const descriptionLine = lines[descriptions[0]];
+  const value = descriptionLine.slice(descriptionLine.indexOf(':') + 1).trim();
+  let text = value;
+  if (/^[>|][+-]?$/.test(value)) {
+    const block: string[] = [];
+    for (const line of lines.slice(descriptions[0] + 1)) {
+      if (line && !/^\s/.test(line)) break;
+      block.push(line);
+    }
+    text = block.map(line => line.trim()).join(' ').trim();
+  }
+  text = text.replace(/[|\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!text) fail('invalid upstream skill description');
+  if (text.includes('[embedded Stop hook:')) fail('spoofed embedded Stop hook disclosure');
+  return { text, disclosure: disclosure.trim() };
+}
 function inspect(items: Selection[], sources: Source[], temp: string): any[] {
   validateSelection(items);
   const moved = validateSourceIdentities(items, sources);
@@ -359,10 +397,25 @@ function inspect(items: Selection[], sources: Source[], temp: string): any[] {
       const files = treeAt(repo.bare, repo.commit, item.directory);
       const opening = files.find(file => file.path === 'SKILL.md');
       if (!opening) fail('selected directory has no opening SKILL.md');
-      description(opening.bytes.toString('utf8'), item.skill);
+      const currentSkill = description(opening.bytes, item.skill);
       const meta = metadata(repo.bare, repo.commit, item.directory);
       const priorCommit = existing?.revision;
       const priorFiles = existing ? readPackage(existing) : [];
+      const oldSkillFile = priorFiles.find(file => file.path === `skills/${item.skill}/SKILL.md`);
+      const oldSkill = oldSkillFile ? description(oldSkillFile.bytes, item.skill) : { text: '', disclosure: '' };
+      const oldRow = existing?.rows.find(line => line.startsWith(`skill|${item.skill}|skills/${item.skill}/SKILL.md|`));
+      if (existing && (!oldRow || /\[embedded Stop hook:/.test(oldRow))) fail('local package drift');
+      if (existing) {
+        const catalogPath = join(root, 'catalog.txt');
+        regularFile(catalogPath, 'catalog', root);
+        const catalogRows = readFileSync(catalogPath, 'utf8').split(/\r?\n/)
+          .filter(line => line.startsWith(`skill|${item.skill}|skills/${item.skill}/SKILL.md|`));
+        const catalogDescription = catalogRows.length === 1 ? catalogRows[0].split('|')[3] : undefined;
+        const markers = catalogDescription?.match(/\[embedded Stop hook:/g) ?? [];
+        if (catalogRows.length > 1 || (oldSkill.disclosure
+          ? markers.length !== 1 || !catalogDescription?.endsWith(` ${oldSkill.disclosure}`)
+          : markers.length > 0)) fail('local catalog drift');
+      }
 
       if (existing) {
         const pin = approvedPin(repo.bare, existing, item);
@@ -384,12 +437,15 @@ function inspect(items: Selection[], sources: Source[], temp: string): any[] {
         commit: repo.commit,
         files: files.length,
         changes: paths.filter(path => now.get(path) !== old.get(path)).sort(),
+        ...(oldSkill.disclosure !== currentSkill.disclosure ? {
+          disclosureChange: { before: oldSkill.disclosure || null, after: currentSkill.disclosure || null },
+        } : {}),
       });
     } catch (error) {
       if (item.private) {
         results.push({ status: 'private-unavailable' });
       } else {
-        const status = error instanceof CliError && error.message === 'local package drift'
+        const status = error instanceof CliError && ['local package drift', 'local catalog drift'].includes(error.message)
           ? 'local-drift'
           : error instanceof CliError && error.message === 'source root moved' ? 'source-moved' : 'unavailable';
         results.push({ skill: item.skill, status });
@@ -423,7 +479,7 @@ function managedExisting(s:Source):Set<string> {
     .map(line=>line.split('|')[2])
     .filter(p=>p.startsWith(`skills/${s.id}/`) || p==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(p)));
 }
-function stage(items: Selection[], sources: Source[], temp: string): {staged:string[]} {
+function stage(items: Selection[], sources: Source[], temp: string): {staged:string[]; disclosures?:{skill:string;before:string|null;after:string|null}[]} {
   const findings = inspect(items, sources, temp);
   if (findings.some(x => ['unavailable','local-drift','source-moved','private-detected','private-unavailable'].includes(x.status))) fail('staging refused: source unavailable, moved, private or locally drifted');
   const packageRoot=join(root,'packages'), catalogPath=join(root,'catalog.txt');
@@ -475,7 +531,7 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
       if (kind === 'command' && file.mode === '100755') fail('staging refused: executable command mode requires review');
       const previousDescription = previousFields?.slice(3).join('|');
       const rawDescription = kind === 'skill'
-        ? description(file.bytes.toString('utf8'), id)
+        ? description(file.bytes, id).text
         : previousDescription ?? 'Upstream file';
       const executable = dest.startsWith(`skills/${id}/`) && ['script', 'asset'].includes(kind);
       const text = executable
@@ -533,7 +589,11 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
     fail('staging failed and changes were rolled back');
   }
   } finally { if(!preserveWork) rmSync(work,{recursive:true,force:true}); }
-  return {staged:findings.filter(x=>x.status!=='unchanged').map(x=>x.skill)};
+  const disclosures = findings.filter(x=>x.disclosureChange).map(x=>({skill:x.skill,...x.disclosureChange}));
+  return {
+    staged: findings.filter(x=>x.status!=='unchanged').map(x=>x.skill),
+    ...(disclosures.length ? { disclosures } : {}),
+  };
 }
 function bump(v: string, changed: boolean): string { if (!/^\d+\.\d+\.\d+$/.test(v)) fail('invalid package version'); if (!changed) return v; const [a,b,c]=v.split('.').map(Number); return `${a}.${b}.${c+1}`; }
 function exists(p:string):boolean { try { lstatSync(p); return true; } catch { return false; } }
@@ -547,12 +607,6 @@ function licenseMatches(id:string,text:string):boolean {
     case 'MPL-2.0': return /Mozilla Public License\s*Version 2\.0/i.test(text);
     default: return false;
   }
-}
-function description(s: string, id: string): string {
-  const match=s.match(/^---\r?\n([\s\S]*?)\r?\n---/), front=match?.[1];
-  const name=front?.match(/^name:\s*(.+)$/m)?.[1], desc=front?.match(/^description:\s*(.+)$/m)?.[1];
-  if (!name || !desc || name.trim() !== id || /^\s*["']?hooks["']?\s*:/m.test(front!)) fail('invalid upstream skill name or undeclared hook');
-  return desc.replace(/[|\r\n]/g,' ').trim();
 }
 function main(): void {
   const [, , command, ...args] = process.argv;

@@ -1,0 +1,95 @@
+name: Hosted upstream skill review
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '17 8 * * *'
+
+concurrency:
+  group: upstream-skill-reviews
+  cancel-in-progress: false
+
+jobs:
+  public-read-and-stage:
+    if: ${{ false && github.repository == 'uhstray-io/huhhb' && github.ref == 'refs/heads/main' }}
+    outputs:
+      patch_sha256: ${{ steps.prepare.outputs.patch_sha256 }}
+      proposal_status: ${{ steps.prepare.outputs.proposal_status }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22'
+      - id: prepare
+        name: Compare and stage opted-in public sources
+        env:
+          HUB_UPDATES_ENABLED: 'true'
+        run: node scripts/hub/propose-updates.ts prepare "$RUNNER_TEMP/upstream-proposal"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-upstream-proposal
+          path: |
+            ${{ runner.temp }}/upstream-proposal/proposal.json
+            ${{ runner.temp }}/upstream-proposal/proposal.patch
+          if-no-files-found: error
+          retention-days: 1
+
+  private-read-only:
+    if: ${{ false && github.repository == 'uhstray-io/huhhb' && github.ref == 'refs/heads/main' }}
+    runs-on: [self-hosted, upstream-private-read]
+    environment: upstream-private-read
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22'
+      - name: Report only whether private sources changed
+        env:
+          HUB_PRIVATE_SELECTION_JSON: ${{ secrets.HUB_PRIVATE_SELECTION_JSON }}
+        run: node scripts/hub/propose-updates.ts private-check
+
+  trusted-publish:
+    if: ${{ false && github.repository == 'uhstray-io/huhhb' && github.ref == 'refs/heads/main' && needs.public-read-and-stage.outputs.proposal_status == 'prepared' }}
+    needs: public-read-and-stage
+    runs-on: ubuntu-latest
+    environment: upstream-review-publisher
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-upstream-proposal
+          path: ${{ runner.temp }}/upstream-proposal
+      - name: Create or reuse a review proposal
+        env:
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_REF: ${{ github.ref }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_TOKEN: ${{ github.token }}
+          PLANE_API_TOKEN: ${{ secrets.PLANE_API_TOKEN }}
+          PLANE_API_URL: ${{ vars.PLANE_API_URL }}
+          PLANE_API_ALLOWED_ORIGIN: ${{ vars.PLANE_API_ALLOWED_ORIGIN }}
+          PLANE_WORKSPACE_SLUG: ${{ vars.PLANE_WORKSPACE_SLUG }}
+          PLANE_PROJECT_ID: ${{ vars.PLANE_PROJECT_ID }}
+          PLANE_PROJECT_KEY: HUHHB
+          EXPECTED_PATCH_SHA256: ${{ needs.public-read-and-stage.outputs.patch_sha256 }}
+        run: node scripts/hub/propose-updates.ts publish "$RUNNER_TEMP/upstream-proposal/proposal.json" "$RUNNER_TEMP/upstream-proposal/proposal.patch"

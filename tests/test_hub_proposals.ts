@@ -85,12 +85,12 @@ function fixture(name: string, options: { privateSource?: boolean; race?: boolea
   git(hub, 'add', '.'); git(hub, '-c', 'user.name=Fixture Author', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture hub');
 
   mkdirSync(shim, { recursive: true });
-  let shimBody = `#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst {appendFileSync,existsSync,readFileSync,writeFileSync}=require('node:fs');\nconst args=process.argv.slice(2);\nconst real=${JSON.stringify(realGit)};\nconst bare=${JSON.stringify(bare)};\nconst work=${JSON.stringify(work)};\nconst audit=${JSON.stringify(envAudit)};\nconst override=${JSON.stringify(join(base, 'origin-override'))};\nconst repo='https://github.com/fixture/demo';\nappendFileSync(audit,JSON.stringify([Boolean(process.env.GITHUB_TOKEN),Boolean(process.env.PLANE_API_TOKEN)])+'\\n');\nif(args[0]==='remote'&&args[1]==='get-url'){const urls=existsSync(override)?JSON.parse(readFileSync(override,'utf8')):{};const key=args[2]==='--push'?'push':'fetch';process.stdout.write((urls[key]||'https://github.com/uhstray-io/huhhb')+'\\n');process.exit(0);}\n`;
-  if (options.race) shimBody += `if(args.includes('fetch')){const c=${JSON.stringify(join(base, 'fetch-count'))};let n=existsSync(c)?Number(readFileSync(c,'utf8')):0;n++;writeFileSync(c,String(n));if(n===2)execFileSync(real,['-C',bare,'fetch','-q',work,'+refs/heads/main:refs/heads/main']);}\n`;
+  let shimBody = `#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst {appendFileSync,existsSync,readFileSync,writeFileSync}=require('node:fs');\nconst args=process.argv.slice(2);\nconst real=${JSON.stringify(realGit)};\nconst bare=${JSON.stringify(bare)};\nconst work=${JSON.stringify(work)};\nconst audit=${JSON.stringify(envAudit)};\nconst gitLog=${JSON.stringify(join(base, 'git-fetch.log'))};\nconst override=${JSON.stringify(join(base, 'origin-override'))};\nconst repo='https://github.com/fixture/demo';\nappendFileSync(audit,JSON.stringify([Boolean(process.env.GITHUB_TOKEN),Boolean(process.env.PLANE_API_TOKEN)])+'\\n');\nif(args.includes('ls-remote')&&args.includes('HEAD'))appendFileSync(gitLog,'head\\n');\nif(args.includes('fetch'))appendFileSync(gitLog,'fetch:'+args.at(-1)+'\\n');\nif(args[0]==='remote'&&args[1]==='get-url'){const urls=existsSync(override)?JSON.parse(readFileSync(override,'utf8')):{};const key=args[2]==='--push'?'push':'fetch';process.stdout.write((urls[key]||'https://github.com/uhstray-io/huhhb')+'\\n');process.exit(0);}\n`;
+  if (options.race) shimBody += `if(args.includes('fetch')&&/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(args.at(-1)))execFileSync(real,['-C',bare,'fetch','-q',work,'+refs/heads/main:refs/heads/main']);\n`;
   if (options.headMove) shimBody += `if(args.includes('ls-remote')&&args.includes('--symref'))execFileSync(real,['-C',bare,'fetch','-q',work,'+refs/heads/main:refs/heads/main']);\n`;
   shimBody += `const mapped=args.map(a=>a===repo?'file://'+bare:a);if(mapped.some(a=>/^https?:/.test(a)))process.exit(1);execFileSync(real,mapped,{stdio:'inherit'});\n`;
   writeFileSync(join(shim, 'git'), shimBody); chmodSync(join(shim, 'git'), 0o755);
-  return { base, work, bare, hub, shim, pinned, sourceDir, packageDir: pkg, envAudit };
+  return { base, work, bare, hub, shim, pinned, sourceDir, packageDir: pkg, envAudit, gitLog: join(base, 'git-fetch.log') };
 }
 
 function advance(f: ReturnType<typeof fixture>, relative: string, content: string, publishToBare = true) {
@@ -118,11 +118,16 @@ test('default entry point is an offline no-op and unchanged opted-in records cre
     const disabled = spawnSync(process.execPath, ['--experimental-strip-types', script], { cwd: f.hub, env: fixtureEnv, encoding: 'utf8' });
     assert.equal(disabled.status, 0); assert.equal(disabled.stdout.trim(), 'disabled');
     const output = join(f.base, 'output');
+    writeFileSync(f.gitLog, '');
     const result = cli(f, 'prepare', [output], { HUB_UPDATES_ENABLED: 'true' });
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout.trim(), 'unchanged', result.stderr || JSON.stringify(result));
     assert.deepEqual(JSON.parse(readFileSync(join(output, 'proposal.json'), 'utf8')), { status: 'unchanged' });
     assert.equal(readFileSync(join(output, 'proposal.patch'), 'utf8'), '');
+    const gitLog = readFileSync(f.gitLog, 'utf8').trim().split('\n').filter(Boolean);
+    assert.equal(gitLog.filter(line => line === 'head').length, 1);
+    assert.equal(gitLog.filter(line => line === `fetch:${f.pinned}`).length, 1);
+    assert.equal(gitLog.some(line => line.startsWith('fetch:+refs/heads/main:')), false);
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
@@ -164,7 +169,7 @@ test('source discovery rejects missing, symlinked, malformed and identity-mismat
   }
 });
 
-test('source verification requires default main and exact finding revision without exposing upstream text', () => {
+test('source verification requires default main and binds the proposal to its resolved revision', () => {
   const wrongBranch = fixture('wrong-default-branch');
   try {
     git(wrongBranch.work, 'branch', 'release');
@@ -181,9 +186,10 @@ test('source verification requires default main and exact finding revision witho
   try {
     advance(movedHead, 'skills/demo/support.txt', 'newer but not fetched source revision\n', false);
     const result = cli(movedHead, 'prepare', [join(movedHead.base, 'out')], { HUB_UPDATES_ENABLED: 'true' });
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /public source revision changed/);
-    assert.doesNotMatch(result.stderr, /fixture\/demo|[0-9a-f]{40}/);
+    assert.equal(result.status, 0, result.stderr);
+    const proposal = JSON.parse(readFileSync(join(movedHead.base, 'out/proposal.json'), 'utf8'));
+    assert.equal(proposal.revisions.demo, git(movedHead.bare, 'rev-parse', 'refs/heads/main'));
+    assert.equal(readFileSync(join(movedHead.packageDir, 'manifest'), 'utf8').includes(proposal.revisions.demo), true);
   } finally { rmSync(movedHead.base, { recursive: true, force: true }); }
 });
 
@@ -201,6 +207,10 @@ test('support-file updates produce a scoped patch and never execute fetched help
     assert.equal(proposal.revisions.demo, git(f.bare, 'rev-parse', 'refs/heads/main'));
     assert.equal(proposal.patchSha256, hash(patch));
     assert.match(patch.toString('utf8'), /support\.txt/);
+    const gitLog = readFileSync(f.gitLog, 'utf8').trim().split('\n').filter(Boolean);
+    assert.equal(gitLog.filter(line => line === 'head').length, 1);
+    assert.equal(gitLog.filter(line => line === `fetch:${proposal.revisions.demo}`).length, 1);
+    assert.equal(gitLog.some(line => line.startsWith('fetch:+refs/heads/main:')), false);
     assert.equal(existsSync(join(f.hub, 'proposal-sentinel')), false);
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
@@ -385,17 +395,25 @@ Fixture body.
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
-test('a source race between check and stage is rejected by comparing the staged pin', () => {
+test('a source advance after HEAD resolution cannot change the staged revision', () => {
   const f = fixture('race', { race: true });
   try {
     advance(f, 'skills/demo/support.txt', 'support version two\n');
+    const snapshotRevision = git(f.work, 'rev-parse', 'HEAD');
     advance(f, 'skills/demo/support.txt', 'support version three\n', false);
     const output = join(f.base, 'output');
+    writeFileSync(f.gitLog, '');
     const result = cli(f, 'prepare', [output], { HUB_UPDATES_ENABLED: 'true' });
-    assert.ok(Number(readFileSync(join(f.base, 'fetch-count'), 'utf8')) >= 2);
-    assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /public source revision changed/);
-    assert.equal(existsSync(join(output, 'proposal.json')), false);
+    assert.equal(result.status, 0, result.stderr);
+    const proposal = JSON.parse(readFileSync(join(output, 'proposal.json'), 'utf8'));
+    assert.equal(proposal.revisions.demo, snapshotRevision);
+    assert.equal(git(f.bare, 'rev-parse', 'refs/heads/main'), git(f.work, 'rev-parse', 'HEAD'));
+    assert.equal(readFileSync(join(f.packageDir, 'manifest'), 'utf8').includes(snapshotRevision), true);
+    assert.equal(readFileSync(join(f.packageDir, 'manifest'), 'utf8').includes(git(f.work, 'rev-parse', 'HEAD')), false);
+    const gitLog = readFileSync(f.gitLog, 'utf8').trim().split('\n').filter(Boolean);
+    assert.equal(gitLog.filter(line => line === 'head').length, 1);
+    assert.equal(gitLog.filter(line => line === `fetch:${snapshotRevision}`).length, 1);
+    assert.equal(gitLog.some(line => line.startsWith('fetch:+refs/heads/main:')), false);
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 

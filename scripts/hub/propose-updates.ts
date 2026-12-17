@@ -111,34 +111,10 @@ function optedInPublicSources(): Source[] {
   }
 }
 
-function verifyPublicHeads(sources: Source[], findings: Finding[]): void {
-  const byName = new Map(findings.map(finding => [finding.skill, finding]));
-  for (const repository of new Set(sources.map(source => source.repository))) {
-    const source = sources.find(item => item.repository === repository)!;
-    let output: string;
-    try {
-      // The accepted check and stage commands each fetch independently. This anonymous HEAD check is also separate;
-      // the upstream tool has no shared-fetch interface, so the extra lookup remains necessary for branch identity.
-      output = execFileSync('git', ['-c', 'http.followRedirects=false', 'ls-remote', '--symref', repository, 'HEAD'], {
-        cwd: root, env: childEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 1024 * 1024,
-      });
-    } catch { fail('public source default branch could not be verified'); }
-    const lines = output.trim().split(/\r?\n/).filter(Boolean);
-    const symbolicHeads = lines.filter(line => line.split('\t').length === 2 && line.split('\t')[1] === 'HEAD' && line.startsWith('ref: '));
-    const objectHeads = lines.filter(line => /^(?:[0-9a-f]{40}|[0-9a-f]{64})\tHEAD$/.test(line));
-    if (symbolicHeads.length !== 1 || symbolicHeads[0] !== 'ref: refs/heads/main\tHEAD' || objectHeads.length !== 1) {
-      fail('public source default branch is not trusted main');
-    }
-    const head = objectHeads[0].split('\t')[0];
-    for (const item of sources.filter(candidate => candidate.repository === repository)) {
-      if (byName.get(item.name)?.commit !== head) fail('public source revision moved during verification');
-    }
-  }
-}
-
 function parseCheck(output: string, selected: Source[]): Finding[] {
   let result: any;
   try { result = JSON.parse(output); } catch { fail('source check returned malformed data'); }
+  if (Array.isArray(result?.findings) && result.findings.some((finding: any) => finding?.status === 'default-branch-moved')) fail('public source default branch is not trusted main');
   if (!result || result.ok !== true || !Array.isArray(result.findings)) fail('source check did not pass');
   const byName = new Map<string, Finding>();
   for (const finding of result.findings) {
@@ -177,18 +153,20 @@ export function prepare(outputDir: string): { status: string; proposal?: Proposa
   try {
     const selection = join(work, 'selection.json');
     writeFileSync(selection, JSON.stringify(selected.map(source => ({ skill: source.name, repository: source.repository, directory: source.directory, branch: 'main', private: false }))));
-    const checkOutput = run([upstream, 'check', '--selection', selection]);
-    const findings = parseCheck(checkOutput, selected);
-    verifyPublicHeads(selected, findings);
+    const proposalOutput = run([upstream, 'propose', '--selection', selection, '--', ...selected.map(source => source.name)]);
+    let proposalResult: any;
+    try { proposalResult = JSON.parse(proposalOutput); } catch { fail('source proposal returned malformed data'); }
+    const findings = parseCheck(proposalOutput, selected);
     const changed = findings.filter(finding => finding.status === 'changed');
-    if (!changed.length) return noProposal('unchanged');
+    if (!Array.isArray(proposalResult?.staged)) fail('source proposal omitted staged names');
+    if (!changed.length) {
+      if (proposalResult.staged.length) fail('source proposal staged unchanged records');
+      return noProposal('unchanged');
+    }
     const names = changed.map(finding => finding.skill).sort();
     const revisions = Object.fromEntries(names.map(name => [name, changed.find(finding => finding.skill === name)!.commit!]));
-    const stageOutput = run([upstream, 'stage', '--selection', selection, '--', ...names]);
-    let staged: any;
-    try { staged = JSON.parse(stageOutput); } catch { fail('source stage returned malformed data'); }
-    if (staged?.ok !== true || !Array.isArray(staged.staged) || staged.staged.length !== names.length ||
-      [...staged.staged].sort().some((name: string, index: number) => name !== names[index])) fail('source stage did not match checked findings');
+    if (proposalResult.staged.length !== names.length ||
+      [...proposalResult.staged].sort().some((name: string, index: number) => name !== names[index])) fail('source proposal did not stage checked findings');
     for (const finding of changed) if (manifestPin(finding.skill) !== finding.commit) fail('source revision moved during staging');
     const catalog = execFileSync('bash', ['scripts/hub/catalog.sh'], { cwd: root, env: childEnv(), encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
     if (catalog !== read(join(root, 'catalog.txt'))) fail('staged catalog is invalid');

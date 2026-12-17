@@ -65,13 +65,13 @@ function fixture(name='demo', sourceDirectory=`skills/${name}`, includeNestedLic
   const row={skill:name,repository:github,directory:sourceDirectory === '.' ? '.' : `${sourceDirectory}/`,branch:'main',private:false,author:'Fixture Author',license:'MIT',attributionVerified:true};
   writeFileSync(selection,JSON.stringify([row]));
   const realGit=execFileSync('which',['git'],{encoding:'utf8'}).trim();
-  writeFileSync(join(shim,'git'),`#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst {appendFileSync}=require('node:fs');\nconst args=process.argv.slice(2).map(a=>a===${JSON.stringify(github)}?${JSON.stringify(`file://${bare}`)}:a);\nif(args.includes('fetch')&&process.env.FIXTURE_GIT_LOG)appendFileSync(process.env.FIXTURE_GIT_LOG,'fetch\\n');\nif(args.some(a=>/^https?:/.test(a)))process.exit(1);\nexecFileSync(${JSON.stringify(realGit)},args,{stdio:'inherit'});\n`);
+  writeFileSync(join(shim,'git'),`#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst {appendFileSync,existsSync,unlinkSync}=require('node:fs');\nconst args=process.argv.slice(2).map(a=>a===${JSON.stringify(github)}?${JSON.stringify(`file://${bare}`)}:a);\nconst real=${JSON.stringify(realGit)};const bare=${JSON.stringify(bare)};const work=${JSON.stringify(work)};const move=${JSON.stringify(join(base,'advance-on-exact-fetch'))};\nif(args.includes('ls-remote')&&args.includes('HEAD')&&process.env.FIXTURE_GIT_LOG)appendFileSync(process.env.FIXTURE_GIT_LOG,'head\\n');\nif(args.includes('fetch')&&process.env.FIXTURE_GIT_LOG){const target=args.at(-1);appendFileSync(process.env.FIXTURE_GIT_LOG,/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(target)?'oid:'+target+'\\n':'ref:'+target+'\\n');}\nif(args.includes('fetch')&&/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(args.at(-1))&&existsSync(move)){unlinkSync(move);execFileSync(real,['-C',bare,'fetch','-q',work,'+refs/heads/main:refs/heads/main']);}\nif(args.some(a=>/^https?:/.test(a)))process.exit(1);\nexecFileSync(real,args,{stdio:'inherit'});\n`);
   chmodSync(join(shim,'git'),0o755);
-  return {base,work,bare,hub,selection,row,shim,pinned,gitLog:join(base,'git.log')};
+  return {base,work,bare,hub,packageDir:pkg,selection,row,shim,pinned,gitLog:join(base,'git.log')};
 }
 function cli(f:any, command='check', selection=f.selection, explicitNames?:string[]) {
   const args=['--experimental-strip-types',script,command,'--selection',selection];
-  if (command === 'stage') {
+  if (command === 'stage' || command === 'propose') {
     const names = explicitNames ?? JSON.parse(readFileSync(selection, 'utf8'))
       .filter((x: any) => !x.private)
       .map((x: any) => x.skill);
@@ -92,6 +92,112 @@ test('offline compare resolves a repository once, includes notice and ignores un
     gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     assert.ok(result(f).findings[0].changes.includes('licenses/ThirdPartyNoticeText.txt'));
   } finally { rmSync(f.base,{recursive:true,force:true}); }
+});
+
+test('proposal snapshots one default HEAD and stages only the changed subset from that immutable revision', () => {
+  const f = fixture('demo');
+  try {
+    const secondDir = join(f.work, 'skills/second');
+    mkdirSync(secondDir, { recursive: true });
+    writeFileSync(join(secondDir, 'SKILL.md'), '---\nname: second\ndescription: Use when checking fixtures.\n---\nSecond skill.\n');
+    writeFileSync(join(secondDir, 'helper.sh'), '#!/bin/sh\necho safe second\n');
+    chmodSync(join(secondDir, 'helper.sh'), 0o755);
+    runGit(f.work, 'add', '.'); runGit(f.work, 'commit', '-qm', 'add second selected skill');
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
+    const secondPin = runGit(f.work, 'rev-parse', 'HEAD');
+    const secondPackage = join(f.hub, 'packages/second');
+    mkdirSync(join(secondPackage, 'skills/second'), { recursive: true });
+    mkdirSync(join(secondPackage, 'licenses'), { recursive: true });
+    copyFileSync(join(secondDir, 'SKILL.md'), join(secondPackage, 'skills/second/SKILL.md'));
+    copyFileSync(join(secondDir, 'helper.sh'), join(secondPackage, 'skills/second/helper.sh'));
+    copyFileSync(join(f.work, 'LICENSE'), join(secondPackage, 'licenses/LICENSE'));
+    copyFileSync(join(f.work, 'ThirdPartyNoticeText.txt'), join(secondPackage, 'licenses/ThirdPartyNoticeText.txt'));
+    writeFileSync(join(secondPackage, 'manifest'), [
+      'package|second|0.1.0|-|Second fixture skill',
+      `source|second|third-party|${f.row.repository}|skills/second/|${secondPin}|Fixture Author|MIT|[daily] offline test fixture`,
+      'skill|second|skills/second/SKILL.md|Use when checking fixtures.',
+      'script|second|skills/second/helper.sh|[executable] Fixture helper',
+      'asset|second|licenses/LICENSE|MIT license',
+      'asset|second|licenses/ThirdPartyNoticeText.txt|Third party notice',
+    ].join('\n') + '\n');
+    writeFileSync(join(f.hub, 'catalog.txt'), execFileSync('bash', [join(f.hub, 'scripts/hub/catalog.sh')], { cwd: f.hub, encoding: 'utf8' }));
+    const secondRow = { ...f.row, skill: 'second', directory: 'skills/second/' };
+    const selection = join(f.base, 'two-skills.json');
+    writeFileSync(selection, JSON.stringify([f.row, secondRow]));
+
+    const demoManifestBeforeNoop = readFileSync(join(f.packageDir, 'manifest'));
+    const secondManifestBeforeNoop = readFileSync(join(secondPackage, 'manifest'));
+    const catalogBeforeNoop = readFileSync(join(f.hub, 'catalog.txt'));
+    writeFileSync(f.gitLog, '');
+    const noop = JSON.parse(cli(f, 'propose', selection, ['demo', 'second']));
+    assert.equal(noop.ok, true);
+    assert.deepEqual(noop.staged, []);
+    assert.deepEqual(noop.findings.map((item: any) => item.status), ['unchanged', 'unchanged']);
+    let records = readFileSync(f.gitLog, 'utf8').trim().split('\n').filter(Boolean);
+    assert.equal(records.filter(line => line === 'head').length, 1);
+    assert.equal(records.filter(line => line === `oid:${secondPin}`).length, 1);
+    assert.equal(records.some(line => line.startsWith('ref:+refs/heads/main:')), false);
+    assert.deepEqual(readFileSync(join(f.packageDir, 'manifest')), demoManifestBeforeNoop);
+    assert.deepEqual(readFileSync(join(secondPackage, 'manifest')), secondManifestBeforeNoop);
+    assert.deepEqual(readFileSync(join(f.hub, 'catalog.txt')), catalogBeforeNoop);
+
+    writeFileSync(join(secondDir, 'helper.sh'), '#!/bin/sh\necho second updated\n');
+    runGit(f.work, 'add', '.'); runGit(f.work, 'commit', '-qm', 'change only second skill');
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
+    const snapshotRevision = runGit(f.work, 'rev-parse', 'HEAD');
+    writeFileSync(join(f.work, 'skills/demo/helper.sh'), `#!/bin/sh\ntouch ${join(f.base, 'snapshot-sentinel')}\n`);
+    runGit(f.work, 'add', '.'); runGit(f.work, 'commit', '-qm', 'advance demo after HEAD resolution');
+    writeFileSync(join(f.base, 'advance-on-exact-fetch'), 'move bare main after HEAD lookup');
+    writeFileSync(f.gitLog, '');
+
+    const proposed = JSON.parse(cli(f, 'propose', selection, ['demo', 'second']));
+    assert.equal(proposed.ok, true);
+    assert.deepEqual(proposed.staged, ['second']);
+    assert.deepEqual(proposed.findings.map((item: any) => [item.skill, item.status, item.commit]), [
+      ['demo', 'unchanged', snapshotRevision],
+      ['second', 'changed', snapshotRevision],
+    ]);
+    records = readFileSync(f.gitLog, 'utf8').trim().split('\n').filter(Boolean);
+    assert.equal(records.filter(line => line === 'head').length, 1);
+    assert.equal(records.filter(line => line === `oid:${snapshotRevision}`).length, 1);
+    assert.equal(records.some(line => line.startsWith('ref:+refs/heads/main:')), false);
+    assert.equal(runGit(f.bare, 'rev-parse', 'refs/heads/main'), runGit(f.work, 'rev-parse', 'HEAD'));
+    const secondManifest = readFileSync(join(secondPackage, 'manifest'), 'utf8');
+    assert.match(secondManifest, new RegExp(`^source\\|second\\|third-party\\|.*\\|${snapshotRevision}\\|`, 'm'));
+    assert.equal(readFileSync(join(secondPackage, 'skills/second/helper.sh'), 'utf8'), '#!/bin/sh\necho second updated\n');
+    assert.doesNotMatch(readFileSync(join(f.packageDir, 'manifest'), 'utf8'), new RegExp(`\\|${runGit(f.work, 'rev-parse', 'HEAD')}\\|`));
+    assert.equal(existsSync(join(f.base, 'snapshot-sentinel')), false);
+  } finally { rmSync(f.base, { recursive: true, force: true }); }
+});
+
+test('proposal refuses a non-main symbolic default branch before fetching source content', () => {
+  const f = fixture('demo');
+  try {
+    runGit(f.work, 'branch', 'release');
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, 'refs/heads/release:refs/heads/release');
+    gitCall('-C', f.bare, 'symbolic-ref', 'HEAD', 'refs/heads/release');
+    writeFileSync(f.gitLog, '');
+    const output = JSON.parse(cli(f, 'propose', f.selection, ['demo']));
+    assert.equal(output.ok, false);
+    assert.equal(output.findings[0].status, 'default-branch-moved');
+    assert.deepEqual(output.staged, []);
+    const records = readFileSync(f.gitLog, 'utf8').trim().split('\n').filter(Boolean);
+    assert.deepEqual(records, ['head']);
+  } finally { rmSync(f.base, { recursive: true, force: true }); }
+});
+
+test('proposal requires an explicit daily public opt-in before resolving any repository', () => {
+  const f = fixture('demo');
+  try {
+    const manifest = join(f.packageDir, 'manifest');
+    writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('[daily] offline test fixture', '[manual] reviewed only'));
+    writeFileSync(f.gitLog, '');
+    assert.throws(() => cli(f, 'propose', f.selection, ['demo']));
+    assert.equal(readFileSync(f.gitLog, 'utf8'), '');
+    writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('[manual] reviewed only', '[daily] offline test fixture'));
+    assert.throws(() => cli(f, 'propose', f.selection, []));
+    assert.equal(readFileSync(f.gitLog, 'utf8'), '');
+  } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
 test('complete subtree comparison detects helper bytes, executable mode, additions and removals', () => {
@@ -140,6 +246,10 @@ test('unavailable, duplicate, unsafe paths, symlinks and private exports fail cl
     writeFileSync(f.gitLog,'');
     assert.equal(result(f,'check',moved).findings[0].status,'source-moved');
     assert.equal(existsSync(f.gitLog) ? readFileSync(f.gitLog,'utf8') : '', '');
+    assert.throws(()=>cli(f,'stage',moved,['demo']));
+    assert.equal(existsSync(f.gitLog) ? readFileSync(f.gitLog,'utf8') : '', '');
+    assert.throws(()=>cli(f,'propose',moved,['demo']));
+    assert.equal(existsSync(f.gitLog) ? readFileSync(f.gitLog,'utf8') : '', '');
     const changedOwner=join(f.base,'changed-owner.json'); writeFileSync(changedOwner,JSON.stringify([{...f.row,repository:'https://github.com/Fixture/demo'}]));
     assert.equal(result(f,'check',changedOwner).findings[0].status,'source-moved');
     assert.equal(existsSync(f.gitLog) ? readFileSync(f.gitLog,'utf8') : '', '');
@@ -170,6 +280,8 @@ test('unavailable, duplicate, unsafe paths, symlinks and private exports fail cl
     const output = cli(privateIdentity, 'check');
     assert.match(output, /private-unavailable/);
     assert.doesNotMatch(output, /private-identity|Fixture Author|Fixture notice/);
+    assert.equal(readFileSync(privateIdentity.gitLog, 'utf8'), '');
+    assert.throws(()=>cli(privateIdentity,'stage',privateIdentity.selection,['private-identity']));
     assert.equal(readFileSync(privateIdentity.gitLog, 'utf8'), '');
   } finally { rmSync(privateIdentity.base,{recursive:true,force:true}); }
 });

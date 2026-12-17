@@ -12,7 +12,7 @@ import { join, resolve } from 'node:path'
 assert.equal(process.platform, 'win32')
 const root = resolve(import.meta.dirname, '../..')
 const temp = mkdtempSync(join(tmpdir(), 'hub windows '))
-const project = join(temp, 'consumer [test]')
+let project = join(temp, 'consumer [test]')
 const source = join(temp, 'local source')
 const plugin = join(root, 'packages/huhhb')
 const read = (file: string) => readFileSync(file, 'utf8')
@@ -147,6 +147,87 @@ try {
     assert.deepEqual(readdirSync(project), initial)
   }
   console.log('Read-only commands and cancellation left the project unchanged')
+
+  const consumerProject = project
+  project = join(temp, 'embedded stop preview [test]')
+  mkdirSync(project)
+  const previewInitial = readdirSync(project)
+  const stopCommand = 'echo "pipe | percent % literal %7C and %25"'
+  const newStopCommand = 'echo "updated | percent % literal %7C and %25"'
+  const stopDescription = (command: string) =>
+    `Use when testing the Windows preview and preserving literal %7C and %25 [embedded Stop hook: timeout=17; command=${command.replaceAll('%', '%25').replaceAll('|', '%7C')}]`
+  const skillContent = [
+    '---', 'name: taste', 'description: Use when testing a native Windows preview.',
+    'hooks:', '  Stop:', '    - hooks:', '        - type: command',
+    `          command: '${stopCommand}'`, '          timeout: 17', '---', '',
+  ].join('\n')
+  const tasteSkill = 'packages/taste/skills/taste/SKILL.md'
+  const tastePath = join(source, tasteSkill)
+  mkdirSync(join(source, 'packages/taste/skills/taste'), { recursive: true })
+  writeFileSync(tastePath, skillContent)
+  const tasteRow = `skill|taste|skills/taste/SKILL.md|${stopDescription(stopCommand)}|${hash(skillContent)}`
+  const tasteRecords = [
+    'package|taste|0.1.0|-|Windows preview disclosure fixture',
+    'source|taste|first-party|https://example.invalid/taste|packages/taste|self|Fixture|MIT|Disposable preview fixture',
+    tasteRow,
+  ].join('\n') + '\n'
+  writeFileSync(index, catalog + tasteRecords)
+  const stopDisclosure = `[embedded Stop hook: timeout=17; command=${stopCommand}]`
+  const tasteLock = join(project, '.huhhb/manifest.lock')
+  const tastePreview = hub('add', 'taste', '--agents', 'codex')
+  assert.ok(tastePreview.indexOf(stopDisclosure) < tastePreview.indexOf('--approve'))
+  assert.equal(tastePreview.split(stopDisclosure).length - 1, 1)
+  assert.match(tastePreview, /preserving literal %7C and %25/)
+  assert.ok(!tastePreview.split(/\r?\n/).includes('pipe | percent % literal %7C and %25'))
+  assert.deepEqual(readdirSync(project), previewInitial)
+  assert.ok(!existsSync(tasteLock))
+  assert.ok(!existsSync(join(project, '.agents/skills/taste/SKILL.md')))
+  assert.ok(!existsSync(join(project, '.codex/hooks.json')))
+  apply('add', 'taste', '--agents', 'codex')
+  assert.equal(read(join(project, '.agents/skills/taste/SKILL.md')), skillContent)
+  assert.ok(!existsSync(join(project, '.codex/hooks.json')))
+  const installedTasteLock = read(tasteLock)
+  const unchangedTaste = hub('add', 'taste', '--agents', 'codex')
+  assert.match(unchangedTaste, /Already up to date/)
+  assert.equal(unchangedTaste.split(stopDisclosure).length - 1, 1)
+  assert.equal(read(tasteLock), installedTasteLock)
+
+  const newTasteRow = tasteRow.replace(stopDescription(stopCommand), stopDescription(newStopCommand))
+  const newSkillContent = skillContent.replace(stopCommand, newStopCommand)
+  const changedCatalog = catalog + tasteRecords
+    .replace('package|taste|0.1.0|-|', 'package|taste|0.2.0|-|')
+    .replace(tasteRow, newTasteRow.replace(hash(skillContent), hash(newSkillContent)))
+  writeFileSync(tastePath, newSkillContent)
+  writeFileSync(index, changedCatalog)
+  const secondAgent = hub('add', 'taste', '--agents', 'codex,claude')
+  assert.equal(secondAgent.split(stopDisclosure).length - 1, 1)
+  assert.ok(!secondAgent.includes(newStopCommand))
+  assert.equal(read(tasteLock), installedTasteLock)
+  assert.ok(!existsSync(join(project, '.claude/skills/taste/SKILL.md')))
+  assert.ok(!existsSync(join(project, '.claude/settings.json')))
+  assert.ok(secondAgent.indexOf(stopDisclosure) < secondAgent.indexOf('--approve'))
+  assert.ok(!secondAgent.split(/\r?\n/).includes('pipe | percent % literal %7C and %25'))
+  apply('add', 'taste', '--agents', 'codex,claude')
+  assert.equal(read(join(project, '.claude/skills/taste/SKILL.md')), skillContent)
+  assert.ok(!existsSync(join(project, '.claude/settings.json')))
+
+  const secondAgentLock = read(tasteLock)
+  const changedStop = hub('update', 'taste', '--agents', 'codex,claude')
+  assert.ok(changedStop.includes(`Stop disclosure - taste skills/taste/SKILL.md - [embedded Stop hook: timeout=17; command=${stopCommand}]`))
+  assert.equal(changedStop.split(`[embedded Stop hook: timeout=17; command=${newStopCommand}]`).length - 1, 1)
+  assert.equal(read(tasteLock), secondAgentLock)
+  assert.equal(read(join(project, '.agents/skills/taste/SKILL.md')), skillContent)
+  assert.equal(read(join(project, '.claude/skills/taste/SKILL.md')), skillContent)
+  apply('update', 'taste', '--agents', 'codex,claude')
+  const removeTaste = hub('remove', 'taste')
+  assert.equal(removeTaste.split(`Stop disclosure - taste skills/taste/SKILL.md - [embedded Stop hook: timeout=17; command=${newStopCommand}]`).length - 1, 1)
+  assert.ok(read(tasteLock).includes('package|taste|0.2.0|'))
+  assert.equal(read(tasteLock).includes('agents|codex,claude'), true)
+  assert.equal(read(join(project, '.agents/skills/taste/SKILL.md')), newSkillContent)
+  assert.equal(read(join(project, '.claude/skills/taste/SKILL.md')), newSkillContent)
+  writeFileSync(index, catalog)
+  project = consumerProject
+  console.log('Windows approval previews disclose embedded commands on add, no-op, pinned second-agent, update and removal')
 
   const lock = join(project, '.huhhb/manifest.lock')
   const skill = 'skills/rage-prompt/SKILL.md'

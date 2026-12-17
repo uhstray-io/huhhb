@@ -406,6 +406,24 @@ function Add-Settings {
     }
 }
 
+function Show-StopDisclosures($Plan) {
+    $disclosures = [Collections.Generic.List[string]]::new()
+    foreach ($line in $Plan.Split("`n")) {
+        $f = $line.Split('|')
+        if ($f[0] -cne 'skill' -or $f.Count -lt 4) { continue }
+        $marker = ' [embedded Stop hook: '
+        $at = $f[3].IndexOf($marker, [StringComparison]::Ordinal)
+        if ($at -lt 0) { continue }
+        $disclosure = $f[3].Substring($at).Replace('%7C', '|').Replace('%25', '%')
+        $disclosures.Add("Stop disclosure $($f[1]) $($f[2]) -$disclosure")
+    }
+    if ($disclosures.Count) {
+        $disclosures.Sort([StringComparer]::Ordinal)
+        'Embedded Stop hooks'
+        $disclosures
+    }
+}
+
 function Show-Plan($Before, $After) {
     "Target agents: $agents"
     'Changes (- old, + new). Direct packages were requested. Auto packages are dependencies.'
@@ -438,6 +456,19 @@ function Show-Plan($Before, $After) {
                 source { "$sign $($f[1]) $($f[2]) $($f[6]) $($f[7]) $($f[3]) $($f[4]) @ $($f[5])" }
                 write { "$sign $($f[1])" }
                 hook { "$sign $($f[1]) $($f[5]) $($f[2]) - $($f[3])" }
+                skill {
+                    $description = $f[3]
+                    $marker = ' [embedded Stop hook: '
+                    $at = $description.IndexOf($marker, [StringComparison]::Ordinal)
+                    if ($at -ge 0) {
+                        if ($sign -eq '-') {
+                            $disclosure = $description.Substring($at).Replace('%7C', '|').Replace('%25', '%')
+                            "Stop disclosure - $($f[1]) $($f[2]) -$disclosure"
+                        }
+                        $description = $description.Substring(0, $at)
+                    }
+                    "$sign $($f[1]) $($f[2]) - $description"
+                }
                 default { "$sign $($f[1]) $($f[2]) - $($f[3])" }
             }
         }
@@ -446,6 +477,7 @@ function Show-Plan($Before, $After) {
         'Automatic commands after this change (trigger|command). These hooks require Bash on PATH.'
         $hooks
     }
+    Show-StopDisclosures $After
 }
 
 function Show-FileDiff($Path, [byte[]]$Before, [byte[]]$After) {
@@ -683,7 +715,7 @@ function Invoke-Hub {
     }
     Add-Settings
     $after = Get-SortedText $rows
-    if ($before -ceq $after) { 'Already up to date.'; return }
+    if ($before -ceq $after) { 'Already up to date.'; Show-StopDisclosures $after; return }
     Show-Plan $before $after
     if ($action -eq 'update') { Get-StagedFiles }
 

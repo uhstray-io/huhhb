@@ -59,12 +59,26 @@ function git(args: string[]): string {
 
 function gitWithToken(args: string[], token: string): string {
   const expectedOrigin = /^https:\/\/github\.com\/uhstray-io\/huhhb(?:\.git)?$/;
-  if (!expectedOrigin.test(git(['remote', 'get-url', 'origin'])) || !expectedOrigin.test(git(['remote', 'get-url', '--push', 'origin']))) fail('publisher origin is not approved');
-  const remoteOk = args[0] === 'fetch' ? args[2] === 'origin' : args[1] === 'origin';
-  if (['ls-remote', 'fetch', 'push'].includes(args[0]) && !remoteOk) fail('publisher remote target is not approved');
-  const ref = args[0] === 'ls-remote' ? args[2] : args[0] === 'fetch' ? args.at(-1)?.split(':').at(-1) : args[0] === 'push' ? args[2]?.split(':').at(-1) : undefined;
-  if (ref !== undefined && ref !== 'refs/heads/main' && !/^refs\/(?:heads\/automation\/upstream-[0-9a-f]{20}|remotes\/proposal\/[0-9a-f]{64})$/.test(ref)) fail('publisher reference target is not approved');
-  const env = { ...childEnv(), GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'http.extraheader', GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}` };
+  const fetchUrls = git(['remote', 'get-url', '--all', 'origin']).split(/\r?\n/).filter(Boolean);
+  const pushUrls = git(['remote', 'get-url', '--push', '--all', 'origin']).split(/\r?\n/).filter(Boolean);
+  if (fetchUrls.length !== 1 || pushUrls.length !== 1 || !expectedOrigin.test(fetchUrls[0]) || !expectedOrigin.test(pushUrls[0])) fail('publisher origin is not approved');
+  const remote = args[0] === 'push' ? pushUrls[0] : fetchUrls[0];
+  const remoteIndex = args[0] === 'ls-remote' || args[0] === 'push' ? 1 : args[0] === 'fetch' ? 2 : -1;
+  if (remoteIndex < 0 || args[remoteIndex] !== 'origin') fail('publisher remote target is not approved');
+  const validAutomationRef = (ref: string) => /^refs\/heads\/automation\/upstream-(?:[0-9a-f]{20}|[0-9a-f]{64}-base-(?:[0-9a-f]{40}|[0-9a-f]{64}))$/.test(ref);
+  const validLocalRef = (ref: string) => /^refs\/remotes\/proposal\/[0-9a-f]{64}$/.test(ref);
+  if (args[0] === 'ls-remote') {
+    const ref = args.at(-1) ?? '';
+    if (ref !== 'refs/heads/main' && !validAutomationRef(ref)) fail('publisher reference target is not approved');
+  } else if (args[0] === 'fetch') {
+    const refspec = (args.at(-1) ?? '').replace(/^\+/, '').split(':');
+    if (refspec.length !== 2 || !validAutomationRef(refspec[0]) || !validLocalRef(refspec[1])) fail('publisher reference target is not approved');
+  } else {
+    const refspec = (args.at(-1) ?? '').split(':');
+    if (refspec.length !== 2 || !isOid(refspec[0]) || !validAutomationRef(refspec[1])) fail('publisher reference target is not approved');
+  }
+  const authKey = `http.${remote}.extraheader`;
+  const env = { ...childEnv(), GIT_CONFIG_COUNT: '2', GIT_CONFIG_KEY_0: authKey, GIT_CONFIG_VALUE_0: `AUTHORIZATION: basic ${Buffer.from(`x-access-token:${token}`).toString('base64')}`, GIT_CONFIG_KEY_1: 'http.followRedirects', GIT_CONFIG_VALUE_1: 'false' };
   try { return execFileSync('git', args, { cwd: root, env, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
   catch { fail('repository request failed'); }
 }
@@ -481,16 +495,18 @@ export async function publish(proposalPath: string, patchPath: string): Promise<
     const body = reviewBody(proposal.base, index, names, revisions, paths, proposal.id);
 
     const marker = `huhhb-upstream-proposal:${proposal.id}`;
-    const branch = `automation/upstream-${proposal.id.slice(0, 20)}`;
+    const legacyBranch = `automation/upstream-${proposal.id.slice(0, 20)}`;
+    const baseBranch = `automation/upstream-${proposal.id}-base-${proposal.base}`;
     const gh = 'https://api.github.com';
     const repo = process.env.GITHUB_REPOSITORY;
     if (!repo || repo !== 'uhstray-io/huhhb') fail('publisher repository is not the trusted project');
-    const [owner] = repo.split('/');
-    const pullRequests = await listPullRequests(`${gh}/repos/${repo}/pulls?state=all&head=${encodeURIComponent(`${owner}:${branch}`)}&base=main`, githubToken, githubApi);
-    if (pullRequests.some((pr: any) => pr?.head?.ref !== branch || pr?.head?.repo?.full_name !== repo ||
+    const pullRequests = await listPullRequests(`${gh}/repos/${repo}/pulls?state=all&base=main`, githubToken, githubApi);
+    const isProposalBranch = (ref: unknown): ref is string => typeof ref === 'string' &&
+      (ref === legacyBranch || new RegExp(`^automation/upstream-${proposal.id}-base-(?:[0-9a-f]{40}|[0-9a-f]{64})$`).test(ref));
+    const matchingPullRequests = pullRequests.filter((pr: any) => isProposalBranch(pr?.head?.ref));
+    if (matchingPullRequests.some((pr: any) => pr?.head?.repo?.full_name !== repo ||
       pr?.base?.ref !== 'main' || pr?.base?.repo?.full_name !== repo)) fail('existing review identity is ambiguous');
-    const existingPrs = pullRequests;
-    if (existingPrs.length) return { status: 'existing-review' };
+    if (matchingPullRequests.length) return { status: 'existing-review' };
 
     const planeRoot = `${endpoint.origin}/api/v1/workspaces/${encodeURIComponent(workspace)}/projects/${encodeURIComponent(project)}`;
     const projectRecord = await planeApi(`${planeRoot}/`, planeToken);
@@ -504,12 +520,27 @@ export async function publish(proposalPath: string, patchPath: string): Promise<
     const issues = await listAll(workItems.toString(), planeToken, planeApi);
     if (issues.length > 1 || issues.some((item: any) => !checkedWorkItem(item, project, proposal.id))) fail('Plane work-item lookup is ambiguous');
     let issue = issues[0];
-    const remote = gitWithToken(['ls-remote', 'origin', `refs/heads/${branch}`], githubToken).split(/\s+/)[0];
+    let branch = baseBranch;
+    let remote = gitWithToken(['ls-remote', 'origin', `refs/heads/${branch}`], githubToken).split(/\s+/)[0];
     let commit = '';
     if (remote) {
       gitWithToken(['fetch', '--no-tags', 'origin', `+refs/heads/${branch}:refs/remotes/proposal/${proposal.id}`], githubToken);
       commit = git([`rev-parse`, `refs/remotes/proposal/${proposal.id}^{commit}`]);
       if (git(['rev-parse', `${commit}^{tree}`]) !== tree || git(['show', '-s', '--format=%P', commit]) !== proposal.base) fail('proposal branch exists with different review work');
+    }
+    if (!remote) {
+      const legacyRemote = gitWithToken(['ls-remote', 'origin', `refs/heads/${legacyBranch}`], githubToken).split(/\s+/)[0];
+      if (legacyRemote) {
+        gitWithToken(['fetch', '--no-tags', 'origin', `+refs/heads/${legacyBranch}:refs/remotes/proposal/${proposal.id}`], githubToken);
+        const legacyCommit = git([`rev-parse`, `refs/remotes/proposal/${proposal.id}^{commit}`]);
+        const legacyBase = git(['show', '-s', '--format=%P', legacyCommit]);
+        if (legacyBase === proposal.base) {
+          if (git(['rev-parse', `${legacyCommit}^{tree}`]) !== tree) fail('proposal branch exists with different review work');
+          branch = legacyBranch;
+          remote = legacyRemote;
+          commit = legacyCommit;
+        }
+      }
     }
     if (!remote) {
       const message = 'chore(hub): stage public upstream skill updates';

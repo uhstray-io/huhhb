@@ -200,6 +200,23 @@ test('proposal requires an explicit daily public opt-in before resolving any rep
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
+test('proposal staging preserves the opted-in retrieval field verbatim', () => {
+  const f = fixture('retrieval-spacing');
+  try {
+    const sourceRetrieval = '[daily]   retain the exact spacing';
+    const manifest = join(f.packageDir, 'manifest');
+    writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('[daily] offline test fixture', sourceRetrieval));
+    writeFileSync(join(f.work, 'skills/retrieval-spacing/support.txt'), 'changed public support file\n');
+    runGit(f.work, 'add', '.'); runGit(f.work, 'commit', '-qm', 'fixture opted-in update');
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
+    const result = JSON.parse(cli(f, 'propose'));
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.staged, ['retrieval-spacing']);
+    const stagedSource = readFileSync(manifest, 'utf8').split(/\r?\n/).find(line => line.startsWith('source|'))!;
+    assert.equal(stagedSource.split('|')[8], sourceRetrieval);
+  } finally { rmSync(f.base, { recursive: true, force: true }); }
+});
+
 test('complete subtree comparison detects helper bytes, executable mode, additions and removals', () => {
   const f=fixture();
   try {

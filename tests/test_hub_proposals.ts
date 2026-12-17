@@ -85,7 +85,7 @@ function fixture(name: string, options: { privateSource?: boolean; race?: boolea
   git(hub, 'add', '.'); git(hub, '-c', 'user.name=Fixture Author', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture hub');
 
   mkdirSync(shim, { recursive: true });
-  let shimBody = `#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst {appendFileSync,existsSync,readFileSync,writeFileSync}=require('node:fs');\nconst args=process.argv.slice(2);\nconst real=${JSON.stringify(realGit)};\nconst bare=${JSON.stringify(bare)};\nconst work=${JSON.stringify(work)};\nconst audit=${JSON.stringify(envAudit)};\nconst gitLog=${JSON.stringify(join(base, 'git-fetch.log'))};\nconst override=${JSON.stringify(join(base, 'origin-override'))};\nconst repo='https://github.com/fixture/demo';\nappendFileSync(audit,JSON.stringify([Boolean(process.env.GITHUB_TOKEN),Boolean(process.env.PLANE_API_TOKEN)])+'\\n');\nif(args.includes('ls-remote')&&args.includes('HEAD'))appendFileSync(gitLog,'head\\n');\nif(args.includes('fetch'))appendFileSync(gitLog,'fetch:'+args.at(-1)+'\\n');\nif(args[0]==='remote'&&args[1]==='get-url'){const urls=existsSync(override)?JSON.parse(readFileSync(override,'utf8')):{};const key=args[2]==='--push'?'push':'fetch';process.stdout.write((urls[key]||'https://github.com/uhstray-io/huhhb')+'\\n');process.exit(0);}\n`;
+  let shimBody = `#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst {appendFileSync,existsSync,readFileSync,writeFileSync}=require('node:fs');\nconst args=process.argv.slice(2);\nconst real=${JSON.stringify(realGit)};\nconst bare=${JSON.stringify(bare)};\nconst work=${JSON.stringify(work)};\nconst audit=${JSON.stringify(envAudit)};\nconst gitLog=${JSON.stringify(join(base, 'git-fetch.log'))};\nconst override=${JSON.stringify(join(base, 'origin-override'))};\nconst repo='https://github.com/fixture/demo';\nappendFileSync(audit,JSON.stringify({githubToken:Boolean(process.env.GITHUB_TOKEN),planeToken:Boolean(process.env.PLANE_API_TOKEN),gitConfigCount:Boolean(process.env.GIT_CONFIG_COUNT),gitConfigKey:Boolean(process.env.GIT_CONFIG_KEY_0),gitConfigValue:Boolean(process.env.GIT_CONFIG_VALUE_0),gitAuthorization:Boolean(process.env.GIT_CONFIG_VALUE_0&&/authorization:/i.test(process.env.GIT_CONFIG_VALUE_0)),scopedGitAuthorization:Boolean(process.env.GIT_CONFIG_KEY_0?.startsWith('http.https://github.com/uhstray-io/huhhb')&&process.env.GIT_CONFIG_KEY_0.endsWith('.extraheader'))})+'\\n');\nif(args.includes('ls-remote')&&args.includes('HEAD'))appendFileSync(gitLog,'head\\n');\nif(args.includes('fetch'))appendFileSync(gitLog,'fetch:'+args.at(-1)+'\\n');\nif(args[0]==='remote'&&args[1]==='get-url'){const urls=existsSync(override)?JSON.parse(readFileSync(override,'utf8')):{};const key=args.includes('--push')?'push':'fetch';const values=urls[key]||'https://github.com/uhstray-io/huhhb';for(const value of Array.isArray(values)?values:[values])process.stdout.write(value+'\\n');process.exit(0);}\n`;
   if (options.race) shimBody += `if(args.includes('fetch')&&/^[0-9a-f]{40}(?:[0-9a-f]{24})?$/.test(args.at(-1)))execFileSync(real,['-C',bare,'fetch','-q',work,'+refs/heads/main:refs/heads/main']);\n`;
   if (options.headMove) shimBody += `if(args.includes('ls-remote')&&args.includes('--symref'))execFileSync(real,['-C',bare,'fetch','-q',work,'+refs/heads/main:refs/heads/main']);\n`;
   shimBody += `const mapped=args.map(a=>a===repo?'file://'+bare:a);if(mapped.some(a=>/^https?:/.test(a)))process.exit(1);execFileSync(real,mapped,{stdio:'inherit'});\n`;
@@ -276,20 +276,22 @@ Fixture body.
     try {
       const module = await import(`../scripts/hub/propose-updates.ts?offline=${Date.now()}`);
       let item: { id: string; sequence_id: number; external_id: string; external_source: string } | null = null;
-      let failPullRequest = true;
+      let failPullRequestAttempts = 2;
       let openPullRequest = false;
       let labelPageCalls = 0;
-      const branchName = (id: string) => `automation/upstream-${id.slice(0, 20)}`;
+      const baseBranchName = (value: { id: string; base: string }) => `automation/upstream-${value.id}-base-${value.base}`;
+      let openBranch = baseBranchName(proposal);
       const transport = mockFetch(async (url, init) => {
         const parsed = new URL(url);
         const headers = new Headers(init.headers);
         if (url.startsWith('https://api.github.com/')) {
           assert.equal(headers.get('authorization'), 'Bearer fixture-github-token');
           assert.equal(headers.has('x-api-key'), false);
-          if (parsed.pathname.endsWith('/pulls') && init.method !== 'POST') return jsonResponse(openPullRequest ? [{ head: { ref: branchName(proposal.id), repo: { full_name: 'uhstray-io/huhhb' } }, base: { ref: 'main', repo: { full_name: 'uhstray-io/huhhb' } }, body: 'Reviewer edited this text.' }] : []);
+          if (parsed.pathname.endsWith('/pulls') && init.method !== 'POST') return jsonResponse(openPullRequest ? [{ state: 'open', title: 'Reviewer changed the title.', head: { ref: openBranch, repo: { full_name: 'uhstray-io/huhhb' } }, base: { ref: 'main', repo: { full_name: 'uhstray-io/huhhb' } }, body: 'Reviewer replaced the entire body without the proposal marker.' }] : []);
           if (parsed.pathname.endsWith('/pulls') && init.method === 'POST') {
-            if (failPullRequest) { failPullRequest = false; return jsonResponse({ detail: 'fixture failure' }, 500); }
+            if (failPullRequestAttempts > 0) { failPullRequestAttempts--; return jsonResponse({ detail: 'fixture failure' }, 500); }
             openPullRequest = true;
+            openBranch = JSON.parse(String(init.body)).head;
             return jsonResponse({ html_url: 'https://github.com/uhstray-io/huhhb/pull/90001' }, 201);
           }
           throw new Error('unexpected mocked GitHub request');
@@ -344,10 +346,32 @@ Fixture body.
       assert.ok(calls.some(call => new URL(call.url).pathname.endsWith('/projects/fixture-project/') && call.init.method === undefined));
       assert.ok(calls.filter(call => call.url.includes('/work-items/')).some(call => new URL(call.url).searchParams.get('cursor') === 'work-items:page-2'));
       assert.ok(calls.filter(call => call.url.includes('/labels/')).some(call => new URL(call.url).searchParams.get('cursor') === 'labels:page-2'));
-      const branch = `automation/upstream-${proposal.id.slice(0, 20)}`;
-      assert.equal(execFileSync(realGit, ['--git-dir', hubOrigin, 'show', `refs/heads/${branch}:packages/demo/skills/demo/new-support.txt`], { env: fixtureEnv, encoding: 'utf8' }), 'new support data\n');
+      const branchA = baseBranchName(proposal);
+      assert.equal(execFileSync(realGit, ['--git-dir', hubOrigin, 'show', `refs/heads/${branchA}:packages/demo/skills/demo/new-support.txt`], { env: fixtureEnv, encoding: 'utf8' }), 'new support data\n');
+      const branchACommit = execFileSync(realGit, ['--git-dir', hubOrigin, 'rev-parse', `refs/heads/${branchA}`], { env: fixtureEnv, encoding: 'utf8' }).trim();
+      const secondFailedAttemptCalls = calls.length;
+      await assert.rejects(() => module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch')), /operation failed/);
+      const secondFailureRequests = calls.slice(secondFailedAttemptCalls);
+      assert.equal(secondFailureRequests.filter(call => call.url.endsWith('/work-items/') && call.init.method === 'POST').length, 0);
+      assert.equal(secondFailureRequests.filter(call => call.url.endsWith('/pulls') && call.init.method === 'POST').length, 1);
+      assert.equal(execFileSync(realGit, ['--git-dir', hubOrigin, 'rev-parse', `refs/heads/${branchA}`], { env: fixtureEnv, encoding: 'utf8' }).trim(), branchACommit);
+      writeFileSync(join(publisherHub, 'docs-base-advance.txt'), 'unrelated trusted base change\n');
+      git(publisherHub, 'add', 'docs-base-advance.txt');
+      git(publisherHub, '-c', 'user.name=Fixture Author', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'advance trusted main after failed pull request fixture');
+      execFileSync(realGit, ['-C', hubOrigin, 'fetch', '-q', publisherHub, '+refs/heads/main:refs/heads/main'], { env: fixtureEnv });
+      const nextBase = git(publisherHub, 'rev-parse', 'HEAD');
+      const prepareHub = join(f.base, 'prepare-next-base');
+      execFileSync(realGit, ['clone', '-q', hubOrigin, prepareHub], { env: fixtureEnv });
+      const outputNext = join(f.base, 'proposal-next-base');
+      const preparedNext = cli({ ...f, hub: prepareHub }, 'prepare', [outputNext], { HUB_UPDATES_ENABLED: 'true' });
+      assert.equal(preparedNext.status, 0, preparedNext.stderr);
+      const proposalNext = JSON.parse(readFileSync(join(outputNext, 'proposal.json'), 'utf8'));
+      assert.equal(proposalNext.id, proposal.id);
+      assert.equal(proposalNext.base, nextBase);
+      process.env.GITHUB_SHA = nextBase;
+      process.env.EXPECTED_PATCH_SHA256 = proposalNext.patchSha256;
       const retryCallsStart = calls.length;
-      const opened = await module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch'));
+      const opened = await module.publish(join(outputNext, 'proposal.json'), join(outputNext, 'proposal.patch'));
       assert.deepEqual(opened, { status: 'review-opened' });
       const retryCalls = calls.slice(retryCallsStart);
       assert.equal(retryCalls.filter(call => call.url.endsWith('/work-items/') && call.init.method === 'POST').length, 0);
@@ -359,7 +383,7 @@ Fixture body.
       assert.equal(prBody.base, 'main');
       assert.ok(prBody.body.length <= 16_000);
       assert.match(prBody.body, /MIT/);
-      assert.match(prBody.body, new RegExp(`<code>${f.pinned}</code> &rarr; <code>${proposal.revisions.demo}</code>`));
+      assert.match(prBody.body, new RegExp(`<code>${f.pinned}</code> &rarr; <code>${proposalNext.revisions.demo}</code>`));
       assert.match(prBody.body, /licenses\/NOTICE/);
       assert.match(prBody.body, /licenses\/selected\/NOTICE\.md/);
       assert.match(prBody.body, /Status codes: A = added, M = modified, D = deleted, T = type change/);
@@ -381,15 +405,37 @@ Fixture body.
       assert.match(prBody.body, /\\u\{200b\}/);
       assert.match(prBody.body, /\\u\{202e\}/);
       assert.equal(git(publisherHub, 'status', '--porcelain'), '');
+      const branch = baseBranchName(proposalNext);
+      assert.notEqual(branch, branchA);
+      assert.equal(execFileSync(realGit, ['--git-dir', hubOrigin, 'show', `refs/heads/${branchA}:packages/demo/skills/demo/new-support.txt`], { env: fixtureEnv, encoding: 'utf8' }), 'new support data\n');
       assert.equal(execFileSync(realGit, ['--git-dir', hubOrigin, 'show', `refs/heads/${branch}:packages/demo/skills/demo/new-support.txt`], { env: fixtureEnv, encoding: 'utf8' }), 'new support data\n');
 
       const existingStart = calls.length;
-      const retry = await module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch'));
+      const retry = await module.publish(join(outputNext, 'proposal.json'), join(outputNext, 'proposal.patch'));
       assert.deepEqual(retry, { status: 'existing-review' });
       const existingCalls = calls.slice(existingStart);
       assert.equal(existingCalls.length, 1);
       assert.match(JSON.stringify(existingCalls[0]), /pulls\?/);
       assert.equal(JSON.parse(String(prWrite.init.body)).body, prBody.body);
+
+      writeFileSync(join(publisherHub, 'docs-base-advance-again.txt'), 'second unrelated trusted base change\n');
+      git(publisherHub, 'add', 'docs-base-advance-again.txt');
+      git(publisherHub, '-c', 'user.name=Fixture Author', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'advance trusted main again for earlier review fixture');
+      execFileSync(realGit, ['-C', hubOrigin, 'fetch', '-q', publisherHub, '+refs/heads/main:refs/heads/main'], { env: fixtureEnv });
+      const laterBase = git(publisherHub, 'rev-parse', 'HEAD');
+      const laterProposalPath = join(f.base, 'proposal-later-base.json');
+      writeFileSync(laterProposalPath, JSON.stringify({ ...proposalNext, base: laterBase }));
+      process.env.GITHUB_SHA = laterBase;
+      const crossBaseStart = calls.length;
+      const reusedEarlierReview = await module.publish(laterProposalPath, join(outputNext, 'proposal.patch'));
+      assert.deepEqual(reusedEarlierReview, { status: 'existing-review' });
+      const crossBaseCalls = calls.slice(crossBaseStart);
+      assert.equal(crossBaseCalls.length, 1);
+      assert.match(JSON.stringify(crossBaseCalls[0]), /pulls\?/);
+      assert.equal(openBranch, branch);
+      assert.equal(execFileSync(realGit, ['--git-dir', hubOrigin, 'show', `refs/heads/${branch}:packages/demo/skills/demo/new-support.txt`], { env: fixtureEnv, encoding: 'utf8' }), 'new support data\n');
+      const authAudit = readFileSync(f.envAudit, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
+      assert.ok(authAudit.some((row: any) => row.gitAuthorization && row.scopedGitAuthorization));
       } finally { transport.restore(); }
     } finally { for (const key of Object.keys(process.env)) if (!(key in previous)) delete process.env[key]; Object.assign(process.env, previous); }
   } finally { rmSync(f.base, { recursive: true, force: true }); }
@@ -449,7 +495,8 @@ test('private read requires complete private selections and emits only a generic
     assert.equal(result.status, 0, result.stderr);
     assert.equal(result.stdout.trim(), '::notice::Private source changes need maintainer review.');
     assert.doesNotMatch(result.stdout + result.stderr, /dummy-private-change-marker|Fixture Author|[0-9a-f]{40}/);
-    assert.ok(readFileSync(f.envAudit, 'utf8').split('\n').filter(Boolean).every(row => row === '[false,false]'));
+    const audit = readFileSync(f.envAudit, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
+    assert.ok(audit.every((row: any) => Object.values(row).every(value => value === false)));
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
@@ -460,10 +507,16 @@ test('missing publisher credentials fail before any service transport is invoked
     const proposalPath = join(f.base, 'proposal.json');
     writeFileSync(proposalPath, JSON.stringify({ status: 'prepared' }));
     const transport = mockFetch(async () => { throw new Error('fetch must not run'); });
+    const priorPlaneToken = process.env.PLANE_API_TOKEN;
+    delete process.env.PLANE_API_TOKEN;
     try {
       await assert.rejects(() => module.publish(proposalPath, join(f.base, 'patch')), /operation failed/);
       assert.equal(transport.calls.length, 0);
-    } finally { transport.restore(); }
+    } finally {
+      transport.restore();
+      if (priorPlaneToken === undefined) delete process.env.PLANE_API_TOKEN;
+      else process.env.PLANE_API_TOKEN = priorPlaneToken;
+    }
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
@@ -491,8 +544,8 @@ test('publisher rejects hostile patch paths before any mocked external service c
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
-test('publisher rejects unapproved fetch and push origins before passing a token or calling services', async () => {
-  for (const key of ['FIXTURE_FETCH_ORIGIN', 'FIXTURE_PUSH_ORIGIN']) {
+test('publisher rejects unapproved fetch and push destinations before passing a token or calling services', async () => {
+  for (const key of ['FIXTURE_FETCH_ORIGIN', 'FIXTURE_PUSH_ORIGIN', 'FIXTURE_PUSH_EXTRA_URL']) {
     const f = fixture(`origin-${key.toLowerCase()}`);
     try {
       const publisherHub = join(f.base, 'publisher-hub');
@@ -514,9 +567,12 @@ test('publisher rejects unapproved fetch and push origins before passing a token
         EXPECTED_PATCH_SHA256: proposal.patchSha256, GITHUB_REPOSITORY: 'uhstray-io/huhhb', GITHUB_REF: 'refs/heads/main', GITHUB_SHA: base,
         PATH: `${f.shim}:${process.env.PATH}`,
       });
+      const approved = 'https://github.com/uhstray-io/huhhb';
       writeFileSync(join(f.base, 'origin-override'), JSON.stringify(key === 'FIXTURE_FETCH_ORIGIN'
         ? { fetch: 'https://attacker.example/repository' }
-        : { push: 'https://attacker.example/repository' }));
+        : key === 'FIXTURE_PUSH_EXTRA_URL'
+          ? { push: [approved, 'https://attacker.example/repository'] }
+          : { push: 'https://attacker.example/repository' }));
       try {
         const module = await import(`../scripts/hub/propose-updates.ts?origin=${key}-${Date.now()}`);
         const transport = mockFetch(async () => { throw new Error('fetch must not run'); });
@@ -524,10 +580,70 @@ test('publisher rejects unapproved fetch and push origins before passing a token
           await assert.rejects(() => module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch')), /operation failed/);
           assert.equal(transport.calls.length, 0);
         } finally { transport.restore(); }
-        assert.ok(readFileSync(f.envAudit, 'utf8').split('\n').filter(Boolean).every(row => row === '[false,false]'));
+        const audit = readFileSync(f.envAudit, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line));
+        assert.ok(audit.every((row: any) => Object.values(row).every(value => value === false)));
       } finally { for (const envKey of Object.keys(process.env)) if (!(envKey in previous)) delete process.env[envKey]; Object.assign(process.env, previous); }
     } finally { rmSync(f.base, { recursive: true, force: true }); }
   }
+});
+
+test('publisher reuses an edited review on the original proposal branch after the base advances', async () => {
+  const f = fixture('legacy-review');
+  const publisherHub = join(f.base, 'publisher-hub');
+  const hubOrigin = join(f.base, 'hub-origin.git');
+  try {
+    advance(f, 'skills/demo/support.txt', 'support version two\n');
+    cpSync(f.hub, publisherHub, { recursive: true });
+    execFileSync(realGit, ['clone', '-q', '--bare', f.hub, hubOrigin], { env: fixtureEnv });
+    git(publisherHub, 'remote', 'add', 'origin', hubOrigin);
+    const output = join(f.base, 'proposal');
+    const prepared = cli(f, 'prepare', [output], { HUB_UPDATES_ENABLED: 'true' });
+    assert.equal(prepared.status, 0, prepared.stderr);
+    const proposal = JSON.parse(readFileSync(join(output, 'proposal.json'), 'utf8'));
+    const patchPath = join(output, 'proposal.patch');
+    const index = join(f.base, 'proposal.index');
+    const indexEnv = { ...fixtureEnv, GIT_INDEX_FILE: index };
+    execFileSync(realGit, ['read-tree', proposal.base], { cwd: publisherHub, env: indexEnv });
+    execFileSync(realGit, ['apply', '--cached', '--binary', patchPath], { cwd: publisherHub, env: indexEnv });
+    const tree = execFileSync(realGit, ['write-tree'], { cwd: publisherHub, env: indexEnv, encoding: 'utf8' }).trim();
+    const branch = `automation/upstream-${proposal.id.slice(0, 20)}`;
+    const commit = execFileSync(realGit, ['-c', 'user.name=Fixture Author', '-c', 'user.email=fixture@example.invalid', 'commit-tree', tree, '-p', proposal.base, '-m', 'fixture legacy proposal'], { cwd: publisherHub, env: fixtureEnv, encoding: 'utf8' }).trim();
+    execFileSync(realGit, ['-C', hubOrigin, 'fetch', '-q', publisherHub, `${commit}:refs/heads/${branch}`], { env: fixtureEnv });
+    writeFileSync(join(publisherHub, 'base-advance.txt'), 'unrelated trusted main change\n');
+    git(publisherHub, 'add', 'base-advance.txt');
+    git(publisherHub, '-c', 'user.name=Fixture Author', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'advance trusted main');
+    execFileSync(realGit, ['-C', hubOrigin, 'fetch', '-q', publisherHub, '+refs/heads/main:refs/heads/main'], { env: fixtureEnv });
+    const base = git(publisherHub, 'rev-parse', 'HEAD');
+    const nextProposalPath = join(f.base, 'proposal-next-base.json');
+    writeFileSync(nextProposalPath, JSON.stringify({ ...proposal, base }));
+    const prior = { ...process.env };
+    Object.assign(process.env, {
+      HUB_ROOT: publisherHub, GITHUB_TOKEN: 'fixture-github-token', PLANE_API_TOKEN: 'fixture-plane-token',
+      PLANE_API_URL: 'https://plane.example.invalid', PLANE_API_ALLOWED_ORIGIN: 'https://plane.example.invalid',
+      PLANE_WORKSPACE_SLUG: 'fixture-workspace', PLANE_PROJECT_ID: 'fixture-project', PLANE_PROJECT_KEY: 'HUHHB',
+      EXPECTED_PATCH_SHA256: proposal.patchSha256, GITHUB_REPOSITORY: 'uhstray-io/huhhb', GITHUB_REF: 'refs/heads/main', GITHUB_SHA: base,
+      PATH: `${f.shim}:${process.env.PATH}`,
+    });
+    const module = await import(`../scripts/hub/propose-updates.ts?legacy=${Date.now()}`);
+    const transport = mockFetch(async (url, init) => {
+      const parsed = new URL(url);
+      assert.equal(parsed.origin, 'https://api.github.com');
+      assert.equal(parsed.pathname, '/repos/uhstray-io/huhhb/pulls');
+      assert.equal(parsed.searchParams.get('state'), 'all');
+      assert.equal(parsed.searchParams.get('base'), 'main');
+      assert.equal(new Headers(init.headers).get('authorization'), 'Bearer fixture-github-token');
+      return jsonResponse([{ state: 'open', title: 'A fully edited reviewer title.', head: { ref: branch, repo: { full_name: 'uhstray-io/huhhb' } }, base: { ref: 'main', repo: { full_name: 'uhstray-io/huhhb' } }, body: 'A fully replaced reviewer body without the proposal marker.' }]);
+    });
+    try {
+      const result = await module.publish(nextProposalPath, patchPath);
+      assert.deepEqual(result, { status: 'existing-review' });
+      assert.equal(transport.calls.length, 1);
+    } finally {
+      transport.restore();
+      for (const key of Object.keys(process.env)) if (!(key in prior)) delete process.env[key];
+      Object.assign(process.env, prior);
+    }
+  } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
 test('workflow triggers are inert and protected by exact repository and main-ref guards', () => {

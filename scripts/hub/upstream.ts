@@ -506,7 +506,7 @@ function managedExisting(s:Source):Set<string> {
     .map(line=>line.split('|')[2])
     .filter(p=>p.startsWith(`skills/${s.id}/`) || p==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(p)));
 }
-function stage(items: Selection[], sources: Source[], temp: string, resolved?: Map<string, { commit: string; bare: string; moved?: boolean }>, inspected?: any[]): {staged:string[]; disclosures?:{skill:string;before:string|null;after:string|null}[]} {
+function stage(items: Selection[], sources: Source[], temp: string, resolved?: Map<string, { commit: string; bare: string; moved?: boolean }>, inspected?: any[], preserveRetrieval = false): {staged:string[]; disclosures?:{skill:string;before:string|null;after:string|null}[]} {
   validateSelection(items);
   const moved = validateSourceIdentities(items, sources);
   const repos = resolved ?? resolveRepos(items.filter(item => !moved.has(item.skill)), temp, items);
@@ -581,8 +581,8 @@ function stage(items: Selection[], sources: Source[], temp: string, resolved?: M
     const repoUrl = item.repository.replace(/\.git$/,'');
     const managed=(rel:string)=>rel.startsWith(`skills/${id}/`) || rel==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(rel);
     const retainedRows = existingRows.filter(line => !line.startsWith(`package|${id}|`) && !line.startsWith(`source|${id}|`) && !managed(line.split('|')[2]) && !all.some(f=>line.split('|')[2]===f.dest));
-    const retrieval=source?.retrieval.replace(/^\[daily\]\s*/, '') ?? 'Retrieve selected upstream files at the pinned commit';
-    const rows = [`package|${id}|${version}|${dep}|${summary}`, `source|${id}|third-party|${repoUrl}|${item.directory}|${repo}|${author}|${licenseId}|[daily] ${retrieval}`, ...retainedRows];
+    const retrieval=preserveRetrieval && source ? source.retrieval : `[daily] ${source?.retrieval.replace(/^\[daily\]\s*/, '') ?? 'Retrieve selected upstream files at the pinned commit'}`;
+    const rows = [`package|${id}|${version}|${dep}|${summary}`, `source|${id}|third-party|${repoUrl}|${item.directory}|${repo}|${author}|${licenseId}|${retrieval}`, ...retainedRows];
     for (const file of all) rows.push(`${file.kind}|${id}|${file.dest}|${file.description}`);
     const staged=join(work,id); mkdirSync(staged,{recursive:true});
     const replacements=new Set(all.map(f=>f.dest));
@@ -644,7 +644,7 @@ function propose(items: Selection[], sources: Source[], temp: string): { ok: boo
   if (!changed.length) return { ok: true, findings, staged: [] };
   const names = new Set(changed.map(item => item.skill));
   const changedItems = items.filter(item => names.has(item.skill));
-  const staged = stage(changedItems, sources, temp, repos, changed);
+  const staged = stage(changedItems, sources, temp, repos, changed, true);
   return { ok: true, findings, ...staged };
 }
 function bump(v: string, changed: boolean): string { if (!/^\d+\.\d+\.\d+$/.test(v)) fail('invalid package version'); if (!changed) return v; const [a,b,c]=v.split('.').map(Number); return `${a}.${b}.${c+1}`; }

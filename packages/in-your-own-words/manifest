@@ -1,0 +1,5 @@
+package|in-your-own-words|0.1.0|-|Restate the user's goal and problem in plain language.
+source|in-your-own-words|third-party|https://github.com/backnotprop/pstack|skills/in-your-own-words|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|in-your-own-words|skills/in-your-own-words/SKILL.md|"Restate in your own words what you think the user's goals are and what problem they're trying to solve. Use for /in-your-own-words."
+asset|in-your-own-words|skills/in-your-own-words/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|in-your-own-words|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

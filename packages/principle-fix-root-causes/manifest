@@ -1,0 +1,5 @@
+package|principle-fix-root-causes|0.1.0|-|Trace symptoms to their first cause before adding a fix.
+source|principle-fix-root-causes|third-party|https://github.com/backnotprop/pstack|skills/principle-fix-root-causes|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-fix-root-causes|skills/principle-fix-root-causes/SKILL.md|"Apply when debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate."
+asset|principle-fix-root-causes|skills/principle-fix-root-causes/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-fix-root-causes|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

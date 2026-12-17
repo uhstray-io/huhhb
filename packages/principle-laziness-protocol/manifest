@@ -1,0 +1,5 @@
+package|principle-laziness-protocol|0.1.0|-|Make the smallest complete change and prefer deletion to new structure.
+source|principle-laziness-protocol|third-party|https://github.com/backnotprop/pstack|skills/principle-laziness-protocol|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-laziness-protocol|skills/principle-laziness-protocol/SKILL.md|"Apply when refactoring, evaluating diff size, or tempted to add abstractions, layers, or signal threading. Bias toward deletion and the smallest change that solves the problem."
+asset|principle-laziness-protocol|skills/principle-laziness-protocol/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-laziness-protocol|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

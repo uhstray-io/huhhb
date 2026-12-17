@@ -1,0 +1,5 @@
+package|find-skills|0.1.0|-|Find skills and, when requested, install them using the separate npx skills CLI
+source|find-skills|third-party|https://github.com/vercel-labs/skills|skills/find-skills|97dc068369c333513f644050f39315cb745d73d4|Vercel, Inc.|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|find-skills|skills/find-skills/SKILL.md|Helps users discover skills and use npx skills to install them when requested. No hooks
+asset|find-skills|licenses/LICENSE|Upstream file
+asset|find-skills|licenses/ThirdPartyNoticeText.txt|Third-party notices for the external Skills CLI

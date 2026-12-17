@@ -1,0 +1,14 @@
+package|reverse-engineer-anything|0.1.0|-|Instructions for target analysis with the separate REA MCP server or CLI. The skill does not install or register those runtimes
+source|reverse-engineer-anything|third-party|https://github.com/morluto/rea|.agents/skills/reverse-engineer-anything|f99327f5d4e18da5cd0b9060d7fd838f46f9f83f|morluto|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|reverse-engineer-anything|skills/reverse-engineer-anything/SKILL.md|Instructions for target analysis using the separate REA MCP server or CLI. This skill does not install or register those runtimes. No hooks
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/android-applications.md|Android application analysis guide
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/connection-and-recovery.md|REA server connection and recovery guide
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/desktop-build.md|Desktop application environment build guide
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/environments.md|Agent environment capture and build guide
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/evidence-workflows.md|Evidence retention and inspection guide
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/javascript-applications.md|JavaScript application analysis guide
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/native-and-artifacts.md|Native and packaged artifact analysis guide
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/runtime-observation.md|Runtime observation and recovery guide
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/vb6-native-ocx.md|VB6 native OCX analysis guide
+asset|reverse-engineer-anything|licenses/LICENSE|Upstream file
+asset|reverse-engineer-anything|licenses/THIRD_PARTY_NOTICES.md|Upstream file

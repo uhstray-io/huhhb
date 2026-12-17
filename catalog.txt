@@ -1,6 +1,19 @@
+package|animation-vocabulary|0.1.0|-|Name web motion effects from descriptions
+source|animation-vocabulary|third-party|https://github.com/emilkowalski/skills|skills/animation-vocabulary|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|animation-vocabulary|skills/animation-vocabulary/SKILL.md|Name web motion effects from user descriptions. No hooks|223da1a4a53b65ee3ef4d070ee733c807a00040c35708f3e0252fdf2f5cfad64
+asset|animation-vocabulary|licenses/LICENSE|Upstream file|4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b
+package|choreograph|0.1.0|-|Coordinate related animations with the included choreography recipes
+source|choreograph|third-party|https://github.com/emilkowalski/skills|skills/choreograph|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+asset|choreograph|skills/choreograph/RECIPES.md|Copy-ready patterns referenced by the choreography skill|c256ff760f42d905b19f97becd2c0caaf40a95b41b49770c973281374c9600cf
+skill|choreograph|skills/choreograph/SKILL.md|Coordinate related animations with the included recipes. No hooks|3e59090b754b2782e4a12d1f592f972b631d2c7718934e9b5ae27bb3a0276072
+asset|choreograph|licenses/LICENSE|Upstream file|4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b
 package|discovering-context|0.1.3|-|Map dependencies and split a goal into decisions
 source|discovering-context|first-party|https://github.com/uhstray-io/huhhb|packages/discovering-context|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|discovering-context|skills/discovering-context/SKILL.md|Map dependencies and split a goal into decisions|91855666daed5fff4c290d4825c9680d7200a9787fc0c0dc5a776b8dabd180dc
+package|emil-design-eng|0.1.0|choreograph|Apply design engineering guidance to UI polish and component details, with choreograph recipes for coordinated motion
+source|emil-design-eng|third-party|https://github.com/emilkowalski/skills|skills/emil-design-eng|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|emil-design-eng|skills/emil-design-eng/SKILL.md|Apply design engineering guidance to UI polish and component details. No hooks|4227d85116f3aedbfaf59bead116ce21dbb7071d5134551ae8cca5dc2a52c6a8
+asset|emil-design-eng|licenses/LICENSE|Upstream file|4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b
 package|evaluate-tests|0.1.2|-|Assess repository testing, coverage and promotion checks
 source|evaluate-tests|first-party|https://github.com/uhstray-io/huhhb|packages/evaluate-tests|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|evaluate-tests|skills/evaluate-tests/SKILL.md|Assess repository testing, coverage and promotion checks|791164c05e54111b411830cce230d79765d105f781395f196e73369614c3f614
@@ -50,6 +63,15 @@ package|explaining-plans|0.1.3|-|Add rationale and diagrams to plans
 source|explaining-plans|first-party|https://github.com/uhstray-io/huhhb|packages/explaining-plans|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|explaining-plans|skills/explaining-plans/SKILL.md|Add rationale and diagrams to plans|4bedf7b70d8a2d395292ab387172b144e753789011b63a0801915c413d495233
 asset|explaining-plans|skills/explaining-plans/principles.md|Reference for explaining-plans (principles.md)|5bcecec32a0987ae189b41504d50a3fcdbd3a6020fd1ccb7b15a93901b5a532b
+package|find-animation-opportunities|0.1.0|choreograph|Identify restrained animation opportunities in a UI, with choreograph recipes for coordinated motion
+source|find-animation-opportunities|third-party|https://github.com/emilkowalski/skills|skills/find-animation-opportunities|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|find-animation-opportunities|skills/find-animation-opportunities/SKILL.md|Find restrained motion opportunities in a UI and propose exact values. No hooks|ad03701cf21e0400f6f207ba30e4deed5258a77fb5f649e41bded6efdcdad3d4
+asset|find-animation-opportunities|licenses/LICENSE|Upstream file|4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b
+package|find-skills|0.1.0|-|Find skills and, when requested, install them using the separate npx skills CLI
+source|find-skills|third-party|https://github.com/vercel-labs/skills|skills/find-skills|97dc068369c333513f644050f39315cb745d73d4|Vercel, Inc.|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|find-skills|skills/find-skills/SKILL.md|Helps users discover skills and use npx skills to install them when requested. No hooks|602c4d6e1598330ed4bb24324d9b3cbadc022bbf4accdb24bd3f6cfcc5d59bf0
+asset|find-skills|licenses/LICENSE|Upstream file|661142e53c313d2bb5e1b055f5c0a39001450ff1b5e27b89dc4bc7de9a6352ca
+asset|find-skills|licenses/ThirdPartyNoticeText.txt|Third-party notices for the external Skills CLI|7b3a17c3c182753c842c4c8f9da46f902aa365e7d6b6cf277dcebbb9673d935c
 package|fix-memory|0.1.2|-|Move misplaced memory records to the appropriate store
 source|fix-memory|first-party|https://github.com/uhstray-io/huhhb|packages/fix-memory|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|fix-memory|skills/fix-memory/SKILL.md|Move misplaced memory records to the appropriate store|3a84bef109d19c099384cc0810393989ff7b4e6d658d03ee6f8223fc7f1ab310
@@ -82,6 +104,12 @@ package|humanizer|0.1.0|-|Edit prose to preserve the voice of its author
 source|humanizer|third-party|https://github.com/blader/humanizer|.|a32f24407364c74c812b43c15926d638bee1e072|Siqi Chen|MIT|Retrieve the listed upstream files at this revision and include the root license
 asset|humanizer|licenses/LICENSE|MIT license from Siqi Chen|4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96
 skill|humanizer|skills/humanizer/SKILL.md|Edit prose to preserve the voice of its author|3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc
+package|improve-animations|0.1.0|choreograph,review-animations|Audit motion and prepare plans. The execute variant may dispatch an executor in a worktree. Related motion and review guidance comes from its dependencies
+source|improve-animations|third-party|https://github.com/emilkowalski/skills|skills/improve-animations|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+asset|improve-animations|skills/improve-animations/AUDIT.md|Audit worksheet for motion findings|90312d201cd8ce7dc8add4147570cd47cdb6c901e9980951d9f7b4851b738524
+asset|improve-animations|skills/improve-animations/PLAN-TEMPLATE.md|Template for self-contained implementation plans|971f98370af32932e93fac489e0b7a504dc7a95b82280c70c8327d7108485fbf
+skill|improve-animations|skills/improve-animations/SKILL.md|Audit motion and prepare implementation plans. The execute variant can dispatch an executor in an isolated worktree. No hooks|d85710d9046371d32fe11f7694ddea7f28d3af92bccf50dd0bb13f11626befb4
+asset|improve-animations|licenses/LICENSE|Upstream MIT license|4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b
 package|markdown-to-pdf|0.1.2|-|Render Markdown with uv and WeasyPrint
 source|markdown-to-pdf|first-party|https://github.com/uhstray-io/huhhb|packages/markdown-to-pdf|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|markdown-to-pdf|skills/markdown-to-pdf/SKILL.md|Render Markdown with uv and WeasyPrint|7280bb10e158fbee3478add1a3d3ad88d91f90b56a0e384fc4082339931cca89
@@ -95,6 +123,10 @@ asset|memory-setup|skills/memory-setup/reference.md|Reference for memory-setup (
 package|onboarding|0.1.2|-|Guide Codex and Claude Code setup and configuration
 source|onboarding|first-party|https://github.com/uhstray-io/huhhb|packages/onboarding|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|onboarding|skills/onboarding/SKILL.md|Guide Codex and Claude Code setup and configuration|292b1b3acec8374e7b28e49013fdb1698cfbf4ab769ea4e798bd51a5dc9a9e36
+package|pick-ui-library|0.1.0|-|Recommend UI component libraries for frontend tasks
+source|pick-ui-library|third-party|https://github.com/emilkowalski/skills|skills/pick-ui-library|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|pick-ui-library|skills/pick-ui-library/SKILL.md|Recommend a suitable library for frontend UI tasks. No hooks|6a563113a951c2b06a2c67065070abab88e5ddc75ee1b44b75dec525c31308fc
+asset|pick-ui-library|licenses/LICENSE|Upstream file|4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b
 package|plane-work-tracking|0.1.5|-|Coordinate Plane work items with repository sessions
 source|plane-work-tracking|first-party|https://github.com/uhstray-io/huhhb|packages/plane-work-tracking|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 asset|plane-work-tracking|skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)|70ffc528dcd33712c9c265d0ce1cf7c7031ba4fab2999084c2a1cc3d73136743
@@ -134,6 +166,25 @@ config|repo-memory|hooks/package.json|Load the journal processor as an ES module
 asset|repo-memory|templates/pre-commit|Optional Git hook template, inactive until manually enabled|5e8c4f7e5cd5849c46155cd2c4127ffe97b70ee3c6c4e274f15526bf89ec6e7e
 asset|repo-memory|templates/post-commit|Optional Git hook template, inactive until manually enabled|08309fe31b231c972402d8c60d8be5d63c9f23f9cf75f2ad89007148f4b5aa1c
 asset|repo-memory|templates/repo-memory-adr-check.sh|Optional Git hook template, inactive until manually enabled|55427a757423d64ce72c61bdaa6d098cba316ea6be1954a9df4ec33be6c92f45
+package|reverse-engineer-anything|0.1.0|-|Instructions for target analysis with the separate REA MCP server or CLI. The skill does not install or register those runtimes
+source|reverse-engineer-anything|third-party|https://github.com/morluto/rea|.agents/skills/reverse-engineer-anything|f99327f5d4e18da5cd0b9060d7fd838f46f9f83f|morluto|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|reverse-engineer-anything|skills/reverse-engineer-anything/SKILL.md|Instructions for target analysis using the separate REA MCP server or CLI. This skill does not install or register those runtimes. No hooks|f02862acdf1f12422c69c816dc72b7ac81f43ed9072d653da9b6726b5e7138e8
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/android-applications.md|Android application analysis guide|faa7f9a4030e2398d3f0588acab7c9b32ae3d51c3f8c9c3a0df74b243530f4a7
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/connection-and-recovery.md|REA server connection and recovery guide|177364ebaa937be7831f0755df89d55b4abb3d3f6e616faca919b3e67006f7d3
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/desktop-build.md|Desktop application environment build guide|cebc42b6e07a55d6b66bf245f5910802a339f28476768f3e783fe4326c97a0e3
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/environments.md|Agent environment capture and build guide|6743d75ca06653199b5e6263f9a3d6c7ffd5b4fd7f89b5c352b81f4c44cd3d17
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/evidence-workflows.md|Evidence retention and inspection guide|6118773da6bd101abaac3e96f6ecc427ef7887657039fbe68551a0f3a17158c3
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/javascript-applications.md|JavaScript application analysis guide|46e1ec451bb7d1a08c2d0607dd9d441914fcba540efe4ba8703c8e44f64811dd
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/native-and-artifacts.md|Native and packaged artifact analysis guide|6caa9d9446e1720c02456932fb45d8e44a4db064a9a54acc5b19cfc8aa968a93
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/runtime-observation.md|Runtime observation and recovery guide|f9a8638b02e7b59a446dd4d7849cb46989eccab027ec1753facd92c6c0dddae8
+asset|reverse-engineer-anything|skills/reverse-engineer-anything/references/vb6-native-ocx.md|VB6 native OCX analysis guide|d8d91338d4324d1a38b304c39f101473c894318c57b9a5699a0fe5436e34137b
+asset|reverse-engineer-anything|licenses/LICENSE|Upstream file|798f9e4d18e49b30bf2f12696c8ced73dc4e1413da375a333d01281543a1ea8b
+asset|reverse-engineer-anything|licenses/THIRD_PARTY_NOTICES.md|Upstream file|68b8689cc04eb64213299705df16999d557fd5071d7bda407a3308edc920a5ec
+package|review-animations|0.1.0|choreograph|Review motion changes against the included standards, with choreograph recipes for coordinated motion
+source|review-animations|third-party|https://github.com/emilkowalski/skills|skills/review-animations|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|review-animations|skills/review-animations/SKILL.md|Review motion changes against the included standards, with choreography guidance from choreograph. No hooks|1b883627bc5b1fc7ed0b37dd5277ca37195b678e0474429af91129a179235d2f
+asset|review-animations|skills/review-animations/STANDARDS.md|Motion standards used by the review skill|2d2c28e9fe98dd55a879bafa1684827c812eb31f6b63fe578141d3978ddc664e
+asset|review-animations|licenses/LICENSE|Upstream file|4ff5bdb7887ec1435c9cab0e8d1a7caee704d894d65c2a008ccc68b1cc2f260b
 package|strict-refactor|0.1.1|-|Decompose code without changing logic
 source|strict-refactor|first-party|https://github.com/uhstray-io/huhhb|packages/strict-refactor|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|strict-refactor|skills/strict-refactor/SKILL.md|Decompose code without changing logic|6d430a81b5d3febeb9c342464c8b5f0338a72433e33ee0069a55e45c1b267de4

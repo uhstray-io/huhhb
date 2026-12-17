@@ -1,0 +1,4 @@
+package|find-animation-opportunities|0.1.0|choreograph|Identify restrained animation opportunities in a UI, with choreograph recipes for coordinated motion
+source|find-animation-opportunities|third-party|https://github.com/emilkowalski/skills|skills/find-animation-opportunities|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|find-animation-opportunities|skills/find-animation-opportunities/SKILL.md|Find restrained motion opportunities in a UI and propose exact values. No hooks
+asset|find-animation-opportunities|licenses/LICENSE|Upstream file

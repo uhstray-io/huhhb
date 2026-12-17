@@ -1,0 +1,5 @@
+package|choreograph|0.1.0|-|Coordinate related animations with the included choreography recipes
+source|choreograph|third-party|https://github.com/emilkowalski/skills|skills/choreograph|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+asset|choreograph|skills/choreograph/RECIPES.md|Copy-ready patterns referenced by the choreography skill
+skill|choreograph|skills/choreograph/SKILL.md|Coordinate related animations with the included recipes. No hooks
+asset|choreograph|licenses/LICENSE|Upstream file

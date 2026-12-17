@@ -1,0 +1,6 @@
+package|improve-animations|0.1.0|choreograph,review-animations|Audit motion and prepare plans. The execute variant may dispatch an executor in a worktree. Related motion and review guidance comes from its dependencies
+source|improve-animations|third-party|https://github.com/emilkowalski/skills|skills/improve-animations|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+asset|improve-animations|skills/improve-animations/AUDIT.md|Audit worksheet for motion findings
+asset|improve-animations|skills/improve-animations/PLAN-TEMPLATE.md|Template for self-contained implementation plans
+skill|improve-animations|skills/improve-animations/SKILL.md|Audit motion and prepare implementation plans. The execute variant can dispatch an executor in an isolated worktree. No hooks
+asset|improve-animations|licenses/LICENSE|Upstream MIT license

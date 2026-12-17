@@ -4,6 +4,7 @@ import { mkdtempSync, readFileSync, readdirSync, rmSync, mkdirSync, writeFileSyn
 import { tmpdir } from 'node:os';
 import { join, resolve, dirname, isAbsolute } from 'node:path';
 import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 type Selection = {
   skill: string;
@@ -198,8 +199,9 @@ function validateSourceIdentities(items: Selection[], sources: Source[]): Set<st
   }
   return moved;
 }
-function resolveRepos(items: Selection[], temp: string, orderItems: Selection[] = items): Map<string, { commit: string; bare: string }> {
-  const repos = new Map<string, { commit: string; bare: string }>();
+function resolveRepos(items: Selection[], temp: string, orderItems: Selection[] = items, immutablePublic = false): Map<string, { commit: string; bare: string; moved?: boolean }> {
+  validateSelection(items);
+  const repos = new Map<string, { commit: string; bare: string; moved?: boolean }>();
   const repositoryOrder = [...new Set(orderItems.map(item => item.repository))];
   for (const item of items) {
     if (repos.has(item.repository)) continue;
@@ -211,13 +213,31 @@ function resolveRepos(items: Selection[], temp: string, orderItems: Selection[] 
     const bare = join(temp, `${repositoryOrder.indexOf(item.repository)}.git`);
     try {
       git(['init', '--bare', bare]);
-      git(['-C', bare, 'fetch', '--no-tags', '--depth=1', item.private ? item.localBare! : item.repository, `+refs/heads/${item.branch}:refs/remotes/upstream/${item.branch}`]);
-      const commit = git(['-C', bare, 'rev-parse', `refs/remotes/upstream/${item.branch}^{commit}`]);
+      let commit: string;
+      if (immutablePublic && !item.private) {
+        if (item.branch !== 'main') fail('source root moved');
+        const head = resolvedPublicHead(item.repository);
+        git(['-C', bare, 'fetch', '--no-tags', '--depth=1', item.repository, head.commit]);
+        commit = git(['-C', bare, 'rev-parse', 'FETCH_HEAD^{commit}']);
+        if (commit !== head.commit) fail('source did not resolve to the announced revision');
+      } else {
+        git(['-C', bare, 'fetch', '--no-tags', '--depth=1', item.private ? item.localBare! : item.repository, `+refs/heads/${item.branch}:refs/remotes/upstream/${item.branch}`]);
+        commit = git(['-C', bare, 'rev-parse', `refs/remotes/upstream/${item.branch}^{commit}`]);
+      }
       if (!/^[0-9a-f]{40,64}$/.test(commit)) fail('source did not resolve to an immutable commit');
       repos.set(item.repository, { commit, bare });
-    } catch { repos.set(item.repository, { commit:'', bare }); }
+    } catch (error) {
+      repos.set(item.repository, { commit:'', bare, ...(immutablePublic && !item.private && error instanceof CliError && error.message === 'source root moved' ? { moved: true } : {}) });
+    }
   }
   return repos;
+}
+function resolvedPublicHead(repository: string): { branch: string; commit: string } {
+  const records = git(['ls-remote', '--symref', repository, 'HEAD']).split(/\r?\n/).filter(Boolean);
+  const symbolic = records.filter(record => record.split('\t').length === 2 && record.split('\t')[1] === 'HEAD' && record.startsWith('ref: '));
+  const objects = records.filter(record => /^(?:[0-9a-f]{40}|[0-9a-f]{64})\tHEAD$/.test(record));
+  if (symbolic.length !== 1 || objects.length !== 1 || symbolic[0] !== 'ref: refs/heads/main\tHEAD') fail('source root moved');
+  return { branch: 'main', commit: objects[0].split('\t')[0] };
 }
 function privateBaseline(bare: string, item: Selection): string {
   const revision = item.baselineRevision;
@@ -318,10 +338,47 @@ function sameNestedLicenses(before: TreeFile[], after: TreeFile[]): boolean {
 function treeMap(files: TreeFile[]): Map<string, string> {
   return new Map(files.map(file => [file.path, `${file.mode}:${hash(file.bytes)}`]));
 }
-function inspect(items: Selection[], sources: Source[], temp: string): any[] {
+function description(bytes: Buffer, id: string): { text: string; disclosure: string } {
+  const file = resolve(dirname(fileURLToPath(import.meta.url)), '../../packages/huhhb/bin/hub.sh');
+  const s = bytes.toString('utf8');
+  if (!Buffer.from(s).equals(bytes)) fail('invalid upstream skill encoding');
+  const match = s.match(/^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/);
+  if (!match) fail('invalid upstream skill metadata or embedded automation');
+  let disclosure: string;
+  try {
+    disclosure = execFileSync('bash', [file, '--skill-disclosure', '-', id, 'third-party'], {
+      input: Buffer.from(match[0]), encoding: 'utf8', maxBuffer: 1024 * 1024,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+  } catch {
+    fail('invalid upstream skill metadata or embedded automation');
+  }
+  const lines = match[1].split(/\r?\n/);
+  const names = lines.map((line, index) => /^name: /.test(line) ? index : -1).filter(index => index >= 0);
+  const descriptions = lines.map((line, index) => /^description:\s*.+$/.test(line) ? index : -1).filter(index => index >= 0);
+  if (names.length !== 1 || descriptions.length !== 1 || lines[names[0]].slice(6).trim() !== id) {
+    fail('invalid upstream skill name or description');
+  }
+  const descriptionLine = lines[descriptions[0]];
+  const value = descriptionLine.slice(descriptionLine.indexOf(':') + 1).trim();
+  let text = value;
+  if (/^[>|][+-]?$/.test(value)) {
+    const block: string[] = [];
+    for (const line of lines.slice(descriptions[0] + 1)) {
+      if (line && !/^\s/.test(line)) break;
+      block.push(line);
+    }
+    text = block.map(line => line.trim()).join(' ').trim();
+  }
+  text = text.replace(/[|\r\n]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!text) fail('invalid upstream skill description');
+  if (text.includes('[embedded Stop hook:')) fail('spoofed embedded Stop hook disclosure');
+  return { text, disclosure: disclosure.trim() };
+}
+function inspect(items: Selection[], sources: Source[], temp: string, resolved?: Map<string, { commit: string; bare: string; moved?: boolean }>): any[] {
   validateSelection(items);
   const moved = validateSourceIdentities(items, sources);
-  const repos = resolveRepos(items.filter(item => !moved.has(item.skill)), temp, items);
+  const repos = resolved ?? resolveRepos(items.filter(item => !moved.has(item.skill)), temp, items);
   const managed = new Map(sources.map(source => [source.id, managedExisting(source)]));
   const results: any[] = [];
 
@@ -344,6 +401,10 @@ function inspect(items: Selection[], sources: Source[], temp: string): any[] {
 
     const repo = repos.get(item.repository);
     try {
+      if (repo?.moved) {
+        results.push({ skill: item.skill, status: 'default-branch-moved' });
+        continue;
+      }
       if (!repo?.commit) fail('source unavailable');
       if (item.private) {
         const baseline = privateBaseline(repo.bare, item);
@@ -359,10 +420,29 @@ function inspect(items: Selection[], sources: Source[], temp: string): any[] {
       const files = treeAt(repo.bare, repo.commit, item.directory);
       const opening = files.find(file => file.path === 'SKILL.md');
       if (!opening) fail('selected directory has no opening SKILL.md');
-      description(opening.bytes.toString('utf8'), item.skill);
+      const currentSkill = description(opening.bytes, item.skill);
       const meta = metadata(repo.bare, repo.commit, item.directory);
       const priorCommit = existing?.revision;
       const priorFiles = existing ? readPackage(existing) : [];
+      const oldSkillFile = priorFiles.find(file => file.path === `skills/${item.skill}/SKILL.md`);
+      const oldSkill = oldSkillFile ? description(oldSkillFile.bytes, item.skill) : { text: '', disclosure: '' };
+      const oldRow = existing?.rows.find(line => line.startsWith(`skill|${item.skill}|skills/${item.skill}/SKILL.md|`));
+      if (existing && (!oldRow || /\[embedded Stop hook:/.test(oldRow))) fail('local package drift');
+      if (existing) {
+        const catalogPath = join(root, 'catalog.txt');
+        regularFile(catalogPath, 'catalog', root);
+        const catalogRows = readFileSync(catalogPath, 'utf8').split(/\r?\n/)
+          .filter(line => line.startsWith(`skill|${item.skill}|skills/${item.skill}/SKILL.md|`));
+        const catalogDescription = catalogRows.length === 1 ? catalogRows[0].split('|')[3] : undefined;
+        const markers = catalogDescription?.match(/\[embedded Stop hook:/g) ?? [];
+        const suffix = oldSkill.disclosure && ` ${oldSkill.disclosure}`;
+        const prefix = suffix && catalogDescription?.endsWith(suffix)
+          ? catalogDescription.slice(0, -suffix.length)
+          : '';
+        if (catalogRows.length > 1 || (suffix
+          ? !catalogDescription?.endsWith(suffix) || prefix.includes('[embedded Stop hook:')
+          : markers.length > 0)) fail('local catalog drift');
+      }
 
       if (existing) {
         const pin = approvedPin(repo.bare, existing, item);
@@ -384,12 +464,15 @@ function inspect(items: Selection[], sources: Source[], temp: string): any[] {
         commit: repo.commit,
         files: files.length,
         changes: paths.filter(path => now.get(path) !== old.get(path)).sort(),
+        ...(oldSkill.disclosure !== currentSkill.disclosure ? {
+          disclosureChange: { before: oldSkill.disclosure || null, after: currentSkill.disclosure || null },
+        } : {}),
       });
     } catch (error) {
       if (item.private) {
         results.push({ status: 'private-unavailable' });
       } else {
-        const status = error instanceof CliError && error.message === 'local package drift'
+        const status = error instanceof CliError && ['local package drift', 'local catalog drift'].includes(error.message)
           ? 'local-drift'
           : error instanceof CliError && error.message === 'source root moved' ? 'source-moved' : 'unavailable';
         results.push({ skill: item.skill, status });
@@ -423,8 +506,11 @@ function managedExisting(s:Source):Set<string> {
     .map(line=>line.split('|')[2])
     .filter(p=>p.startsWith(`skills/${s.id}/`) || p==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(p)));
 }
-function stage(items: Selection[], sources: Source[], temp: string): {staged:string[]} {
-  const findings = inspect(items, sources, temp);
+function stage(items: Selection[], sources: Source[], temp: string, resolved?: Map<string, { commit: string; bare: string; moved?: boolean }>, inspected?: any[], preserveRetrieval = false): {staged:string[]; disclosures?:{skill:string;before:string|null;after:string|null}[]} {
+  validateSelection(items);
+  const moved = validateSourceIdentities(items, sources);
+  const repos = resolved ?? resolveRepos(items.filter(item => !moved.has(item.skill)), temp, items);
+  const findings = inspected ?? inspect(items, sources, temp, repos);
   if (findings.some(x => ['unavailable','local-drift','source-moved','private-detected','private-unavailable'].includes(x.status))) fail('staging refused: source unavailable, moved, private or locally drifted');
   const packageRoot=join(root,'packages'), catalogPath=join(root,'catalog.txt');
   if (lstatSync(packageRoot).isSymbolicLink() || !lstatSync(packageRoot).isDirectory()) fail('unsafe local package path');
@@ -436,14 +522,15 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
   const work=mkdtempSync(join(root,'.upstream-stage-'));
   let preserveWork = false;
   const plans:{id:string;dir:string;staged:string;source?:Source}[]=[];
-  const repoIds=[...new Set(items.map(x=>x.repository))];
   try {
   for (const finding of findings) {
     if (finding.status === 'unchanged') continue;
     const item = byName.get(finding.skill)!; const source = sources.find(x => x.id === item.skill);
     if (!finding.commit) fail('staging refused: package is not public');
-    const bare = join(temp, `${repoIds.indexOf(item.repository)}.git`);
-    const repo = git(['-C', bare, 'rev-parse', `refs/remotes/upstream/${item.branch}^{commit}`]);
+    const resolution = repos.get(item.repository);
+    if (!resolution?.commit || !resolution.bare || resolution.commit !== finding.commit) fail('staging refused: resolved source changed');
+    const bare = resolution.bare;
+    const repo = resolution.commit;
     const files = treeAt(bare, repo, item.directory);
     const meta = metadata(bare, repo, item.directory);
     if (!files.some(f=>f.path==='SKILL.md')) fail('selected directory has no opening SKILL.md');
@@ -475,7 +562,7 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
       if (kind === 'command' && file.mode === '100755') fail('staging refused: executable command mode requires review');
       const previousDescription = previousFields?.slice(3).join('|');
       const rawDescription = kind === 'skill'
-        ? description(file.bytes.toString('utf8'), id)
+        ? description(file.bytes, id).text
         : previousDescription ?? 'Upstream file';
       const executable = dest.startsWith(`skills/${id}/`) && ['script', 'asset'].includes(kind);
       const text = executable
@@ -494,8 +581,8 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
     const repoUrl = item.repository.replace(/\.git$/,'');
     const managed=(rel:string)=>rel.startsWith(`skills/${id}/`) || rel==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(rel);
     const retainedRows = existingRows.filter(line => !line.startsWith(`package|${id}|`) && !line.startsWith(`source|${id}|`) && !managed(line.split('|')[2]) && !all.some(f=>line.split('|')[2]===f.dest));
-    const retrieval=source?.retrieval.replace(/^\[daily\]\s*/, '') ?? 'Retrieve selected upstream files at the pinned commit';
-    const rows = [`package|${id}|${version}|${dep}|${summary}`, `source|${id}|third-party|${repoUrl}|${item.directory}|${repo}|${author}|${licenseId}|[daily] ${retrieval}`, ...retainedRows];
+    const retrieval=preserveRetrieval && source ? source.retrieval : `[daily] ${source?.retrieval.replace(/^\[daily\]\s*/, '') ?? 'Retrieve selected upstream files at the pinned commit'}`;
+    const rows = [`package|${id}|${version}|${dep}|${summary}`, `source|${id}|third-party|${repoUrl}|${item.directory}|${repo}|${author}|${licenseId}|${retrieval}`, ...retainedRows];
     for (const file of all) rows.push(`${file.kind}|${id}|${file.dest}|${file.description}`);
     const staged=join(work,id); mkdirSync(staged,{recursive:true});
     const replacements=new Set(all.map(f=>f.dest));
@@ -533,7 +620,32 @@ function stage(items: Selection[], sources: Source[], temp: string): {staged:str
     fail('staging failed and changes were rolled back');
   }
   } finally { if(!preserveWork) rmSync(work,{recursive:true,force:true}); }
-  return {staged:findings.filter(x=>x.status!=='unchanged').map(x=>x.skill)};
+  const disclosures = findings.filter(x=>x.disclosureChange).map(x=>({skill:x.skill,...x.disclosureChange}));
+  return {
+    staged: findings.filter(x=>x.status!=='unchanged').map(x=>x.skill),
+    ...(disclosures.length ? { disclosures } : {}),
+  };
+}
+function propose(items: Selection[], sources: Source[], temp: string): { ok: boolean; findings: any[]; staged: string[]; disclosures?: { skill: string; before: string | null; after: string | null }[] } {
+  validateSelection(items);
+  for (const item of items) {
+    const source = sources.find(candidate => candidate.id === item.skill);
+    if (item.private || !source || !source.thirdParty || source.private || !source.retrieval.startsWith('[daily] ') ||
+      normalizedRepository(source.repository) !== item.repository || source.directory.replace(/\/$/, '') !== item.directory.replace(/\/$/, '')) {
+      fail('proposal requires opted-in public source identities');
+    }
+  }
+  const moved = validateSourceIdentities(items, sources);
+  const repos = resolveRepos(items.filter(item => !moved.has(item.skill)), temp, items, true);
+  const findings = inspect(items, sources, temp, repos);
+  const failures = findings.some(item => ['unavailable','private-unavailable','local-drift','source-moved','default-branch-moved','private-detected'].includes(item.status));
+  if (failures) return { ok: false, findings, staged: [] };
+  const changed = findings.filter(item => item.status === 'changed');
+  if (!changed.length) return { ok: true, findings, staged: [] };
+  const names = new Set(changed.map(item => item.skill));
+  const changedItems = items.filter(item => names.has(item.skill));
+  const staged = stage(changedItems, sources, temp, repos, changed, true);
+  return { ok: true, findings, ...staged };
 }
 function bump(v: string, changed: boolean): string { if (!/^\d+\.\d+\.\d+$/.test(v)) fail('invalid package version'); if (!changed) return v; const [a,b,c]=v.split('.').map(Number); return `${a}.${b}.${c+1}`; }
 function exists(p:string):boolean { try { lstatSync(p); return true; } catch { return false; } }
@@ -548,15 +660,9 @@ function licenseMatches(id:string,text:string):boolean {
     default: return false;
   }
 }
-function description(s: string, id: string): string {
-  const match=s.match(/^---\r?\n([\s\S]*?)\r?\n---/), front=match?.[1];
-  const name=front?.match(/^name:\s*(.+)$/m)?.[1], desc=front?.match(/^description:\s*(.+)$/m)?.[1];
-  if (!name || !desc || name.trim() !== id || /^\s*["']?hooks["']?\s*:/m.test(front!)) fail('invalid upstream skill name or undeclared hook');
-  return desc.replace(/[|\r\n]/g,' ').trim();
-}
 function main(): void {
   const [, , command, ...args] = process.argv;
-  if (command!=='check' && command!=='stage') fail('command must be check or stage');
+  if (command!=='check' && command!=='stage' && command!=='propose') fail('command must be check, stage or propose');
   const sources = parseSources();
   let items: Selection[];
   if (args[0] === '--selection') items = parseSelection(resolve(args[1]));
@@ -573,12 +679,13 @@ function main(): void {
     if (!items.length) fail('no opted-in sources; use --selection for bootstrap');
   }
   const namesArg = args.includes('--') ? args.slice(args.indexOf('--')+1) : [];
-  if (command === 'stage' && (!namesArg.length || new Set(namesArg).size!==namesArg.length || namesArg.some(n=>!items.some(i=>i.skill===n && !i.private)))) fail('stage requires explicitly named public skills');
-  const selected = command === 'stage' ? items.filter(i=>namesArg.includes(i.skill)) : items;
-  if (command === 'stage' && selected.some(item => item.branch !== 'main')) fail('staging requires public main-branch sources');
+  if (['stage','propose'].includes(command) && (!namesArg.length || new Set(namesArg).size!==namesArg.length || namesArg.some(n=>!items.some(i=>i.skill===n && !i.private)))) fail(`${command} requires explicitly named public skills`);
+  const selected = ['stage','propose'].includes(command) ? items.filter(i=>namesArg.includes(i.skill)) : items;
+  if (['stage','propose'].includes(command) && selected.some(item => item.branch !== 'main')) fail('staging requires public main-branch sources');
   const temp=mkdtempSync(join(tmpdir(),'huhhb-upstream-'));
   try {
     if (command === 'stage') process.stdout.write(JSON.stringify({ok:true,...stage(selected,sources,temp)},null,2)+'\n');
+    else if (command === 'propose') process.stdout.write(JSON.stringify(propose(selected,sources,temp),null,2)+'\n');
     else { const findings=inspect(selected,sources,temp); process.stdout.write(JSON.stringify({ok:findings.every(x=>!['unavailable','private-unavailable','local-drift','source-moved'].includes(x.status)),findings},null,2)+'\n'); }
   } finally { rmSync(temp,{recursive:true,force:true}); }
 }

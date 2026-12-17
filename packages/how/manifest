@@ -1,0 +1,5 @@
+package|how|0.1.0|-|Explain code ownership, architecture, and runtime behavior before a change.
+source|how|third-party|https://github.com/backnotprop/pstack|skills/how|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|how|skills/how/SKILL.md|"Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+asset|how|skills/how/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|how|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

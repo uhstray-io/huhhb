@@ -1,0 +1,5 @@
+package|principle-build-the-lever|0.1.0|-|Build a reusable tool that performs or proves nontrivial work.
+source|principle-build-the-lever|third-party|https://github.com/backnotprop/pstack|skills/principle-build-the-lever|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-build-the-lever|skills/principle-build-the-lever/SKILL.md|"Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
+asset|principle-build-the-lever|skills/principle-build-the-lever/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-build-the-lever|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

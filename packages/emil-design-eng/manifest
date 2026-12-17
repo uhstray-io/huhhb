@@ -1,0 +1,4 @@
+package|emil-design-eng|0.1.0|choreograph|Apply design engineering guidance to UI polish and component details, with choreograph recipes for coordinated motion
+source|emil-design-eng|third-party|https://github.com/emilkowalski/skills|skills/emil-design-eng|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|emil-design-eng|skills/emil-design-eng/SKILL.md|Apply design engineering guidance on matching UI polish requests or explicit invocation. No hooks
+asset|emil-design-eng|licenses/LICENSE|Upstream file

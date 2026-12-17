@@ -1,0 +1,5 @@
+package|principle-attack-the-premise|0.1.0|-|Test the shared premise when repeated fixes fail the same gate.
+source|principle-attack-the-premise|third-party|https://github.com/backnotprop/pstack|skills/principle-attack-the-premise|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-attack-the-premise|skills/principle-attack-the-premise/SKILL.md|"Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it."
+asset|principle-attack-the-premise|skills/principle-attack-the-premise/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-attack-the-premise|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

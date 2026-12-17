@@ -1,0 +1,5 @@
+package|reframe|0.1.0|-|Find precise expert terms and neighboring fields for an unclear problem.
+source|reframe|third-party|https://github.com/backnotprop/pstack|skills/reframe|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|reframe|skills/reframe/SKILL.md|"Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them. Use for /reframe."
+asset|reframe|skills/reframe/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|reframe|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

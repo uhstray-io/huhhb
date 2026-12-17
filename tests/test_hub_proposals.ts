@@ -1,7 +1,7 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
@@ -19,7 +19,20 @@ const fixtureEnv = {
 const git = (cwd: string, ...args: string[]) => execFileSync(realGit, ['-C', cwd, ...args], { env: fixtureEnv, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim();
 const hash = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
 
-function fixture(name: string, options: { privateSource?: boolean; race?: boolean } = {}) {
+function mockFetch(handler: (url: string, init: RequestInit) => Response | Promise<Response>) {
+  const original = globalThis.fetch;
+  const calls: { url: string; init: RequestInit }[] = [];
+  globalThis.fetch = async (input: string | URL | Request, init: RequestInit = {}) => {
+    const url = input instanceof Request ? input.url : String(input);
+    calls.push({ url, init });
+    return handler(url, init);
+  };
+  return { calls, restore: () => { globalThis.fetch = original; } };
+}
+
+const jsonResponse = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+function fixture(name: string, options: { privateSource?: boolean; race?: boolean; headMove?: boolean; initialStop?: boolean } = {}) {
   const base = join(scratch, name);
   const work = join(base, 'source-work');
   const bare = join(base, 'source.git');
@@ -32,7 +45,10 @@ function fixture(name: string, options: { privateSource?: boolean; race?: boolea
   mkdirSync(sourceDir, { recursive: true });
   execFileSync(realGit, ['init', '-q', work], { env: fixtureEnv });
   git(work, 'config', 'user.name', 'Fixture Author'); git(work, 'config', 'user.email', 'fixture@example.invalid');
-  writeFileSync(join(sourceDir, 'SKILL.md'), '---\nname: demo\ndescription: Use when checking offline proposals.\n---\nFixture body.\n');
+  const initialSkill = options.initialStop
+    ? `---\nname: demo\ndescription: Use when checking offline proposals.\nhooks:\n  Stop:\n    - hooks:\n        - type: command\n          command: 'echo previous safe command'\n          timeout: 10\n---\nFixture body.\n`
+    : '---\nname: demo\ndescription: Use when checking offline proposals.\n---\nFixture body.\n';
+  writeFileSync(join(sourceDir, 'SKILL.md'), initialSkill);
   writeFileSync(join(sourceDir, 'support.txt'), 'support version one\n');
   writeFileSync(join(sourceDir, 'helper.sh'), '#!/bin/sh\ntouch proposal-sentinel\n');
   chmodSync(join(sourceDir, 'helper.sh'), 0o755);
@@ -71,6 +87,7 @@ function fixture(name: string, options: { privateSource?: boolean; race?: boolea
   mkdirSync(shim, { recursive: true });
   let shimBody = `#!/usr/bin/env node\nconst {execFileSync}=require('node:child_process');\nconst {appendFileSync,existsSync,readFileSync,writeFileSync}=require('node:fs');\nconst args=process.argv.slice(2);\nconst real=${JSON.stringify(realGit)};\nconst bare=${JSON.stringify(bare)};\nconst work=${JSON.stringify(work)};\nconst audit=${JSON.stringify(envAudit)};\nconst override=${JSON.stringify(join(base, 'origin-override'))};\nconst repo='https://github.com/fixture/demo';\nappendFileSync(audit,JSON.stringify([Boolean(process.env.GITHUB_TOKEN),Boolean(process.env.PLANE_API_TOKEN)])+'\\n');\nif(args[0]==='remote'&&args[1]==='get-url'){const urls=existsSync(override)?JSON.parse(readFileSync(override,'utf8')):{};const key=args[2]==='--push'?'push':'fetch';process.stdout.write((urls[key]||'https://github.com/uhstray-io/huhhb')+'\\n');process.exit(0);}\n`;
   if (options.race) shimBody += `if(args.includes('fetch')){const c=${JSON.stringify(join(base, 'fetch-count'))};let n=existsSync(c)?Number(readFileSync(c,'utf8')):0;n++;writeFileSync(c,String(n));if(n===2)execFileSync(real,['-C',bare,'fetch','-q',work,'+refs/heads/main:refs/heads/main']);}\n`;
+  if (options.headMove) shimBody += `if(args.includes('ls-remote')&&args.includes('--symref'))execFileSync(real,['-C',bare,'fetch','-q',work,'+refs/heads/main:refs/heads/main']);\n`;
   shimBody += `const mapped=args.map(a=>a===repo?'file://'+bare:a);if(mapped.some(a=>/^https?:/.test(a)))process.exit(1);execFileSync(real,mapped,{stdio:'inherit'});\n`;
   writeFileSync(join(shim, 'git'), shimBody); chmodSync(join(shim, 'git'), 0o755);
   return { base, work, bare, hub, shim, pinned, sourceDir, packageDir: pkg, envAudit };
@@ -80,6 +97,11 @@ function advance(f: ReturnType<typeof fixture>, relative: string, content: strin
   writeFileSync(join(f.work, relative), content);
   git(f.work, 'add', '.'); git(f.work, '-c', 'user.name=Fixture Author', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture source update');
   if (publishToBare) execFileSync(realGit, ['-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main'], { env: fixtureEnv });
+}
+
+function commitHub(f: ReturnType<typeof fixture>, message: string) {
+  git(f.hub, 'add', '-A');
+  git(f.hub, '-c', 'user.name=Fixture Author', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', message);
 }
 
 function cli(f: ReturnType<typeof fixture>, command: string, args: string[] = [], env: Record<string, string | undefined> = {}) {
@@ -102,6 +124,67 @@ test('default entry point is an offline no-op and unchanged opted-in records cre
     assert.deepEqual(JSON.parse(readFileSync(join(output, 'proposal.json'), 'utf8')), { status: 'unchanged' });
     assert.equal(readFileSync(join(output, 'proposal.patch'), 'utf8'), '');
   } finally { rmSync(f.base, { recursive: true, force: true }); }
+});
+
+test('source discovery rejects missing, symlinked, malformed and identity-mismatched package manifests', () => {
+  const cases = [
+    ['missing', (f: ReturnType<typeof fixture>) => { unlinkSync(join(f.packageDir, 'manifest')); }],
+    ['symlink', (f: ReturnType<typeof fixture>) => {
+      const manifest = join(f.packageDir, 'manifest');
+      writeFileSync(join(f.packageDir, 'manifest-copy'), readFileSync(manifest));
+      unlinkSync(manifest); symlinkSync('manifest-copy', manifest);
+    }],
+    ['source-name', (f: ReturnType<typeof fixture>) => {
+      const manifest = join(f.packageDir, 'manifest');
+      writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('source|demo|third-party|', 'source|other|third-party|'));
+    }],
+    ['package-name', (f: ReturnType<typeof fixture>) => {
+      const manifest = join(f.packageDir, 'manifest');
+      writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('package|demo|', 'package|other|'));
+    }],
+    ['daily-marker', (f: ReturnType<typeof fixture>) => {
+      const manifest = join(f.packageDir, 'manifest');
+      writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('[daily] offline fixture', '[daily]'));
+    }],
+    ['whitespace-marker', (f: ReturnType<typeof fixture>) => {
+      const manifest = join(f.packageDir, 'manifest');
+      writeFileSync(manifest, readFileSync(manifest, 'utf8').replace('[daily] offline fixture', ' [daily] offline fixture'));
+    }],
+  ] as const;
+  for (const [name, edit] of cases) {
+    const f = fixture(`manifest-${name}`);
+    try {
+      edit(f);
+      commitHub(f, `fixture invalid ${name} manifest`);
+      const result = cli(f, 'prepare', [join(f.base, 'out')], { HUB_UPDATES_ENABLED: 'true' });
+      assert.notEqual(result.status, 0);
+      assert.match(result.stderr, /source manifest is invalid/);
+      assert.doesNotMatch(result.stderr, /other|manifest-copy/);
+    } finally { rmSync(f.base, { recursive: true, force: true }); }
+  }
+});
+
+test('source verification requires default main and exact finding revision without exposing upstream text', () => {
+  const wrongBranch = fixture('wrong-default-branch');
+  try {
+    git(wrongBranch.work, 'branch', 'release');
+    git(wrongBranch.bare, 'fetch', wrongBranch.work, 'refs/heads/release:refs/heads/release');
+    git(wrongBranch.bare, 'symbolic-ref', 'HEAD', 'refs/heads/release');
+    advance(wrongBranch, 'skills/demo/support.txt', 'changed support\n');
+    const result = cli(wrongBranch, 'prepare', [join(wrongBranch.base, 'out')], { HUB_UPDATES_ENABLED: 'true' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /public source default branch is invalid/);
+    assert.doesNotMatch(result.stderr, /release|fixture\/demo/);
+  } finally { rmSync(wrongBranch.base, { recursive: true, force: true }); }
+
+  const movedHead = fixture('moved-head', { headMove: true });
+  try {
+    advance(movedHead, 'skills/demo/support.txt', 'newer but not fetched source revision\n', false);
+    const result = cli(movedHead, 'prepare', [join(movedHead.base, 'out')], { HUB_UPDATES_ENABLED: 'true' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /public source revision changed/);
+    assert.doesNotMatch(result.stderr, /fixture\/demo|[0-9a-f]{40}/);
+  } finally { rmSync(movedHead.base, { recursive: true, force: true }); }
 });
 
 test('support-file updates produce a scoped patch and never execute fetched helper content', () => {
@@ -138,7 +221,7 @@ test('proposal identity stays stable across retries from identical source revisi
 });
 
 test('prepare and publish a new support file through mocked offline services, then reuse the open PR', async () => {
-  const f = fixture('publish-offline');
+  const f = fixture('publish-offline', { initialStop: true });
   const publisherHub = join(f.base, 'publisher-hub');
   const hubOrigin = join(f.base, 'hub-origin.git');
   try {
@@ -146,7 +229,26 @@ test('prepare and publish a new support file through mocked offline services, th
     execFileSync(realGit, ['clone', '-q', '--bare', f.hub, hubOrigin], { env: fixtureEnv });
     git(publisherHub, 'remote', 'add', 'origin', hubOrigin);
     const base = git(publisherHub, 'rev-parse', 'HEAD');
-    advance(f, 'skills/demo/new-support.txt', 'new support data\n');
+    writeFileSync(join(f.sourceDir, 'SKILL.md'), `---
+name: demo
+description: Use when checking offline proposals.
+hooks:
+  Stop:
+    - hooks:
+        - type: command
+          command: 'echo @here [link](https://attacker.invalid) \`tick\` <script> zero\u200b bidi\u202e percent %25 | pipe'
+          timeout: 17
+---
+Fixture body.
+`);
+    chmodSync(join(f.sourceDir, 'helper.sh'), 0o644);
+    writeFileSync(join(f.work, 'NOTICE'), 'Fixture notice changed for this proposal.\n');
+    writeFileSync(join(f.sourceDir, 'NOTICE.md'), 'Nested fixture notice changed for this proposal.\n');
+    writeFileSync(join(f.sourceDir, 'new-support.txt'), 'new support data\n');
+    for (let index = 0; index < 18; index++) writeFileSync(join(f.sourceDir, `support-${String(index).padStart(2, '0')}.txt`), `bounded support row ${index}\n`);
+    git(f.work, 'add', '.');
+    git(f.work, '-c', 'user.name=Fixture Author', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'fixture source update with public metadata');
+    execFileSync(realGit, ['-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main'], { env: fixtureEnv });
     const output = join(f.base, 'proposal');
     const prepared = cli(f, 'prepare', [output], { HUB_UPDATES_ENABLED: 'true' });
     assert.equal(prepared.status, 0, prepared.stderr);
@@ -163,56 +265,122 @@ test('prepare and publish a new support file through mocked offline services, th
     });
     try {
       const module = await import(`../scripts/hub/propose-updates.ts?offline=${Date.now()}`);
-      const calls: { url: string; token: string; init?: RequestInit }[] = [];
-      const request = async (url: string, token: string, init?: RequestInit): Promise<any> => {
-        calls.push({ url, token, init });
-        if (url.includes('/pulls?')) return [];
-        if (url.endsWith('/projects/fixture-project/')) return { id: 'fixture-project', identifier: 'HUHHB' };
-        if (url.endsWith('/issues/') && !init) return { results: [], next_page_results: false };
-        if (url.endsWith('/labels/')) return { results: [{ id: 'type-id', name: 'enhancement' }, { id: 'area-id', name: 'skills' }], next_page_results: false };
-        if (url.endsWith('/issues/') && init?.method === 'POST') return { project: 'fixture-project', sequence_id: 90001, external_id: proposal.id };
-        if (url.endsWith('/pulls') && init?.method === 'POST') throw new Error('simulated pull request API failure');
-        throw new Error('unexpected mocked service request');
-      };
-      await assert.rejects(() => module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch'), request), /simulated pull request API failure/);
-      const itemWrite = calls.find(call => call.url.endsWith('/issues/') && call.init?.method === 'POST');
+      let item: { id: string; sequence_id: number; external_id: string; external_source: string } | null = null;
+      let failPullRequest = true;
+      let openPullRequest = false;
+      let labelPageCalls = 0;
+      const branchName = (id: string) => `automation/upstream-${id.slice(0, 20)}`;
+      const transport = mockFetch(async (url, init) => {
+        const parsed = new URL(url);
+        const headers = new Headers(init.headers);
+        if (url.startsWith('https://api.github.com/')) {
+          assert.equal(headers.get('authorization'), 'Bearer fixture-github-token');
+          assert.equal(headers.has('x-api-key'), false);
+          if (parsed.pathname.endsWith('/pulls') && init.method !== 'POST') return jsonResponse(openPullRequest ? [{ head: { ref: branchName(proposal.id), repo: { full_name: 'uhstray-io/huhhb' } }, base: { ref: 'main', repo: { full_name: 'uhstray-io/huhhb' } }, body: 'Reviewer edited this text.' }] : []);
+          if (parsed.pathname.endsWith('/pulls') && init.method === 'POST') {
+            if (failPullRequest) { failPullRequest = false; return jsonResponse({ detail: 'fixture failure' }, 500); }
+            openPullRequest = true;
+            return jsonResponse({ html_url: 'https://github.com/uhstray-io/huhhb/pull/90001' }, 201);
+          }
+          throw new Error('unexpected mocked GitHub request');
+        }
+        assert.equal(parsed.origin, 'https://plane.example.invalid');
+        assert.equal(headers.get('x-api-key'), 'fixture-plane-token');
+        assert.equal(headers.has('authorization'), false);
+        if (parsed.pathname.endsWith('/projects/fixture-project/')) return jsonResponse({ id: 'fixture-project', identifier: 'HUHHB' });
+        if (parsed.pathname.endsWith('/work-items/')) {
+          if (init.method === 'POST') {
+            assert.equal(init.method, 'POST');
+            assert.equal(parsed.search, '');
+            assert.equal(parsed.pathname, '/api/v1/workspaces/fixture-workspace/projects/fixture-project/work-items/');
+            assert.equal(init.redirect, 'error');
+            const posted = JSON.parse(String(init.body));
+            assert.equal(posted.external_id, proposal.id);
+            assert.equal(posted.external_source, 'huhhb-upstream');
+            assert.deepEqual(posted.labels, ['type-id', 'skills-id']);
+            item = { id: 'fixture-work-item-90001', sequence_id: 90001, external_id: proposal.id, external_source: 'huhhb-upstream' };
+            return jsonResponse({ id: item.id, sequence_id: item.sequence_id }, 201);
+          }
+          assert.equal(init.method ?? 'GET', 'GET');
+          assert.equal(parsed.pathname, '/api/v1/workspaces/fixture-workspace/projects/fixture-project/work-items/');
+          assert.equal(init.redirect, 'error');
+          assert.equal(parsed.searchParams.get('external_id'), proposal.id);
+          assert.equal(parsed.searchParams.get('external_source'), 'huhhb-upstream');
+          assert.equal(parsed.searchParams.get('fields'), 'id,sequence_id,external_id,external_source,project');
+          assert.equal(parsed.searchParams.get('per_page'), '100');
+          if (parsed.searchParams.has('cursor')) return jsonResponse({ results: item ? [item] : [], next_page_results: false });
+          return jsonResponse({ results: [], next_page_results: true, next_cursor: 'work-items:page-2' });
+        }
+        if (parsed.pathname.endsWith('/labels/')) {
+          labelPageCalls++;
+          if (!parsed.searchParams.has('cursor')) return jsonResponse({ results: [{ id: 'type-id', name: 'enhancement' }], next_page_results: true, next_cursor: 'labels:page-2' });
+          return jsonResponse({ results: [{ id: 'skills-id', name: 'skills' }], next_page_results: false });
+        }
+        throw new Error('unexpected mocked Plane request');
+      });
+      try {
+      await assert.rejects(() => module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch')), /operation failed/);
+      const calls = transport.calls;
+      const itemWrite = calls.find(call => new URL(call.url).pathname.endsWith('/work-items/') && call.init.method === 'POST');
       assert.ok(itemWrite);
-      const itemBody = JSON.parse(String(itemWrite.init?.body));
+      assert.equal(itemWrite.init.redirect, 'error');
+      assert.equal(new URL(itemWrite.url).search, '');
+      const itemBody = JSON.parse(String(itemWrite.init.body));
       assert.equal(itemBody.external_id, proposal.id);
+      assert.equal(itemBody.external_source, 'huhhb-upstream');
       assert.match(itemBody.description_html, /demo/);
-      assert.deepEqual(itemBody.labels, ['type-id', 'area-id']);
+      assert.deepEqual(itemBody.labels, ['type-id', 'skills-id']);
+      assert.equal(labelPageCalls, 2);
+      assert.ok(calls.some(call => new URL(call.url).pathname.endsWith('/projects/fixture-project/') && call.init.method === undefined));
+      assert.ok(calls.filter(call => call.url.includes('/work-items/')).some(call => new URL(call.url).searchParams.get('cursor') === 'work-items:page-2'));
+      assert.ok(calls.filter(call => call.url.includes('/labels/')).some(call => new URL(call.url).searchParams.get('cursor') === 'labels:page-2'));
       const branch = `automation/upstream-${proposal.id.slice(0, 20)}`;
       assert.equal(execFileSync(realGit, ['--git-dir', hubOrigin, 'show', `refs/heads/${branch}:packages/demo/skills/demo/new-support.txt`], { env: fixtureEnv, encoding: 'utf8' }), 'new support data\n');
-      const issue = { project: 'fixture-project', sequence_id: 90001, external_id: proposal.id };
-      const retryCalls: { url: string; token: string; init?: RequestInit }[] = [];
-      const retryRequest = async (url: string, token: string, init?: RequestInit): Promise<any> => {
-        retryCalls.push({ url, token, init });
-        if (url.includes('/pulls?')) return [];
-        if (url.endsWith('/projects/fixture-project/')) return { id: 'fixture-project', identifier: 'HUHHB' };
-        if (url.endsWith('/issues/') && !init) return { results: [issue], next_page_results: false };
-        if (url.endsWith('/pulls') && init?.method === 'POST') return { html_url: 'https://github.com/uhstray-io/huhhb/pull/90001' };
-        throw new Error('retry must reuse the existing item and branch');
-      };
-      const opened = await module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch'), retryRequest);
+      const retryCallsStart = calls.length;
+      const opened = await module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch'));
       assert.deepEqual(opened, { status: 'review-opened' });
-      assert.equal(retryCalls.filter(call => call.url.endsWith('/issues/') && call.init?.method === 'POST').length, 0);
+      const retryCalls = calls.slice(retryCallsStart);
+      assert.equal(retryCalls.filter(call => call.url.endsWith('/work-items/') && call.init.method === 'POST').length, 0);
       assert.equal(retryCalls.filter(call => call.url.endsWith('/labels/')).length, 0);
-      const prWrite = retryCalls.find(call => call.url.endsWith('/pulls') && call.init?.method === 'POST');
+      const prWrite = retryCalls.find(call => call.url.endsWith('/pulls') && call.init.method === 'POST');
       assert.ok(prWrite);
-      const prBody = JSON.parse(String(prWrite.init?.body));
+      const prBody = JSON.parse(String(prWrite.init.body));
       assert.match(prBody.title, /\[HUHHB-90001\]$/);
       assert.equal(prBody.base, 'main');
+      assert.ok(prBody.body.length <= 16_000);
+      assert.match(prBody.body, /MIT/);
+      assert.match(prBody.body, new RegExp(`<code>${f.pinned}</code> &rarr; <code>${proposal.revisions.demo}</code>`));
+      assert.match(prBody.body, /licenses\/NOTICE/);
+      assert.match(prBody.body, /licenses\/selected\/NOTICE\.md/);
+      assert.match(prBody.body, /Status codes: A = added, M = modified, D = deleted, T = type change/);
+      assert.match(prBody.body, /Additional changed files omitted: \d+/);
+      assert.match(prBody.body, /<h3>License identifiers<\/h3>/);
+      assert.match(prBody.body, /<h4>License and notice files<\/h4>/);
+      assert.match(prBody.body, /<h3>Automation and modes<\/h3>/);
+      assert.match(prBody.body, /<h3>Stop commands and timeouts<\/h3>/);
+      assert.match(prBody.body, /100755 &rarr; 100644/);
+      assert.match(prBody.body, /timeout=17/);
+      assert.match(prBody.body, /Before: <code>&#91;embedded Stop hook: timeout=10; command=echo previous safe command&#93;<\/code>/);
+      const automationSection = prBody.body.split('<h3>Automation and modes</h3>')[1]?.split('<h3>Stop commands and timeouts</h3>')[0] ?? '';
+      assert.doesNotMatch(automationSection, /NOTICE/);
+      assert.match(prBody.body, /&amp;#64;|&#64;here/);
+      assert.doesNotMatch(prBody.body, /@/);
+      assert.doesNotMatch(prBody.body, /@|<script>|\[link\]\(/);
+      assert.match(prBody.body, /&lt;script&gt;/);
+      assert.match(prBody.body, /&#96;tick&#96;/);
+      assert.match(prBody.body, /\\u\{200b\}/);
+      assert.match(prBody.body, /\\u\{202e\}/);
       assert.equal(git(publisherHub, 'status', '--porcelain'), '');
       assert.equal(execFileSync(realGit, ['--git-dir', hubOrigin, 'show', `refs/heads/${branch}:packages/demo/skills/demo/new-support.txt`], { env: fixtureEnv, encoding: 'utf8' }), 'new support data\n');
 
-      const existingCalls: string[] = [];
-      const retry = await module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch'), async (url) => {
-        existingCalls.push(url);
-        if (url.includes('/pulls?')) return [{ head: { ref: branch, repo: { full_name: 'uhstray-io/huhhb' } }, base: { ref: 'main' }, body: 'Reviewer edited this text.' }];
-        throw new Error('retry must preserve and reuse the open review');
-      });
+      const existingStart = calls.length;
+      const retry = await module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch'));
       assert.deepEqual(retry, { status: 'existing-review' });
+      const existingCalls = calls.slice(existingStart);
       assert.equal(existingCalls.length, 1);
+      assert.match(JSON.stringify(existingCalls[0]), /pulls\?/);
+      assert.equal(JSON.parse(String(prWrite.init.body)).body, prBody.body);
+      } finally { transport.restore(); }
     } finally { for (const key of Object.keys(process.env)) if (!(key in previous)) delete process.env[key]; Object.assign(process.env, previous); }
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
@@ -226,7 +394,7 @@ test('a source race between check and stage is rejected by comparing the staged 
     const result = cli(f, 'prepare', [output], { HUB_UPDATES_ENABLED: 'true' });
     assert.ok(Number(readFileSync(join(f.base, 'fetch-count'), 'utf8')) >= 2);
     assert.notEqual(result.status, 0);
-    assert.match(result.stderr, /operation failed/);
+    assert.match(result.stderr, /public source revision changed/);
     assert.equal(existsSync(join(output, 'proposal.json')), false);
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
@@ -236,8 +404,9 @@ test('malformed source rows and partial check failures fail closed', () => {
   try {
     const manifest = join(malformed.packageDir, 'manifest');
     writeFileSync(manifest, readFileSync(manifest, 'utf8').replace(malformed.pinned, 'invalid-pin'));
+    commitHub(malformed, 'fixture malformed source pin');
     const bad = cli(malformed, 'prepare', [join(malformed.base, 'out')], { HUB_UPDATES_ENABLED: 'true' });
-    assert.notEqual(bad.status, 0); assert.match(bad.stderr, /operation failed/);
+    assert.notEqual(bad.status, 0); assert.match(bad.stderr, /source manifest is invalid/);
   } finally { rmSync(malformed.base, { recursive: true, force: true }); }
   const partial = fixture('partial');
   try {
@@ -272,7 +441,11 @@ test('missing publisher credentials fail before any service transport is invoked
     const module = await import(`../scripts/hub/propose-updates.ts?${Date.now()}`);
     const proposalPath = join(f.base, 'proposal.json');
     writeFileSync(proposalPath, JSON.stringify({ status: 'prepared' }));
-    await assert.rejects(() => module.publish(proposalPath, join(f.base, 'patch'), async () => { throw new Error('transport must not run'); }), /protected publisher configuration/);
+    const transport = mockFetch(async () => { throw new Error('fetch must not run'); });
+    try {
+      await assert.rejects(() => module.publish(proposalPath, join(f.base, 'patch')), /operation failed/);
+      assert.equal(transport.calls.length, 0);
+    } finally { transport.restore(); }
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
@@ -292,10 +465,11 @@ test('publisher rejects hostile patch paths before any mocked external service c
       PLANE_WORKSPACE_SLUG: 'fixture', PLANE_PROJECT_ID: 'fixture-project', PLANE_PROJECT_KEY: 'HUHHB', EXPECTED_PATCH_SHA256: proposal.patchSha256,
       GITHUB_REPOSITORY: 'uhstray-io/huhhb', GITHUB_REF: 'refs/heads/main', GITHUB_SHA: base,
     });
-    let calls = 0;
-    try { await assert.rejects(() => module.publish(proposalPath, patchPath, async () => { calls++; return {}; }), /out-of-scope/); }
+    const transport = mockFetch(async () => { throw new Error('fetch must not run'); });
+    try { await assert.rejects(() => module.publish(proposalPath, patchPath), /proposal scope is invalid/); }
     finally { for (const key of Object.keys(process.env)) if (!(key in prior)) delete process.env[key]; Object.assign(process.env, prior); }
-    assert.equal(calls, 0);
+    assert.equal(transport.calls.length, 0);
+    transport.restore();
   } finally { rmSync(f.base, { recursive: true, force: true }); }
 });
 
@@ -327,16 +501,11 @@ test('publisher rejects unapproved fetch and push origins before passing a token
         : { push: 'https://attacker.example/repository' }));
       try {
         const module = await import(`../scripts/hub/propose-updates.ts?origin=${key}-${Date.now()}`);
-        let writes = 0;
-        await assert.rejects(() => module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch'), async (url, _token, init) => {
-          if (init?.method === 'POST') writes++;
-          if (url.includes('/pulls?')) return [];
-          if (url.endsWith('/projects/fixture-project/')) return { id: 'fixture-project', identifier: 'HUHHB' };
-          if (url.endsWith('/issues/')) return { results: [], next_page_results: false };
-          if (url.endsWith('/labels/')) return { results: [{ id: 'type-id', name: 'enhancement' }, { id: 'area-id', name: 'skills' }], next_page_results: false };
-          return {};
-        }), /publisher origin is not approved/);
-        assert.equal(writes, 0);
+        const transport = mockFetch(async () => { throw new Error('fetch must not run'); });
+        try {
+          await assert.rejects(() => module.publish(join(output, 'proposal.json'), join(output, 'proposal.patch')), /operation failed/);
+          assert.equal(transport.calls.length, 0);
+        } finally { transport.restore(); }
         assert.ok(readFileSync(f.envAudit, 'utf8').split('\n').filter(Boolean).every(row => row === '[false,false]'));
       } finally { for (const envKey of Object.keys(process.env)) if (!(envKey in previous)) delete process.env[envKey]; Object.assign(process.env, previous); }
     } finally { rmSync(f.base, { recursive: true, force: true }); }

@@ -1,0 +1,5 @@
+package|principle-explain-the-number|0.1.0|benchmark-checklist|Check what a measurement actually measures before trusting its result.
+source|principle-explain-the-number|third-party|https://github.com/backnotprop/pstack|skills/principle-explain-the-number|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-explain-the-number|skills/principle-explain-the-number/SKILL.md|"Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think."
+asset|principle-explain-the-number|skills/principle-explain-the-number/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-explain-the-number|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

@@ -1,0 +1,5 @@
+package|principle-test-behavior-not-implementation|0.1.0|-|Test user-visible behavior and invariants instead of private details.
+source|principle-test-behavior-not-implementation|third-party|https://github.com/backnotprop/pstack|skills/principle-test-behavior-not-implementation|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-test-behavior-not-implementation|skills/principle-test-behavior-not-implementation/SKILL.md|"Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
+asset|principle-test-behavior-not-implementation|skills/principle-test-behavior-not-implementation/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-test-behavior-not-implementation|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

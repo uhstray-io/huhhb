@@ -1,0 +1,5 @@
+package|maintain-verification-skill|0.1.0|-|Keep a project's verification skill and feature map accurate against source and live behavior.
+source|maintain-verification-skill|third-party|https://github.com/backnotprop/pstack|skills/maintain-verification-skill|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|maintain-verification-skill|skills/maintain-verification-skill/SKILL.md|"Periodic pass that keeps a project's verification skill and feature map honest: parallel source readers per feature, one live session driving every feature, at most one PR of proven corrections. Use for /maintain-verification-skill or \"audit the verify skill\"."
+asset|maintain-verification-skill|skills/maintain-verification-skill/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|maintain-verification-skill|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

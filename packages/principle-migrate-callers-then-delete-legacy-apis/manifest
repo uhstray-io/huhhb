@@ -1,0 +1,5 @@
+package|principle-migrate-callers-then-delete-legacy-apis|0.1.0|-|Move callers and remove the old API in the same change wave.
+source|principle-migrate-callers-then-delete-legacy-apis|third-party|https://github.com/backnotprop/pstack|skills/principle-migrate-callers-then-delete-legacy-apis|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-migrate-callers-then-delete-legacy-apis|skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md|"Apply when introducing a new internal API while old callers still exist. Migrate callers and delete the old API in the same wave instead of preserving compatibility layers."
+asset|principle-migrate-callers-then-delete-legacy-apis|skills/principle-migrate-callers-then-delete-legacy-apis/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-migrate-callers-then-delete-legacy-apis|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

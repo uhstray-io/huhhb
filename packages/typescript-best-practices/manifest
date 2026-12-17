@@ -1,0 +1,6 @@
+package|typescript-best-practices|0.1.0|principle-type-system-discipline,principle-boundary-discipline|Apply TypeScript patterns for types, errors, async work, modules, and boundaries.
+source|typescript-best-practices|third-party|https://github.com/backnotprop/pstack|skills/typescript-best-practices|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|typescript-best-practices|skills/typescript-best-practices/SKILL.md|TypeScript best practices. Use when reading or editing any .ts or .tsx file.
+asset|typescript-best-practices|skills/typescript-best-practices/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|typescript-best-practices|skills/typescript-best-practices/references/patterns.md|On-request TypeScript pattern reference linked from the skill.
+asset|typescript-best-practices|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

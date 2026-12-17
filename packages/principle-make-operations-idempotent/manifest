@@ -1,0 +1,5 @@
+package|principle-make-operations-idempotent|0.1.0|-|Design retries and restarts to converge on the same end state.
+source|principle-make-operations-idempotent|third-party|https://github.com/backnotprop/pstack|skills/principle-make-operations-idempotent|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
+skill|principle-make-operations-idempotent|skills/principle-make-operations-idempotent/SKILL.md|"Apply when designing commands, lifecycle steps, or processing loops that run amid crashes, restarts, and retries. Converge to the same end state regardless of partial prior runs."
+asset|principle-make-operations-idempotent|skills/principle-make-operations-idempotent/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|principle-make-operations-idempotent|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

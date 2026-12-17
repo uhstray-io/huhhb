@@ -62,7 +62,7 @@ package|huhhb|2.4.0|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
 skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|696064a7d873caaa263dc8dccf7f206e2356b154c3f5054b253bef70bf0602f8
 script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|38636797de4fec4972995c4a4f057eced524101b4f0a8e93191e81114f9c9ddd
-script|huhhb|bin/hub.ps1|Agent runs bundled bin/hub.ps1 with Windows PowerShell 5.1|7fd388df5837ad2ad349ba936e605572e0274a019dd0b0dba25a8d484b4faad3
+script|huhhb|bin/hub.ps1|Agent runs bundled bin/hub.ps1 with Windows PowerShell 5.1|0989df0ce596d9966d43ee1df998b657c38e280cb5ccf522330a34b5a0ebd25c
 skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by name or description|da12180d731432f6213a7eccb56d7866b399bde6540bcade0fac7622d842a1d6
 skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|2056b08922815e1657dc41ad5aebf360b1dfb7d316fd5a3d630a030c912d99a0
 skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|44be998fd1be3124c3643817e71fc11e998b6f47e83ab53b8519c16e4dc5c35c

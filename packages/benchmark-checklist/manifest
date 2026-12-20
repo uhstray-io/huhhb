@@ -1,5 +1,0 @@
-package|benchmark-checklist|0.1.0|-|Check benchmark setup, limits, repeatability, relevance, and whether results measure the intended work.
-source|benchmark-checklist|third-party|https://github.com/backnotprop/pstack|skills/benchmark-checklist|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|benchmark-checklist|skills/benchmark-checklist/SKILL.md|"Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured."
-asset|benchmark-checklist|skills/benchmark-checklist/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|benchmark-checklist|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

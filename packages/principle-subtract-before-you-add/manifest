@@ -1,5 +1,0 @@
-package|principle-subtract-before-you-add|0.1.0|-|Remove dead and redundant code before expanding a design.
-source|principle-subtract-before-you-add|third-party|https://github.com/backnotprop/pstack|skills/principle-subtract-before-you-add|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-subtract-before-you-add|skills/principle-subtract-before-you-add/SKILL.md|"Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base."
-asset|principle-subtract-before-you-add|skills/principle-subtract-before-you-add/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-subtract-before-you-add|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

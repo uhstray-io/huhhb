@@ -82,15 +82,21 @@ direction. Do not open a third fix-task on your own.
 
 ## Merge gate
 
+Before merging into the default branch or `main`, read the repository's
+`CONTRIBUTING.md` on the current base and proposed head wherever present.
+Apply its requirements to the final diff. Resolve any violations before
+merging. Repeat if either revision changes.
+
 The orchestrating session merges a PR **only** when ALL of these hold on the PR's current head:
 
 - **(a)** checks are green — `gh pr checks <pr>` all pass;
 - **(b)** no review thread is unanswered — every finding is fixed and pushed, or answered on the PR with the reason it was not changed;
 - **(c)** the review rounds are complete on the final head: one round for a PR into a feature or integration branch, two for a promotion into the default branch. A round is a CodeRabbit review, or a fallback reviewer agent's review when CodeRabbit is unavailable. A round on an earlier commit does not count: a push after it needs a new round;
 - **(d)** the last round on the final head asked for no changes;
-- **(e)** version reconciled: if `main`'s manifest version moved past this
-  PR's claim, re-bump to the next free number (final pre-merge commit)
-  per AGENTS.md's Release Checklist. Docs/CI-only PRs carry no bump — skip (e).
+- **(e)** contribution rules checked on the current revisions as described
+  above, including for docs and CI changes. Reconcile each changed package's
+  version against the target branch and follow the repository's release
+  policy. Changes outside packages need no package version bump.
 
 Merge with a merge commit, bound to the head the rounds reviewed:
 

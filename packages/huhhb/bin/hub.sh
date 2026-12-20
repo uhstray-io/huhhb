@@ -299,8 +299,15 @@ case $action in
   list|search)
     QUERY="$query" awk -F'|' '
       BEGIN { n=split(tolower(ENVIRON["QUERY"]),terms," ") }
+      NR==FNR {
+        if ($1=="skill") {
+          split($3,path,"/")
+          skills[$2]=skills[$2] " " path[2]
+        }
+        next
+      }
       $1=="package" {
-        text=tolower($2 " " $5)
+        text=tolower($2 " " $5 skills[$2])
         for (i=1;i<=n;i++) if (!index(text, terms[i])) next
         if (!count) {
           print "| # | Package | Version | Purpose | Requires |"
@@ -308,7 +315,7 @@ case $action in
         }
         printf "| %d | %s | %s | %s | %s |\n", ++count,$2,$3,$5,($4=="-" ? "none" : $4)
       }
-      END { print ""; print count+0 " package(s)" }' "$tmp/catalog"
+      END { print ""; print count+0 " package(s)" }' "$tmp/catalog" "$tmp/catalog"
     exit ;;
   info)
     awk -F'|' -v name="$names" '

@@ -1,5 +1,0 @@
-package|principle-outcome-oriented-execution|0.1.0|-|Reach the target design through explicit, verifiable phases.
-source|principle-outcome-oriented-execution|third-party|https://github.com/backnotprop/pstack|skills/principle-outcome-oriented-execution|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-outcome-oriented-execution|skills/principle-outcome-oriented-execution/SKILL.md|"Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code."
-asset|principle-outcome-oriented-execution|skills/principle-outcome-oriented-execution/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-outcome-oriented-execution|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

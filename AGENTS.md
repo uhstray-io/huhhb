@@ -7,7 +7,10 @@ stay consistent with this file.
 
 ## Hub v2
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. Uhstray
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before making changes. Before
+each merge into `main`, read the current guide on `main` and the proposed
+revision, then verify the final diff against both. Stop on violations.
+Keep collaborating skills in a single product package. Uhstray
 members may commit directly. External contributors submit a pull request.
 Write conventional commit subjects without AI attribution or tool names.
 Use the same convention for PR descriptions.

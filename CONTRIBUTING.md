@@ -1,13 +1,31 @@
 # Contributing to Hub v2
 
-Read this guide before contributing. Uhstray members may commit directly to
-`main` without PR review. Contributors outside Uhstray submit a pull request.
-The same package requirements apply to both.
+Read this guide before contributing and again before merging into `main`.
+Uhstray members can commit directly to the repository. External contributors
+submit pull requests. Follow the same package rules and branch protections.
+
+## Before merging into main
+
+The person or agent performing the merge must read the current guide on
+`main` and any changes to it in the proposed revision. Check the final diff
+against the package, attribution and test requirements below. Resolve any
+mismatch before merging. Recheck after a new push.
 
 ## Package structure
 
-Group files that install, update and come out together into one package.
-A single `SKILL.md` can be a package. A suite can depend on separate packages.
+**One product is one package.** Keep skills that work together under one
+package ID, version, source pin and manifest. Install, update and remove
+them together. List each `skills/NAME/SKILL.md` and supporting file under
+the product ID. Calls between its skills need no package dependencies.
+
+For example, [Pstack](packages/pstack/manifest) includes `bro`, `how` and
+`why`. A user installs `pstack` once and can invoke each skill by its own
+name. [Emil Design](packages/emil-design/manifest) groups the design and
+animation skills. Do not publish individual packages or a dependency suite
+for the components of one product.
+
+An independent skill can ship alone. Use a suite only for independently
+useful products with separate release and installation lifecycles.
 Declare dependencies by name. Put all payloads under `packages/NAME/`.
 The directory must stand alone. Each file except the manifest must appear
 exactly once. The manager's `.claude-plugin/plugin.json` is host metadata
@@ -60,6 +78,13 @@ the source repository and directory. For imported content, include the exact
 upstream commit and brief instructions for retrieving and integrating the files.
 Check the license for that directory and include the required attribution,
 license at `licenses/LICENSE` and any notices. Preserve third-party files unchanged.
+
+For a multi-skill import, set the source directory to the common upstream
+parent (usually `skills`). Each declared skill directory selects one child
+of that parent. Keep one shared root license and all required notices.
+Review membership changes explicitly. Upstream sync updates only the
+declared children together and stops if one disappears. Check that the
+catalog contains a single product entry and test the whole package.
 
 ## Testing
 

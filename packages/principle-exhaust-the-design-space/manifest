@@ -1,5 +1,0 @@
-package|principle-exhaust-the-design-space|0.1.0|-|Compare competing prototypes before choosing a novel design.
-source|principle-exhaust-the-design-space|third-party|https://github.com/backnotprop/pstack|skills/principle-exhaust-the-design-space|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-exhaust-the-design-space|skills/principle-exhaust-the-design-space/SKILL.md|"Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing."
-asset|principle-exhaust-the-design-space|skills/principle-exhaust-the-design-space/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-exhaust-the-design-space|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

@@ -42,3 +42,18 @@ If you installed Evolve before the package restructuring, run
 `/huhhb-update evolve evolve-skills`. The field promotion report changed to
 `usage.ts report`. Updating the suite alone retains member pins. To refresh
 all six members, explicitly name them. Only include installed packages.
+
+## Moving from individual Pstack or Emil skills
+
+Existing pinned installs stay in place. Run `/huhhb-status` and preserve
+any local edits before changing packages. For each product, remove its
+previously requested packages using `/huhhb-remove NAME`. Start with
+dependents (for example, remove `ketchup-video` before `ketchup` and
+`bro`). Review the cleanup plan and repeat for remaining direct pins.
+Installing the new product while old copies remain can cause path conflicts.
+
+Use `/huhhb-add pstack` or `/huhhb-add emil-design` and review the entire
+product before approval. Skill names and invocation paths remain the same.
+Run `/huhhb-status` to verify one pin per installed product. Commit the
+removals and replacement together. For the previous split catalog use
+revision `ff33c81d460ad5d2cc5674107b730106ee27495d`.

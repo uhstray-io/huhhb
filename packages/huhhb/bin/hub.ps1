@@ -207,8 +207,12 @@ function Show-Packages {
     $terms = ($names -join ' ').Trim() -split '\s+'
     :package foreach ($pkg in $catalog.Packages.Values) {
         $kind, $id, $version, $deps, $summary = $pkg.Meta
+        $text = "$id $summary"
+        foreach ($row in $pkg.Rows) {
+            if ($row.StartsWith('skill|')) { $text += ' ' + $row.Split('|')[2].Split('/')[1] }
+        }
         foreach ($term in $terms) {
-            if ("$id $summary".IndexOf($term, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue package }
+            if ($text.IndexOf($term, [StringComparison]::OrdinalIgnoreCase) -lt 0) { continue package }
         }
         if (!$count) {
             '| # | Package | Version | Purpose | Requires |'

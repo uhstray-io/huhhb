@@ -1,5 +1,0 @@
-package|principle-experience-first|0.1.0|-|Prioritize user experience when making product and scope tradeoffs.
-source|principle-experience-first|third-party|https://github.com/backnotprop/pstack|skills/principle-experience-first|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-experience-first|skills/principle-experience-first/SKILL.md|"Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
-asset|principle-experience-first|skills/principle-experience-first/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-experience-first|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

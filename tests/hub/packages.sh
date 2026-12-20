@@ -12,6 +12,10 @@ mkdir -p "$CODEX_HOME" "$CLAUDE_CONFIG_DIR" "$tmp/project"
 cd "$tmp/project"
 git init -q
 hub() { bash "$HUHHB_SOURCE/packages/huhhb/bin/hub.sh" "$@"; }
+hub search KETCHUP-VIDEO > "$tmp/search"
+grep -Fq '| 1 | pstack |' "$tmp/search"
+hub search pick-ui-library > "$tmp/search"
+grep -Fq '| 1 | emil-design |' "$tmp/search"
 names=()
 while IFS='|' read -r kind name _; do
   if [[ $kind == package ]]; then names+=("$name"); fi
@@ -26,6 +30,20 @@ const assert = require('node:assert/strict')
 const root = process.env.HUHHB_SOURCE
 const testTmp = process.env.HUHHB_TEST_TMP
 const rows = fs.readFileSync(root + '/catalog.txt','utf8').trim().split('\n').map(line => line.split('|'))
+// One upstream product has one owner and one pin, even for internal cross-skill calls.
+for (const [id, repo, examples] of [
+  ['pstack', 'backnotprop/pstack', ['bro', 'how', 'why', 'ketchup', 'typescript-best-practices']],
+  ['emil-design', 'emilkowalski/skills', ['emil-design-eng', 'choreograph', 'review-animations']],
+]) {
+  const owners = rows.filter(r => r[0] === 'source' && r[3] === 'https://github.com/' + repo)
+  assert.deepEqual(owners.map(r => [r[1], r[4]]), [[id, 'skills']])
+  assert.equal(rows.find(r => r[0] === 'package' && r[1] === id)[3], '-')
+  const skills = rows.filter(r => r[0] === 'skill' && r[1] === id).map(r => r[2].split('/')[1])
+  for (const name of examples) {
+    assert.ok(skills.includes(name), name)
+    assert.ok(!rows.some(r => r[0] === 'package' && r[1] === name))
+  }
+}
 const expected = rows.filter(([kind]) => kind === 'skill').map(row => row[2].split('/')[1])
 const retired = new Set(['memory','memory-mine','memory-search','memory-status','memory-suite',
   'brainstorming','finishing-a-development-branch','receiving-code-review','requesting-code-review',
@@ -62,7 +80,7 @@ function scopedMetadata(text) {
   assert.equal(fields.get('disable-model-invocation'), 'true')
   return fields.get('name')
 }
-const scopedSource = root + '/packages/typescript-best-practices/skills/typescript-best-practices/SKILL.md'
+const scopedSource = root + '/packages/pstack/skills/typescript-best-practices/SKILL.md'
 const scopedText = fs.readFileSync(scopedSource, 'utf8')
 const scopedName = scopedMetadata(scopedText)
 function checkDelivered(candidate) {

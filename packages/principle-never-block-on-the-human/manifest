@@ -1,5 +1,0 @@
-package|principle-never-block-on-the-human|0.1.0|-|Continue reversible work without needless approval requests.
-source|principle-never-block-on-the-human|third-party|https://github.com/backnotprop/pstack|skills/principle-never-block-on-the-human|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-never-block-on-the-human|skills/principle-never-block-on-the-human/SKILL.md|"Apply when tempted to ask 'should I do X?' on reversible work."
-asset|principle-never-block-on-the-human|skills/principle-never-block-on-the-human/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-never-block-on-the-human|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

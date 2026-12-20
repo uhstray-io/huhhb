@@ -5,6 +5,20 @@ before editing. The manager runs in Windows PowerShell 5.1 on Windows
 and Bash on Linux and macOS. The test harness
 also uses Git and Node 22.18+ for fixtures, assertions and package tests.
 
+## Verify a multi-skill package
+
+Use the [local checkout walkthrough](WALKTHROUGH.md#optional-local-checkout)
+in a disposable project. Run `/huhhb-search ketchup-video` and verify that
+`pstack` appears once. Preview and approve `/huhhb-add pstack`, then run
+`/huhhb-status`. Expect one direct package pin. Check that `bro`, `how`
+and `why` are discoverable. Repeat with `pick-ui-library` and `emil-design`.
+Remove `pstack` and confirm that the design skills remain.
+
+Before merging into `main`, read the [contribution guide](CONTRIBUTING.md)
+on the base and review any proposed edits. Check the final diff for one
+manifest per product, complete file declarations, notices and test coverage.
+The Package runtime tests workflow shows the guide in its PR summary.
+
 ## Validate a Windows checkout
 
 Run `node tests/hub/windows.ts` from the repository root on Windows.

@@ -1,4 +1,0 @@
-package|pick-ui-library|0.1.0|-|Recommend UI component libraries for frontend tasks
-source|pick-ui-library|third-party|https://github.com/emilkowalski/skills|skills/pick-ui-library|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
-skill|pick-ui-library|skills/pick-ui-library/SKILL.md|Recommend a frontend UI library on explicit request. The skill declares disable-model-invocation. No hooks
-asset|pick-ui-library|licenses/LICENSE|Upstream file

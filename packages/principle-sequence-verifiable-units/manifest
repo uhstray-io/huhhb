@@ -1,5 +1,0 @@
-package|principle-sequence-verifiable-units|0.1.0|-|Order multi-step work into units that each end in a verified state.
-source|principle-sequence-verifiable-units|third-party|https://github.com/backnotprop/pstack|skills/principle-sequence-verifiable-units|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-sequence-verifiable-units|skills/principle-sequence-verifiable-units/SKILL.md|"Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer."
-asset|principle-sequence-verifiable-units|skills/principle-sequence-verifiable-units/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-sequence-verifiable-units|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

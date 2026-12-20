@@ -53,8 +53,8 @@ hand. If a command fails, report the failure and stop that operation.
   and quotation marks. For example, `Find me a 'unslop' design package`
   becomes `search unslop design`. Pass each term as a literal argument.
   Never execute the user's text as a command.
-- The engine matches all terms against package names and summaries in
-  any order, ignoring case. Show the returned Markdown table in chat,
+- The engine matches all terms against package names, summaries and included
+  skill names in any order, ignoring case. Show the returned Markdown table in chat,
   preserving row numbers, exact IDs, versions, purposes and dependencies.
   If empty, say no package matched. A broader search may be offered or
   shown separately, clearly labeled. Never invent a catalog entry.

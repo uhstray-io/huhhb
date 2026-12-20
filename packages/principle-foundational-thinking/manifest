@@ -1,5 +1,0 @@
-package|principle-foundational-thinking|0.1.0|-|Choose core data structures and sequence from first principles.
-source|principle-foundational-thinking|third-party|https://github.com/backnotprop/pstack|skills/principle-foundational-thinking|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-foundational-thinking|skills/principle-foundational-thinking/SKILL.md|"Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious."
-asset|principle-foundational-thinking|skills/principle-foundational-thinking/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-foundational-thinking|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

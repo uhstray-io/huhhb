@@ -13,6 +13,12 @@ dependencies once, rejects cycles and checks for duplicate destinations.
 | `agents/NAME.md` or `agents/NAME.toml` | `.claude/agents/` or `.codex/agents/` respectively |
 | Other declared files | `.huhhb/packages/PACKAGE/` preserving relative paths |
 
+[Pstack](packages/pstack/manifest) and [Emil Design](packages/emil-design/manifest)
+each own multiple skill directories. For example, `packages/pstack/skills/bro/`
+installs as `skills/bro/` under each target agent directory. Search matches
+`bro` and returns the owning package. Installation, updates and removal use
+`pstack`. The lockfile stores one package pin and tracks each installed file.
+
 [Grounding](packages/grounding/) is a small working example.
 [Evolve](packages/evolve/) includes a runtime and [Evolve Suite](packages/evolve-suite/)
 groups packages by name. The [marketplace](.claude-plugin/marketplace.json)
@@ -37,6 +43,15 @@ catalog for available packages and the project lockfile for installed
 state. It resolves dependencies and targets, checks hashes, stages updates,
 binds approval to the plan, writes files and rolls back failed operations.
 The agent reports command failures and never substitutes manual edits.
+
+## Upstream imports
+
+The [maintainer tool](scripts/hub/upstream.ts) compares a product with its
+pinned upstream revision. For a multi-skill package, the source directory
+names the common parent. The manifest selects the child skill directories.
+Unlisted siblings stay outside the import. A missing member blocks staging.
+A reviewed update changes the product version and upstream pin together.
+Consumer projects retain their own Hub commit pins until an approved update.
 
 ## Distribution
 

@@ -10,6 +10,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Show contribution guidelines before merging to main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        shell: bash
+        run: |
+          test -s CONTRIBUTING.md
+          git show HEAD^1:CONTRIBUTING.md > "$RUNNER_TEMP/base-guide.md"
+          {
+            echo '## Read before merging into main'
+            cat "$RUNNER_TEMP/base-guide.md"
+            if ! cmp -s "$RUNNER_TEMP/base-guide.md" CONTRIBUTING.md; then
+              echo
+              echo '## Proposed revision'
+              cat CONTRIBUTING.md
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/setup-node@v4
         with:
           node-version: "22.22"

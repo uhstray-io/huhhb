@@ -1,5 +1,0 @@
-package|ketchup|0.1.0|bro|Summarize recent chat changes and the decisions waiting on the user.
-source|ketchup|third-party|https://github.com/backnotprop/pstack|skills/ketchup|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|ketchup|skills/ketchup/SKILL.md|"Catch the user up on what changed in this chat since their last message, in plain words and small visuals. List every item waiting on them with what they need to decide it from the reply alone. Use for /ketchup."
-asset|ketchup|skills/ketchup/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|ketchup|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

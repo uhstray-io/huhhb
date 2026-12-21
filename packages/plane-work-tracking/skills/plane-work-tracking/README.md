@@ -158,8 +158,8 @@ Time is wall clock. The session records the start time when it claims an item, a
 
 If a session finds a claim left open by an earlier session, it first logs that earlier stretch.
 
-- It proposes the branch's last commit time as the end of that stretch, rather than the present, so overnight idle time does not count as work. You confirm it.
-- If the last commit is older than the claim, or work continued after it, the session asks you for the end time or an estimate.
+- It takes the branch's last commit time as the end of that stretch, rather than the present, so overnight idle time does not count as work. It does not ask you to confirm it.
+- If the last commit is older than the claim, or work continued after it, the session logs the item's estimate instead, and names that basis in the work log.
 
 It then restarts the clock and either carries on with the item or closes it out.
 

@@ -116,8 +116,8 @@ source|onboarding|first-party|https://github.com/uhstray-io/huhhb|packages/onboa
 skill|onboarding|skills/onboarding/SKILL.md|Guide Codex and Claude Code setup and configuration|292b1b3acec8374e7b28e49013fdb1698cfbf4ab769ea4e798bd51a5dc9a9e36
 package|plane-work-tracking|0.1.6|-|Coordinate Plane work items with repository sessions
 source|plane-work-tracking|first-party|https://github.com/uhstray-io/huhhb|packages/plane-work-tracking|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-asset|plane-work-tracking|skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)|f502288b54d382d32fa785f7ec1fdc5bbfd60b577f6f249df6f367afee3d2c47
-skill|plane-work-tracking|skills/plane-work-tracking/SKILL.md|Coordinate Plane work items with repository sessions|5571a995b7b2409c650366b310e8ccb171fe3a045c32da528f57688ad559ae3e
+asset|plane-work-tracking|skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)|178457726d9cd1d2ef2dbca9071c64ccd834cba75076a90efb2946ea45ee69d4
+skill|plane-work-tracking|skills/plane-work-tracking/SKILL.md|Coordinate Plane work items with repository sessions|51f96d21fbb8af303e78db07cc86b278047fe79a85974db3c976346e90b98398
 hook|plane-work-tracking|hooks/plane-binding.sh|Report the bound Plane module and open work|1a13f6eb1faf9fac5492536e3a118201499d27c1750922907f01f9dca0ef7728|SessionStart
 package|pr-shepherd|0.2.5|-|Manage pull requests with Git and authenticated GitHub CLI (gh)
 source|pr-shepherd|first-party|https://github.com/uhstray-io/huhhb|packages/pr-shepherd|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit

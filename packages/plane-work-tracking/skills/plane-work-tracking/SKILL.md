@@ -92,11 +92,14 @@ Copy this checklist for every item.
      pattern leaves another session's claim alone), then `--unset branch.<b>.planeItemStart`.
 
 **Resumed claim** (the SessionStart hook reports an OPEN CLAIM from an earlier session): log that
-earlier segment first, without asking the user. Its end is the branch's last commit
-(`git log -1 --format=%ct`) rather than now, which would count idle time. If the last commit is
-older than `planeItemStart`, or work went on after it, log the item's estimate instead. Name the
-basis (last commit or estimate) in the work log's `description`. Never ask the user how long the
-work took. Then reset `planeItemStart` to now and continue, or close out.
+earlier segment first, without asking the user. Its end is the later of the branch's last commit
+(`git log -1 --format=%ct`) and the newest modification time of a file `git status --porcelain`
+lists (work left uncommitted or untracked), rather than now, which would count idle time. If that
+end is older than `planeItemStart`, or neither time can be read, log the item's time estimate when
+the item records one in minutes or hours (never a point or category value); with none, log 1
+minute. Name the basis (last commit, changed file, estimate, or the 1-minute floor) in the work
+log's `description`. Never ask the user how long the work took. Then reset `planeItemStart` to now
+and continue, or close out.
 
 ## GitHub issues
 

@@ -97,10 +97,10 @@ config|huhhb|skills/huhhb-remove/agents/openai.yaml|Require explicit user invoca
 config|huhhb|skills/huhhb-search/agents/openai.yaml|Require explicit user invocation of huhhb-search in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
 config|huhhb|skills/huhhb-status/agents/openai.yaml|Require explicit user invocation of huhhb-status in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
 config|huhhb|skills/huhhb-update/agents/openai.yaml|Require explicit user invocation of huhhb-update in Codex|a1499d95abd8447558c535fe5554adcc3c9b988a0a39264a6283d430effe1e94
-package|humanizer|0.1.0|-|Edit prose to preserve the voice of its author
-source|humanizer|third-party|https://github.com/blader/humanizer|.|a32f24407364c74c812b43c15926d638bee1e072|Siqi Chen|MIT|Retrieve the listed upstream files at this revision and include the root license
+package|humanizer|0.2.0|-|Edit prose to preserve the voice of its author
+source|humanizer|third-party|https://github.com/blader/humanizer|skills/humanizer|772ddef05eaca885ea74a24eb3ff56c96a200a3b|Siqi Chen|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
 asset|humanizer|licenses/LICENSE|MIT license from Siqi Chen|4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96
-skill|humanizer|skills/humanizer/SKILL.md|Edit prose to preserve the voice of its author|3013910ef5433dab12f0d2b86d9cf9e3421a253ef986518a68ef07aa29629bdc
+skill|humanizer|skills/humanizer/SKILL.md|Edit prose to preserve the voice of its author|c9eeeb780531b412312b4649be974920306daa8676568e1be7ba7fddf33cb5d5
 package|markdown-to-pdf|0.1.2|-|Render Markdown with uv and WeasyPrint
 source|markdown-to-pdf|first-party|https://github.com/uhstray-io/huhhb|packages/markdown-to-pdf|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|markdown-to-pdf|skills/markdown-to-pdf/SKILL.md|Render Markdown with uv and WeasyPrint|7280bb10e158fbee3478add1a3d3ad88d91f90b56a0e384fc4082339931cca89

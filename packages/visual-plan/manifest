@@ -1,0 +1,11 @@
+package|visual-plan|0.1.0|-|Interactive visual plans to review before coding. Uses the separate Agent-Native service or npx CLI, neither installed here. Hosted mode is the default and uploads plan content to plan.agent-native.com
+source|visual-plan|third-party|https://github.com/BuilderIO/skills|skills/visual-plan|575d0376f8adf9bc87b2f5b1a18f3e2d3d7dde6d|Builder.io|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
+skill|visual-plan|skills/visual-plan/SKILL.md|Turn a text plan into a visual plan with diagrams, wireframes, annotated code and open questions. Runs on request, and an agent may also choose it when a plan needs visual review. No hooks. Hosted mode needs the Plan MCP connector and uploads the plan. Set AGENT_NATIVE_PLANS_MODE=local-files to keep plan files on this machine. Local mode runs npx @agent-native/core@latest, which is unpinned and sends telemetry unless DO_NOT_TRACK=1 is set. Its preview is a web page hosted by Builder.io that loads third-party trackers. In a test on 2026-12-22 they received the plan title and the local preview link token, which opens the plan while the preview runs. The plan body phrases searched for did not appear in outgoing requests. For private work run plan local check without plan local serve
+asset|visual-plan|skills/visual-plan/README.md|Upstream overview of modes and installation
+asset|visual-plan|skills/visual-plan/references/canvas.md|Canvas and artboard rules
+asset|visual-plan|skills/visual-plan/references/connection.md|Hosted Plan connector setup and recovery guide
+asset|visual-plan|skills/visual-plan/references/document-quality.md|Plan document quality rules
+asset|visual-plan|skills/visual-plan/references/exemplar.md|Good and bad plan examples
+asset|visual-plan|skills/visual-plan/references/local-files.md|Local-files mode contract and commands
+asset|visual-plan|skills/visual-plan/references/wireframe.md|Wireframe quality rules
+asset|visual-plan|licenses/LICENSE|Upstream MIT license from Builder.io

@@ -86,9 +86,30 @@ Review membership changes explicitly. Upstream sync updates only the
 declared children together and stops if one disappears. Check that the
 catalog contains a single product entry and test the whole package.
 
+## Registration and categories
+
+Use `agent` for delegated agents. The installer routes `agents/review.toml`
+to `.codex/agents/review.toml` and `agents/review.md` to
+`.claude/agents/review.md`. Supply each supported host's own format.
+An `asset` inside a skill only travels with that skill.
+
+Keep imported definitions under `skills/NAME/agents/` unchanged. For each
+TOML or Markdown definition there, include an identical registered copy
+under `agents/`. Replace underscores with hyphens in the registration
+filename only. For example, `skills/demo/agents/demo_review.toml` maps to
+`agents/demo-review.toml`. Skill metadata such as `openai.yaml` stays local.
+
+Declare Windows launchers (`.cmd`, `.bat`, `.ps1`) and shell helpers in
+script directories as `script`. Describe the invocation and side effects
+in the approval preview. Use `hook` with an event for automatic
+`hooks/*.sh` entries. Use `asset` for passive files such as images and
+licenses. The catalog build checks these categories on every pull request.
+
 ## Testing
 
-Match testing to the change. A text-only skill may need no separate test.
+Test packaging and installation only. Never invoke a skill, run its
+workflow or evaluate its output as part of Hub testing. Run
+`bash tests/hub/manifest-lint.sh` to check the registration fixtures.
 If you change where a skill is installed or how an agent discovers it, check
 that the affected agents can load it in a sample project.
 

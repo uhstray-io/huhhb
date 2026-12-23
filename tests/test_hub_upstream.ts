@@ -331,7 +331,7 @@ test('folded descriptions and a Hub-supported embedded Stop hook stage with a di
     copyFileSync(fileURLToPath(new URL('../scripts/hub/catalog.sh', import.meta.url)), catalogScript);
     copyFileSync(fileURLToPath(new URL('../packages/huhhb/bin/hub.sh', import.meta.url)), manager);
     chmodSync(manager, 0o644);
-    writeFileSync(join(f.hub, 'packages/huhhb/manifest'), 'package|huhhb|0.1.0|-|Fixture manager\nsource|huhhb|first-party|https://github.com/fixture/huhhb|packages/huhhb|self|Fixture|MIT|Fixture source\nasset|huhhb|bin/hub.sh|Trusted fixture parser\n');
+    writeFileSync(join(f.hub, 'packages/huhhb/manifest'), 'package|huhhb|0.1.0|-|Fixture manager\nsource|huhhb|first-party|https://github.com/fixture/huhhb|packages/huhhb|self|Fixture|MIT|Fixture source\nscript|huhhb|bin/hub.sh|Trusted fixture parser\n');
     const skill = join(f.work, 'skills/folded-stop/SKILL.md');
     const content = [
       '---',

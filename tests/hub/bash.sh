@@ -40,7 +40,7 @@ p=$src/packages/alpha
 mkdir -p "$p/skills/alpha" "$src/packages/session/hooks"
 echo 'skill|alpha|skills/alpha/SKILL.md|Example' >> "$p/manifest"
 echo 'script|alpha|skills/alpha/scripts/run.sh|[executable] Run the named helper' >> "$p/manifest"
-echo 'asset|alpha|skills/alpha/scripts/ordinary.sh|Use when testing hooks, scripts, and ordinary helpers' >> "$p/manifest"
+echo 'script|alpha|skills/alpha/scripts/ordinary.sh|Use when testing hooks, scripts, and ordinary helpers' >> "$p/manifest"
 echo 'hook|session|hooks/start.sh|Initialize example|SessionStart' >> "$src/packages/session/manifest"
 echo 'echo ready' > "$src/packages/session/hooks/start.sh"
 mkdir -p "$p/skills/alpha/scripts"

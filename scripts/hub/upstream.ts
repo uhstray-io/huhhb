@@ -587,7 +587,7 @@ function stage(items: Selection[], sources: Source[], temp: string, resolved?: M
         ? 'skill'
         : ['script', 'command', 'asset', 'config'].includes(previousFields?.[0] ?? '')
           ? previousFields![0]
-          : /\.(?:sh|bash)$/.test(dest) ? 'script' : 'asset';
+          : /\.(?:sh|bash|cmd|bat|ps1)$/i.test(dest) ? 'script' : 'asset';
       if (['command', 'config'].includes(kind) && file.mode === '100755') fail(`staging refused: executable ${kind} mode requires review`);
       const previousDescription = previousFields?.slice(3).join('|');
       const rawDescription = kind === 'skill' && (!previousDescription || finding.changes.includes(dest))

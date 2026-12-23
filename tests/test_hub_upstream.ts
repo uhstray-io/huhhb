@@ -790,3 +790,42 @@ test('one product stages its selected skills together and refuses missing member
   assert.throws(() => cli(f, 'stage'));
   assert.equal(readFileSync(manifest, 'utf8'), updated);
 });
+
+test('staging keeps delegated profiles in sync without overwriting unrelated registrations', () => {
+  const f = fixture('delegates');
+  try {
+    const agents = join(f.work, 'skills/delegates/agents');
+    mkdirSync(agents);
+    const upstream = join(agents, 'demo_review.toml');
+    const copy = join(f.packageDir, 'agents/demo-review.toml');
+    const manifest = join(f.packageDir, 'manifest');
+    function publish(message: string) {
+      runGit(f.work, 'add', '.');
+      runGit(f.work, 'commit', '-qm', message);
+      gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
+    }
+    for (const version of ['initial', 'updated']) {
+      writeFileSync(upstream, version);
+      publish(version);
+      assert.ok(result(f).findings[0].changes.includes('agents/demo-review.toml'));
+      cli(f, 'stage');
+      assert.equal(readFileSync(copy, 'utf8'), version);
+      assert.match(readFileSync(manifest, 'utf8'), /^agent\|delegates\|agents\/demo-review\.toml\|/m);
+      assert.equal(result(f).findings[0].status, 'unchanged');
+    }
+    writeFileSync(copy, 'edited');
+    assert.equal(result(f).findings[0].status, 'local-drift');
+    writeFileSync(copy, 'updated');
+    rmSync(upstream);
+    publish('removed');
+    cli(f, 'stage');
+    assert.ok(!existsSync(copy));
+    mkdirSync(join(f.packageDir, 'agents'), { recursive: true });
+    writeFileSync(copy, 'independent');
+    writeFileSync(manifest, readFileSync(manifest, 'utf8') + 'agent|delegates|agents/demo-review.toml|Local reviewer\n');
+    writeFileSync(upstream, 'new');
+    publish('conflict');
+    assert.throws(() => cli(f, 'stage'), /retained file collision/);
+    assert.equal(readFileSync(copy, 'utf8'), 'independent');
+  } finally { rmSync(f.base, { recursive: true, force: true }); }
+});

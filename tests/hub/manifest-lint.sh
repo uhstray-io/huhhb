@@ -31,6 +31,9 @@ echo 'agent|demo|agents/demo-review.toml|Review on request' >> "$manifest"
 echo 'name = "stale"' > "$pkg/agents/demo-review.toml"
 reject 'needs a matching agent record'
 cp "$pkg/skills/demo/agents/demo_review.toml" "$pkg/agents/demo-review.toml"
+echo '# [guide](../reference/guide.md)' >> "$pkg/skills/demo/agents/demo_review.toml"
+reject 'needs a matching agent record'
+echo '# [guide](../../.agents/skills/demo/reference/guide.md)' >> "$pkg/agents/demo-review.toml"
 printf '%s\n' --- 'name: demo-review' 'description: Review on request' --- > "$pkg/agents/demo-review.md"
 echo 'asset|demo|agents/demo-review.md|Review on request' >> "$manifest"
 reject 'as agent'

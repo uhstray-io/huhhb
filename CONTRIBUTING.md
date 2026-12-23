@@ -94,9 +94,13 @@ to `.codex/agents/review.toml` and `agents/review.md` to
 An `asset` inside a skill only travels with that skill.
 
 Keep imported definitions under `skills/NAME/agents/` unchanged. For each
-TOML or Markdown definition there, include an identical registered copy
-under `agents/`. Replace underscores with hyphens in the registration
-filename only. For example, `skills/demo/agents/demo_review.toml` maps to
+TOML or Markdown definition there, include a registered copy under
+`agents/`. Adjust only Markdown links starting with `../reference/` to
+resolve from the installed profile. For Codex use
+`../../.agents/skills/NAME/reference/` and for Claude use
+`../skills/NAME/reference/`. Upstream staging generates these copies.
+Replace underscores with hyphens in the registration filename only.
+For example, `skills/demo/agents/demo_review.toml` maps to
 `agents/demo-review.toml`. Skill metadata such as `openai.yaml` stays local.
 
 Declare Windows launchers (`.cmd`, `.bat`, `.ps1`) and shell helpers in

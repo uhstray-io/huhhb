@@ -42,9 +42,17 @@ for dir in packages/*; do
         if [[ $rel =~ ^skills/[^/]+/agents/([^/]+\.(toml|md))$ ]]; then
           # Preserve vendored files. Host registration filenames use hyphens.
           target="agents/${BASH_REMATCH[1]//_/-}"
-          # Inventory validation below requires the target to be declared.
-          if [[ ! -f $dir/$target || -L $dir/$target ]] || ! cmp -s "$file" "$dir/$target"; then
-            fail "$id: $rel needs a matching agent record and identical file at $target"
+          # A registered profile resolves skill references from the host's agents/ directory.
+          expected=$file
+          if grep -Fq '](../reference/' "$file"; then
+            owner=${rel#skills/}
+            links="../skills/${owner%%/*}/reference/"
+            if [[ $target == *.toml ]]; then links="../../.agents/skills/${owner%%/*}/reference/"; fi
+            expected="$tmp/profile"
+            sed "s|](\\.\\./reference/|]($links|g" "$file" > "$expected"
+          fi
+          if [[ ! -f $dir/$target || -L $dir/$target ]] || ! cmp -s "$expected" "$dir/$target"; then
+            fail "$id: $rel needs a matching agent record and registered file at $target"
           fi
         fi
         case $rel in

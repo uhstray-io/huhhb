@@ -345,7 +345,12 @@ function packageFiles(bare: string, commit: string, item: Selection, source?: So
     if (!path) continue;
     if (registered.has(path)) fail('colliding agent registration');
     registered.add(path);
-    files.push({ ...file, path, mode: '100644' });
+    const host = path.endsWith('.toml') ? '../../.agents' : '..';
+    const skill = file.path.split('/')[1];
+    const text = file.bytes.toString('utf8');
+    if (!Buffer.from(text).equals(file.bytes)) fail('invalid agent profile encoding');
+    const bytes = Buffer.from(text.replaceAll('](../reference/', `](${host}/skills/${skill}/reference/`));
+    files.push({ ...file, path, bytes, mode: '100644' });
   }
   return files;
 }

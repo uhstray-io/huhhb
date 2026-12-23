@@ -805,17 +805,17 @@ test('staging keeps delegated profiles in sync without overwriting unrelated reg
       gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
     }
     for (const version of ['initial', 'updated']) {
-      writeFileSync(upstream, version);
+      writeFileSync(upstream, version + ' [guide](../reference/guide.md)\n');
       publish(version);
       assert.ok(result(f).findings[0].changes.includes('agents/demo-review.toml'));
       cli(f, 'stage');
-      assert.equal(readFileSync(copy, 'utf8'), version);
+      assert.equal(readFileSync(copy, 'utf8'), version + ' [guide](../../.agents/skills/delegates/reference/guide.md)\n');
       assert.match(readFileSync(manifest, 'utf8'), /^agent\|delegates\|agents\/demo-review\.toml\|/m);
       assert.equal(result(f).findings[0].status, 'unchanged');
     }
     writeFileSync(copy, 'edited');
     assert.equal(result(f).findings[0].status, 'local-drift');
-    writeFileSync(copy, 'updated');
+    writeFileSync(copy, 'updated [guide](../../.agents/skills/delegates/reference/guide.md)\n');
     rmSync(upstream);
     publish('removed');
     cli(f, 'stage');

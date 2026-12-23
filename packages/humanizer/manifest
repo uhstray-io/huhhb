@@ -1,4 +1,4 @@
-package|humanizer|0.1.0|-|Edit prose to preserve the voice of its author
-source|humanizer|third-party|https://github.com/blader/humanizer|.|a32f24407364c74c812b43c15926d638bee1e072|Siqi Chen|MIT|Retrieve the listed upstream files at this revision and include the root license
+package|humanizer|0.2.0|-|Edit prose to preserve the voice of its author
+source|humanizer|third-party|https://github.com/blader/humanizer|skills/humanizer|772ddef05eaca885ea74a24eb3ff56c96a200a3b|Siqi Chen|MIT|[daily] Copy the pinned directory unchanged with the root license and notices
 asset|humanizer|licenses/LICENSE|MIT license from Siqi Chen
 skill|humanizer|skills/humanizer/SKILL.md|Edit prose to preserve the voice of its author

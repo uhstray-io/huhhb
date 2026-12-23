@@ -1,0 +1,85 @@
+package|impeccable|0.1.0|-|Frontend design with five delegated agents. On use, the context launcher may download and run a native engine. Optional edit and Stop hooks require separate setup
+source|impeccable|third-party|https://github.com/pbakaus/impeccable|.agents/skills/impeccable|476a2f7f355f3787f9239d553344305d546c070d|Paul Bakaus|Apache-2.0|[daily] Copy the pinned skill unchanged. Register its agents/*.toml with hyphenated filenames and matching .claude/agents/impeccable-*.md from the same commit. Refresh both sets on pin changes and preserve the licenses and notices
+skill|impeccable|skills/impeccable/SKILL.md|"Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or otherwise improve a frontend interface: websites, landing pages, dashboards, product UI, components, forms, settings, onboarding, empty states, and native iOS or Android screens. Handles UX review, hierarchy, layout, typography, color, motion, UX copy, accessibility, responsive behavior, edge cases, and capturing or documenting design systems (DESIGN.md, tokens). Also for making bland UI bolder, loud UI quieter, or ambitious visual effects. Not for backend-only or non-UI tasks."
+agent|impeccable|agents/impeccable-asset-producer.md|Claude Code delegate on request. Produces clean reusable raster assets from approved Impeccable mock references without redesigning the direction.
+agent|impeccable|agents/impeccable-asset-producer.toml|Codex delegate on request. Produces clean reusable raster assets from approved Impeccable mock references without redesigning the direction.
+agent|impeccable|agents/impeccable-documenter.md|Claude Code delegate on request. Records DESIGN.md and its sidecar from a finished Impeccable build, deriving the design system from the shipped artifact rather than from intentions.
+agent|impeccable|agents/impeccable-documenter.toml|Codex delegate on request. Records DESIGN.md and its sidecar from a finished Impeccable build, deriving the design system from the shipped artifact rather than from intentions.
+agent|impeccable|agents/impeccable-finish-reviewer.md|Claude Code delegate on request. Reviews a finished Impeccable build against its direction contract, the approved comp, and the chosen world's quality bar, returning an ordered list of material fixes.
+agent|impeccable|agents/impeccable-finish-reviewer.toml|Codex delegate on request. Reviews a finished Impeccable build against its direction contract, the approved comp, and the chosen world's quality bar, returning an ordered list of material fixes.
+agent|impeccable|agents/impeccable-manual-edit-applier.md|Claude Code delegate on request. Applies leased Impeccable live manual copy-edit batches to source and returns canonical Apply results.
+agent|impeccable|agents/impeccable-manual-edit-applier.toml|Codex delegate on request. Applies leased Impeccable live manual copy-edit batches to source and returns canonical Apply results.
+agent|impeccable|agents/impeccable-motion-reviewer.md|Claude Code delegate on request. Reviews captured Impeccable motion for continuity, timing, craft, and reduced-motion behavior, returning evidence-cited material fixes.
+agent|impeccable|agents/impeccable-motion-reviewer.toml|Codex delegate on request. Reviews captured Impeccable motion for continuity, timing, craft, and reduced-motion behavior, returning evidence-cited material fixes.
+asset|impeccable|skills/impeccable/agents/impeccable_asset_producer.toml|Upstream file
+asset|impeccable|skills/impeccable/agents/impeccable_documenter.toml|Upstream file
+asset|impeccable|skills/impeccable/agents/impeccable_finish_reviewer.toml|Upstream file
+asset|impeccable|skills/impeccable/agents/impeccable_manual_edit_applier.toml|Upstream file
+asset|impeccable|skills/impeccable/agents/impeccable_motion_reviewer.toml|Upstream file
+asset|impeccable|skills/impeccable/agents/openai.yaml|Upstream file
+asset|impeccable|skills/impeccable/reference/adapt.md|Upstream file
+asset|impeccable|skills/impeccable/reference/adapt.native.md|Upstream file
+asset|impeccable|skills/impeccable/reference/android.md|Upstream file
+asset|impeccable|skills/impeccable/reference/animate.md|Upstream file
+asset|impeccable|skills/impeccable/reference/audit.md|Upstream file
+asset|impeccable|skills/impeccable/reference/audit.native.md|Upstream file
+asset|impeccable|skills/impeccable/reference/bolder.md|Upstream file
+asset|impeccable|skills/impeccable/reference/clarify.md|Upstream file
+asset|impeccable|skills/impeccable/reference/colorize.md|Upstream file
+asset|impeccable|skills/impeccable/reference/component-review.md|Upstream file
+asset|impeccable|skills/impeccable/reference/craft-floor.md|Upstream file
+asset|impeccable|skills/impeccable/reference/craft.md|Upstream file
+asset|impeccable|skills/impeccable/reference/critique-rubric.md|Upstream file
+asset|impeccable|skills/impeccable/reference/critique.md|Upstream file
+asset|impeccable|skills/impeccable/reference/degraded/asset-producer.md|Upstream file
+asset|impeccable|skills/impeccable/reference/degraded/documenter.md|Upstream file
+asset|impeccable|skills/impeccable/reference/degraded/finish-reviewer.md|Upstream file
+asset|impeccable|skills/impeccable/reference/degraded/manual-edit-applier.md|Upstream file
+asset|impeccable|skills/impeccable/reference/degraded/motion-reviewer.md|Upstream file
+asset|impeccable|skills/impeccable/reference/delight.md|Upstream file
+asset|impeccable|skills/impeccable/reference/distill.md|Upstream file
+asset|impeccable|skills/impeccable/reference/doctor.md|Upstream file
+asset|impeccable|skills/impeccable/reference/document.md|Upstream file
+asset|impeccable|skills/impeccable/reference/extract.md|Upstream file
+asset|impeccable|skills/impeccable/reference/generate.md|Upstream file
+asset|impeccable|skills/impeccable/reference/harden.md|Upstream file
+asset|impeccable|skills/impeccable/reference/hooks.md|Upstream file
+asset|impeccable|skills/impeccable/reference/init.md|Upstream file
+asset|impeccable|skills/impeccable/reference/ios.md|Upstream file
+asset|impeccable|skills/impeccable/reference/layout.md|Upstream file
+asset|impeccable|skills/impeccable/reference/live-setup.md|Upstream file
+asset|impeccable|skills/impeccable/reference/live.md|Upstream file
+asset|impeccable|skills/impeccable/reference/mode-operate.md|Upstream file
+asset|impeccable|skills/impeccable/reference/mode-persuade.md|Upstream file
+asset|impeccable|skills/impeccable/reference/mode-read.md|Upstream file
+asset|impeccable|skills/impeccable/reference/new-work-comp.md|Upstream file
+asset|impeccable|skills/impeccable/reference/new-work-world.md|Upstream file
+asset|impeccable|skills/impeccable/reference/new-work.md|Upstream file
+asset|impeccable|skills/impeccable/reference/onboard.md|Upstream file
+asset|impeccable|skills/impeccable/reference/operate.md|Upstream file
+asset|impeccable|skills/impeccable/reference/optimize.md|Upstream file
+asset|impeccable|skills/impeccable/reference/overdrive.md|Upstream file
+asset|impeccable|skills/impeccable/reference/polish.md|Upstream file
+asset|impeccable|skills/impeccable/reference/quieter.md|Upstream file
+asset|impeccable|skills/impeccable/reference/region-map.md|Upstream file
+asset|impeccable|skills/impeccable/reference/routing.md|Upstream file
+asset|impeccable|skills/impeccable/reference/shape.md|Upstream file
+asset|impeccable|skills/impeccable/reference/typeset.md|Upstream file
+asset|impeccable|skills/impeccable/reference/visualize.md|Upstream file
+asset|impeccable|skills/impeccable/scripts/VERSION|Upstream file
+asset|impeccable|skills/impeccable/scripts/command-metadata.json|Upstream file
+asset|impeccable|skills/impeccable/scripts/data/font-index-failures.json|Upstream file
+asset|impeccable|skills/impeccable/scripts/data/font-index.json|Upstream file
+asset|impeccable|skills/impeccable/scripts/engine-checksums.txt|Upstream file
+script|impeccable|skills/impeccable/scripts/impeccable|[executable] User-invoked helper. On skill use, run scripts/impeccable context once per session; Windows uses scripts/impeccable.cmd. It checks local and cached engines, may download a fallback native engine to the user cache, verifies downloaded engines against engine-checksums.txt, then executes the engine. IMPECCABLE_BIN is an explicit override. Optional hooks run per-edit checks and a Stop detector pass; context may repair enabled hooks when prior local consent exists. Hub package installation does not register hooks.
+script|impeccable|skills/impeccable/scripts/impeccable.cmd|Windows launcher on skill use. Run scripts/impeccable.cmd context once per session. Uses a local engine or downloads, verifies and runs a native engine. IMPECCABLE_BIN overrides engine selection. May repair previously approved hooks
+asset|impeccable|skills/impeccable/scripts/live-browser-dom.js|Upstream file
+asset|impeccable|skills/impeccable/scripts/live-browser-ignores.js|Upstream file
+asset|impeccable|skills/impeccable/scripts/live-browser-session.js|Upstream file
+asset|impeccable|skills/impeccable/scripts/live-browser.js|Upstream file
+asset|impeccable|skills/impeccable/scripts/modern-screenshot.umd.js|Upstream file
+asset|impeccable|licenses/LICENSE|Upstream file
+asset|impeccable|licenses/NOTICE.md|Upstream file
+asset|impeccable|licenses/components/modern-screenshot-4.7.0-LICENSE|MIT license for vendored modern-screenshot 4.7.0 from https://registry.npmjs.org/modern-screenshot/-/modern-screenshot-4.7.0.tgz; verified SHA-512 integrity 9YxN+ddPSMMlhylOv25VHzXrl9u67QRxoh7+SEewGtgUw7t6hHTrjptSDJUSne9oG4Xk/h2cwG15nIt4Hc9ujg==
+asset|impeccable|licenses/components/platform-design-skills-LICENSE|Original MIT license for rewritten iOS and Android reference material; source https://github.com/ehmo/platform-design-skills at baff03e456864470db3ba8acebc41a003cbfa541; SHA-256 1126322e2cc8d165adc4c792eeb195717de2bcc7b39be1ce77959d78e87ef685
+asset|impeccable|licenses/components/PROVENANCE.md|Immutable source URLs, archive member paths, hashes, licenses and retrieval checks for bundled third-party components

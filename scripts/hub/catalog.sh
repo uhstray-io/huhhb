@@ -35,6 +35,31 @@ for dir in packages/*; do
         echo "$rel" >> "$tmp/declared"
         [[ $rel =~ ^[a-z][a-z0-9-]*/[a-zA-Z0-9_./-]+$ && $rel != */.* &&
            -f $file && ! -L $file && -z $extra ]] || fail "invalid file: $rel"
+        # Check the source layout before the installer trusts the record kind.
+        if [[ $rel =~ ^agents/[^/]+\.(toml|md)$ && $kind != agent ]]; then
+          fail "$id: declare $rel as agent for host registration"
+        fi
+        if [[ $rel =~ ^skills/[^/]+/agents/([^/]+\.(toml|md))$ ]]; then
+          # Preserve vendored files. Host registration filenames use hyphens.
+          target="agents/${BASH_REMATCH[1]//_/-}"
+          # A registered profile resolves skill references from the host's agents/ directory.
+          expected=$file
+          if grep -Fq '](../reference/' "$file"; then
+            owner=${rel#skills/}
+            links="../skills/${owner%%/*}/reference/"
+            if [[ $target == *.toml ]]; then links="../../.agents/skills/${owner%%/*}/reference/"; fi
+            expected="$tmp/profile"
+            sed "s|](\\.\\./reference/|]($links|g" "$file" > "$expected"
+          fi
+          if [[ ! -f $dir/$target || -L $dir/$target ]] || ! cmp -s "$expected" "$dir/$target"; then
+            fail "$id: $rel needs a matching agent record and registered file at $target"
+          fi
+        fi
+        case $rel in
+          hooks/*.sh) [[ $kind == hook ]] || fail "$id: declare $rel as hook with an event" ;;
+          *.[cC][mM][dD]|*.[bB][aA][tT]|*.[pP][sS]1|bin/*.sh|scripts/*.sh|skills/*/scripts/*.sh|skills/*/scripts/*.bash)
+            [[ $kind == script ]] || fail "$id: declare $rel as script for the approval preview" ;;
+        esac
         if [[ $kind == skill ]]; then
           [[ $rel =~ ^skills/([a-z][a-z0-9-]*)/SKILL\.md$ ]] || fail "invalid skill path: $rel"
           skill=${BASH_REMATCH[1]}

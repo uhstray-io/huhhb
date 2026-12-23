@@ -167,11 +167,18 @@ try {
   const tastePath = join(source, tasteSkill)
   mkdirSync(join(source, 'packages/taste/skills/taste'), { recursive: true })
   writeFileSync(tastePath, skillContent)
+  const reviewer = 'name = "taste_review"'
+  const reviewerMd = '---\nname: taste-review\ndescription: Fixture reviewer\n---\n'
+  mkdirSync(join(source, 'packages/taste/agents'))
+  writeFileSync(join(source, 'packages/taste/agents/taste-review.toml'), reviewer)
+  writeFileSync(join(source, 'packages/taste/agents/taste-review.md'), reviewerMd)
   const tasteRow = `skill|taste|skills/taste/SKILL.md|${stopDescription(stopCommand)}|${hash(skillContent)}`
   const tasteRecords = [
     'package|taste|0.1.0|-|Windows preview disclosure fixture',
     'source|taste|first-party|https://example.invalid/taste|packages/taste|self|Fixture|MIT|Disposable preview fixture',
     tasteRow,
+    `agent|taste|agents/taste-review.toml|Review on request|${hash(reviewer)}`,
+    `agent|taste|agents/taste-review.md|Review on request|${hash(reviewerMd)}`,
   ].join('\n') + '\n'
   writeFileSync(index, catalog + tasteRecords)
   const stopDisclosure = `[embedded Stop hook: timeout=17; command=${stopCommand}]`
@@ -186,6 +193,8 @@ try {
   assert.ok(!existsSync(join(project, '.agents/skills/taste/SKILL.md')))
   assert.ok(!existsSync(join(project, '.codex/hooks.json')))
   apply('add', 'taste', '--agents', 'codex')
+  assert.equal(read(join(project, '.codex/agents/taste-review.toml')), reviewer)
+  assert.ok(!existsSync(join(project, '.claude/agents/taste-review.md')))
   assert.equal(read(join(project, '.agents/skills/taste/SKILL.md')), skillContent)
   assert.ok(!existsSync(join(project, '.codex/hooks.json')))
   const installedTasteLock = read(tasteLock)
@@ -210,6 +219,9 @@ try {
   assert.ok(secondAgent.indexOf(stopDisclosure) < secondAgent.indexOf('--approve'))
   assert.ok(!secondAgent.split(/\r?\n/).includes('pipe | percent % literal %7C and %25'))
   apply('add', 'taste', '--agents', 'codex,claude')
+  assert.equal(read(join(project, '.claude/agents/taste-review.md')), reviewerMd)
+  assert.ok(!existsSync(join(project, '.claude/agents/taste-review.toml')))
+  assert.ok(!existsSync(join(project, '.codex/agents/taste-review.md')))
   assert.equal(read(join(project, '.claude/skills/taste/SKILL.md')), skillContent)
   assert.ok(!existsSync(join(project, '.claude/settings.json')))
 
@@ -370,6 +382,10 @@ try {
     assert.equal(hash(readFileSync(join(project, path))), digest, path)
   }
   for (const [kind, , rel, , digest] of rows) {
+    if (kind === 'agent') {
+      const host = rel.endsWith('.toml') ? '.codex' : '.claude'
+      assert.equal(hash(readFileSync(join(project, host, rel))), digest, rel)
+    }
     if (kind !== 'skill') continue
     for (const agent of ['.claude', '.agents']) {
       assert.equal(hash(readFileSync(join(project, agent, rel))), digest, rel)

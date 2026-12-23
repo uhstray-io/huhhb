@@ -15,6 +15,9 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Lint manifest categories and verify agent registration
+        shell: /bin/bash -eo pipefail {0}
+        run: bash tests/hub/manifest-lint.sh
       - name: Check generated catalog and exercise package operations
         shell: /bin/bash -eo pipefail {0}
         run: |

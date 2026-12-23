@@ -45,6 +45,11 @@ for (const [id, repo, examples] of [
   }
 }
 const expected = rows.filter(([kind]) => kind === 'skill').map(row => row[2].split('/')[1])
+for (const [kind, id, rel] of rows) {
+  if (kind !== 'agent') continue
+  const host = rel.endsWith('.toml') ? '.codex' : '.claude'
+  assert.deepEqual(fs.readFileSync(host + '/' + rel), fs.readFileSync(root + '/packages/' + id + '/' + rel))
+}
 const retired = new Set(['memory','memory-mine','memory-search','memory-status','memory-suite',
   'brainstorming','finishing-a-development-branch','receiving-code-review','requesting-code-review',
   'systematic-debugging','test-driven-development','using-superpowers','verification-before-completion',
@@ -112,11 +117,6 @@ for (const {command} of entries) assert.ok(fs.existsSync(command.slice(5)), comm
 assert.ok(hooks.PreToolUse.some(group => group.matcher === 'Write|Edit'))
 assert.ok(hooks.PreToolUse.some(group => group.matcher === 'Bash'))
 console.log('Installed', installed.length, 'skills and registered', entries.length, 'hooks per agent')
-for (const [kind,, file] of rows) {
-  if (kind !== 'agent') continue
-  const dir = file.endsWith('.md') ? '.claude' : '.codex'
-  assert.ok(fs.existsSync(dir + '/' + file), file)
-}
 JS
 if [[ ${1:-} == --discovery ]]; then
   node .huhhb/packages/evolve/scripts/evolve/skill_graph.ts inventory --tier repo --json > "$tmp/inventory"

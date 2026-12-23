@@ -331,7 +331,7 @@ test('folded descriptions and a Hub-supported embedded Stop hook stage with a di
     copyFileSync(fileURLToPath(new URL('../scripts/hub/catalog.sh', import.meta.url)), catalogScript);
     copyFileSync(fileURLToPath(new URL('../packages/huhhb/bin/hub.sh', import.meta.url)), manager);
     chmodSync(manager, 0o644);
-    writeFileSync(join(f.hub, 'packages/huhhb/manifest'), 'package|huhhb|0.1.0|-|Fixture manager\nsource|huhhb|first-party|https://github.com/fixture/huhhb|packages/huhhb|self|Fixture|MIT|Fixture source\nasset|huhhb|bin/hub.sh|Trusted fixture parser\n');
+    writeFileSync(join(f.hub, 'packages/huhhb/manifest'), 'package|huhhb|0.1.0|-|Fixture manager\nsource|huhhb|first-party|https://github.com/fixture/huhhb|packages/huhhb|self|Fixture|MIT|Fixture source\nscript|huhhb|bin/hub.sh|Trusted fixture parser\n');
     const skill = join(f.work, 'skills/folded-stop/SKILL.md');
     const content = [
       '---',
@@ -789,4 +789,43 @@ test('one product stages its selected skills together and refuses missing member
   publish();
   assert.throws(() => cli(f, 'stage'));
   assert.equal(readFileSync(manifest, 'utf8'), updated);
+});
+
+test('staging keeps delegated profiles in sync without overwriting unrelated registrations', () => {
+  const f = fixture('delegates');
+  try {
+    const agents = join(f.work, 'skills/delegates/agents');
+    mkdirSync(agents);
+    const upstream = join(agents, 'demo_review.toml');
+    const copy = join(f.packageDir, 'agents/demo-review.toml');
+    const manifest = join(f.packageDir, 'manifest');
+    function publish(message: string) {
+      runGit(f.work, 'add', '.');
+      runGit(f.work, 'commit', '-qm', message);
+      gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
+    }
+    for (const version of ['initial', 'updated']) {
+      writeFileSync(upstream, version + ' [guide](../reference/guide.md)\n');
+      publish(version);
+      assert.ok(result(f).findings[0].changes.includes('agents/demo-review.toml'));
+      cli(f, 'stage');
+      assert.equal(readFileSync(copy, 'utf8'), version + ' [guide](../../.agents/skills/delegates/reference/guide.md)\n');
+      assert.match(readFileSync(manifest, 'utf8'), /^agent\|delegates\|agents\/demo-review\.toml\|/m);
+      assert.equal(result(f).findings[0].status, 'unchanged');
+    }
+    writeFileSync(copy, 'edited');
+    assert.equal(result(f).findings[0].status, 'local-drift');
+    writeFileSync(copy, 'updated [guide](../../.agents/skills/delegates/reference/guide.md)\n');
+    rmSync(upstream);
+    publish('removed');
+    cli(f, 'stage');
+    assert.ok(!existsSync(copy));
+    mkdirSync(join(f.packageDir, 'agents'), { recursive: true });
+    writeFileSync(copy, 'independent');
+    writeFileSync(manifest, readFileSync(manifest, 'utf8') + 'agent|delegates|agents/demo-review.toml|Local reviewer\n');
+    writeFileSync(upstream, 'new');
+    publish('conflict');
+    assert.throws(() => cli(f, 'stage'), /retained file collision/);
+    assert.equal(readFileSync(copy, 'utf8'), 'independent');
+  } finally { rmSync(f.base, { recursive: true, force: true }); }
 });

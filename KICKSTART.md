@@ -38,6 +38,7 @@ matches all package files.
 
 ```bash
 set -eo pipefail
+bash tests/hub/manifest-lint.sh
 bash scripts/hub/catalog.sh | diff -u catalog.txt -
 bash tests/hub/bash.sh
 bash tests/hub/packages.sh

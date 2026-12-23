@@ -317,6 +317,14 @@ function metadata(bare: string, commit: string, directory: string): { license: T
 }
 // A package rooted above several skills imports only the reviewed directories.
 // Normalize both layouts to installed paths before comparing or staging bytes.
+function registrationPath(path: string): string | undefined {
+  const match = /^skills\/[^/]+\/agents\/([^/]+\.(?:toml|md))$/.exec(path);
+  if (!match) return;
+  const file = match[1].replaceAll('_', '-');
+  if (!/^[a-z][a-z0-9-]*\.(toml|md)$/.test(file)) fail('invalid agent filename');
+  return 'agents/' + file;
+}
+
 function packageFiles(bare: string, commit: string, item: Selection, source?: Source): TreeFile[] {
   const names = source?.rows.filter(row => row.startsWith('skill|')).map(row => {
     const path = row.split('|')[2];
@@ -330,6 +338,19 @@ function packageFiles(bare: string, commit: string, item: Selection, source?: So
   }));
   for (const name of members ?? [item.skill]) {
     if (!files.some(file => file.path === `skills/${name}/SKILL.md`)) fail('missing member SKILL.md');
+  }
+  const registered = new Set<string>();
+  for (const file of files.slice()) {
+    const path = registrationPath(file.path);
+    if (!path) continue;
+    if (registered.has(path)) fail('colliding agent registration');
+    registered.add(path);
+    const host = path.endsWith('.toml') ? '../../.agents' : '..';
+    const skill = file.path.split('/')[1];
+    const text = file.bytes.toString('utf8');
+    if (!Buffer.from(text).equals(file.bytes)) fail('invalid agent profile encoding');
+    const bytes = Buffer.from(text.replaceAll('](../reference/', `](${host}/skills/${skill}/reference/`));
+    files.push({ ...file, path, bytes, mode: '100644' });
   }
   return files;
 }
@@ -531,10 +552,15 @@ function readPackage(s: Source): TreeFile[] {
   return list;
 }
 function managedExisting(s:Source):Set<string> {
-  return new Set(s.rows
+  const paths = new Set(s.rows
     .filter(line=>['skill','script','command','asset','config','hook','agent'].includes(line.split('|')[0]))
     .map(line=>line.split('|')[2])
     .filter(p=>p.startsWith('skills/') || p==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(p)));
+  for (const path of [...paths]) {
+    const registration = registrationPath(path);
+    if (registration) paths.add(registration);
+  }
+  return paths;
 }
 function stage(items: Selection[], sources: Source[], temp: string, resolved?: Map<string, { commit: string; bare: string; moved?: boolean }>, inspected?: any[], preserveRetrieval = false): {staged:string[]; disclosures?:{skill:string;before:string|null;after:string|null}[]} {
   validateSelection(items);
@@ -583,16 +609,16 @@ function stage(items: Selection[], sources: Source[], temp: string, resolved?: M
     const component = (file: TreeFile, dest: string, defaultKind: string) => {
       const previous = existingRows.find(line => line.split('|')[2] === dest);
       const previousFields = previous?.split('|');
-      const kind = defaultKind === 'skill'
-        ? 'skill'
+      const kind = defaultKind === 'skill' || defaultKind === 'agent'
+        ? defaultKind
         : ['script', 'command', 'asset', 'config'].includes(previousFields?.[0] ?? '')
           ? previousFields![0]
-          : /\.(?:sh|bash)$/.test(dest) ? 'script' : 'asset';
+          : /\.(?:sh|bash|cmd|bat|ps1)$/i.test(dest) ? 'script' : 'asset';
       if (['command', 'config'].includes(kind) && file.mode === '100755') fail(`staging refused: executable ${kind} mode requires review`);
       const previousDescription = previousFields?.slice(3).join('|');
       const rawDescription = kind === 'skill' && (!previousDescription || finding.changes.includes(dest))
         ? description(file.bytes, dest.split('/')[1]).text
-        : previousDescription ?? 'Upstream file';
+        : previousDescription ?? (kind === 'agent' ? 'Delegated agent on request' : 'Upstream file');
       const executable = dest.startsWith('skills/') && ['script', 'asset'].includes(kind);
       const text = executable
         ? `${file.mode === '100755' ? '[executable] ' : ''}${rawDescription.replace(/^\[executable\] /, '')}`
@@ -600,7 +626,8 @@ function stage(items: Selection[], sources: Source[], temp: string, resolved?: M
       return { ...file, dest, kind, description: text };
     };
     const all = [
-      ...files.map(file => component(file, file.path, /^skills\/[^/]+\/SKILL\.md$/.test(file.path) ? 'skill' : 'asset')),
+      ...files.map(file => component(file, file.path, file.path.startsWith('agents/') ? 'agent'
+        : /^skills\/[^/]+\/SKILL\.md$/.test(file.path) ? 'skill' : 'asset')),
       component(meta.license, 'licenses/LICENSE', 'asset'),
       ...meta.notices.map(file => component(file, file.path, 'asset')),
     ];
@@ -608,8 +635,9 @@ function stage(items: Selection[], sources: Source[], temp: string, resolved?: M
     const dep = existingRows.find(x=>x.startsWith(`package|${id}|`))?.split('|')[3] ?? '-';
     const summary = existingRows.find(x=>x.startsWith(`package|${id}|`))?.split('|').slice(4).join('|') ?? `Upstream ${id} skill`;
     const repoUrl = item.repository.replace(/\.git$/,'');
-    const managed=(rel:string)=>rel.startsWith('skills/') || rel==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(rel);
-    const retainedRows = existingRows.filter(line => !line.startsWith(`package|${id}|`) && !line.startsWith(`source|${id}|`) && !managed(line.split('|')[2]) && !all.some(f=>line.split('|')[2]===f.dest));
+    const managed = source ? managedExisting(source) : new Set<string>();
+    const retainedRows = existingRows.filter(line => !line.startsWith(`package|${id}|`) && !line.startsWith(`source|${id}|`) && !managed.has(line.split('|')[2]));
+    if (retainedRows.some(row => all.some(f => f.dest === row.split('|')[2]))) fail('staging refused: retained file collision');
     const retrieval=preserveRetrieval && source ? source.retrieval : `[daily] ${source?.retrieval.replace(/^\[daily\]\s*/, '') ?? 'Retrieve selected upstream files at the pinned commit'}`;
     const rows = [`package|${id}|${version}|${dep}|${summary}`, `source|${id}|third-party|${repoUrl}|${item.directory}|${repo}|${author}|${licenseId}|${retrieval}`, ...retainedRows];
     for (const file of all) rows.push(`${file.kind}|${id}|${file.dest}|${file.description}`);

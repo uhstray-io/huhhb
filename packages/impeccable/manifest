@@ -1,6 +1,16 @@
-package|impeccable|0.1.0|-|Impeccable frontend design skill and references with optional per-edit and Stop detector hooks; run context once per session
-source|impeccable|third-party|https://github.com/pbakaus/impeccable|.agents/skills/impeccable|476a2f7f355f3787f9239d553344305d546c070d|Paul Bakaus|Apache-2.0|[daily] Retrieve selected upstream files at the pinned commit
+package|impeccable|0.1.0|-|Frontend design with five delegated agents. On use, the context launcher may download and run a native engine. Optional edit and Stop hooks require separate setup
+source|impeccable|third-party|https://github.com/pbakaus/impeccable|.agents/skills/impeccable|476a2f7f355f3787f9239d553344305d546c070d|Paul Bakaus|Apache-2.0|[daily] Copy the pinned skill unchanged. Register its agents/*.toml with hyphenated filenames and matching .claude/agents/impeccable-*.md from the same commit. Refresh both sets on pin changes and preserve the licenses and notices
 skill|impeccable|skills/impeccable/SKILL.md|"Use when the user wants to design, redesign, shape, critique, audit, polish, simplify, harden, animate, or otherwise improve a frontend interface: websites, landing pages, dashboards, product UI, components, forms, settings, onboarding, empty states, and native iOS or Android screens. Handles UX review, hierarchy, layout, typography, color, motion, UX copy, accessibility, responsive behavior, edge cases, and capturing or documenting design systems (DESIGN.md, tokens). Also for making bland UI bolder, loud UI quieter, or ambitious visual effects. Not for backend-only or non-UI tasks."
+agent|impeccable|agents/impeccable-asset-producer.md|Claude Code delegate on request. Produces clean reusable raster assets from approved Impeccable mock references without redesigning the direction.
+agent|impeccable|agents/impeccable-asset-producer.toml|Codex delegate on request. Produces clean reusable raster assets from approved Impeccable mock references without redesigning the direction.
+agent|impeccable|agents/impeccable-documenter.md|Claude Code delegate on request. Records DESIGN.md and its sidecar from a finished Impeccable build, deriving the design system from the shipped artifact rather than from intentions.
+agent|impeccable|agents/impeccable-documenter.toml|Codex delegate on request. Records DESIGN.md and its sidecar from a finished Impeccable build, deriving the design system from the shipped artifact rather than from intentions.
+agent|impeccable|agents/impeccable-finish-reviewer.md|Claude Code delegate on request. Reviews a finished Impeccable build against its direction contract, the approved comp, and the chosen world's quality bar, returning an ordered list of material fixes.
+agent|impeccable|agents/impeccable-finish-reviewer.toml|Codex delegate on request. Reviews a finished Impeccable build against its direction contract, the approved comp, and the chosen world's quality bar, returning an ordered list of material fixes.
+agent|impeccable|agents/impeccable-manual-edit-applier.md|Claude Code delegate on request. Applies leased Impeccable live manual copy-edit batches to source and returns canonical Apply results.
+agent|impeccable|agents/impeccable-manual-edit-applier.toml|Codex delegate on request. Applies leased Impeccable live manual copy-edit batches to source and returns canonical Apply results.
+agent|impeccable|agents/impeccable-motion-reviewer.md|Claude Code delegate on request. Reviews captured Impeccable motion for continuity, timing, craft, and reduced-motion behavior, returning evidence-cited material fixes.
+agent|impeccable|agents/impeccable-motion-reviewer.toml|Codex delegate on request. Reviews captured Impeccable motion for continuity, timing, craft, and reduced-motion behavior, returning evidence-cited material fixes.
 asset|impeccable|skills/impeccable/agents/impeccable_asset_producer.toml|Upstream file
 asset|impeccable|skills/impeccable/agents/impeccable_documenter.toml|Upstream file
 asset|impeccable|skills/impeccable/agents/impeccable_finish_reviewer.toml|Upstream file
@@ -62,7 +72,7 @@ asset|impeccable|skills/impeccable/scripts/data/font-index-failures.json|Upstrea
 asset|impeccable|skills/impeccable/scripts/data/font-index.json|Upstream file
 asset|impeccable|skills/impeccable/scripts/engine-checksums.txt|Upstream file
 script|impeccable|skills/impeccable/scripts/impeccable|[executable] User-invoked helper. On skill use, run scripts/impeccable context once per session; Windows uses scripts/impeccable.cmd. It checks local and cached engines, may download a fallback native engine to the user cache, verifies downloaded engines against engine-checksums.txt, then executes the engine. IMPECCABLE_BIN is an explicit override. Optional hooks run per-edit checks and a Stop detector pass; context may repair enabled hooks when prior local consent exists. Hub package installation does not register hooks.
-asset|impeccable|skills/impeccable/scripts/impeccable.cmd|Upstream file
+script|impeccable|skills/impeccable/scripts/impeccable.cmd|Windows launcher on skill use. Run scripts/impeccable.cmd context once per session. Uses a local engine or downloads, verifies and runs a native engine. IMPECCABLE_BIN overrides engine selection. May repair previously approved hooks
 asset|impeccable|skills/impeccable/scripts/live-browser-dom.js|Upstream file
 asset|impeccable|skills/impeccable/scripts/live-browser-ignores.js|Upstream file
 asset|impeccable|skills/impeccable/scripts/live-browser-session.js|Upstream file

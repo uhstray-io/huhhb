@@ -1,0 +1,14 @@
+package|emil-design|0.1.0|-|Emil Kowalski design engineering, UI library selection, animation vocabulary, choreography, motion review and improvement including choreograph, emil-design-eng and improve-animations
+source|emil-design|third-party|https://github.com/emilkowalski/skills|skills|82d613b20ae1ef6e8c1951232d8f8edabf784f95|Emil Kowalski|MIT|[daily] Copy only the skill directories declared in this manifest at the pinned revision with the root license and notices. Review all changes together.
+skill|emil-design|skills/animation-vocabulary/SKILL.md|Name web motion effects from user descriptions. No hooks
+asset|emil-design|skills/choreograph/RECIPES.md|Copy-ready patterns referenced by the choreography skill
+skill|emil-design|skills/choreograph/SKILL.md|Coordinate related animations with the included recipes. No hooks
+skill|emil-design|skills/emil-design-eng/SKILL.md|Apply design engineering guidance on matching UI polish requests or explicit invocation. No hooks
+skill|emil-design|skills/find-animation-opportunities/SKILL.md|Find restrained motion opportunities in a UI and propose exact values. No hooks
+asset|emil-design|skills/improve-animations/AUDIT.md|Audit worksheet for motion findings
+asset|emil-design|skills/improve-animations/PLAN-TEMPLATE.md|Template for self-contained implementation plans
+skill|emil-design|skills/improve-animations/SKILL.md|Audit motion and prepare implementation plans. The execute variant can dispatch an executor in an isolated worktree. No hooks
+skill|emil-design|skills/pick-ui-library/SKILL.md|Recommend a frontend UI library on explicit request. The skill declares disable-model-invocation. No hooks
+skill|emil-design|skills/review-animations/SKILL.md|Review motion changes against the included standards, with choreography guidance from choreograph. No hooks
+asset|emil-design|skills/review-animations/STANDARDS.md|Motion standards used by the review skill
+asset|emil-design|licenses/LICENSE|Upstream MIT license

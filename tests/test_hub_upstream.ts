@@ -745,3 +745,48 @@ test('regular file guards reject linked selection and package inputs', () => {
     assert.throws(() => cli(catalog, 'stage', catalog.selection));
   } finally { rmSync(catalog.base, { recursive: true, force: true }); }
 });
+
+test('one product stages its selected skills together and refuses missing members', () => {
+  const f = fixture('product', 'skills/first');
+  const publish = () => {
+    runGit(f.work, 'add', '.');
+    runGit(f.work, 'commit', '-qm', 'update product');
+    gitCall('-C', f.bare, 'fetch', '-q', f.work, '+refs/heads/main:refs/heads/main');
+    return runGit(f.work, 'rev-parse', 'HEAD');
+  };
+  const body = (name: string) => `---\nname: ${name}\ndescription: Use when testing ${name}.\n---\n`;
+  const dir = (name: string) => join(f.work, 'skills', name);
+  for (const name of ['first', 'second', 'excluded']) {
+    mkdirSync(dir(name), { recursive: true });
+    writeFileSync(join(dir(name), 'SKILL.md'), body(name));
+  }
+  const pin = publish();
+  renameSync(join(f.packageDir, 'skills/product'), join(f.packageDir, 'skills/first'));
+  mkdirSync(join(f.packageDir, 'skills/second'));
+  for (const name of ['first', 'second']) {
+    copyFileSync(join(dir(name), 'SKILL.md'), join(f.packageDir, 'skills', name, 'SKILL.md'));
+  }
+  const manifest = join(f.packageDir, 'manifest');
+  writeFileSync(manifest, readFileSync(manifest, 'utf8')
+    .replace('skills/first/|', 'skills|').replace(f.pinned, pin).replaceAll('skills/product/', 'skills/first/')
+    + 'skill|product|skills/second/SKILL.md|Second skill\n');
+  writeFileSync(f.selection, JSON.stringify([{ ...f.row, directory: 'skills' }]));
+  writeFileSync(join(dir('excluded'), 'SKILL.md'), 'unreviewed');
+  publish();
+  assert.equal(result(f).findings[0].status, 'unchanged');
+  writeFileSync(join(dir('second'), 'SKILL.md'), body('second') + 'new content');
+  const revision = publish();
+  assert.deepEqual(result(f).findings[0].changes, ['skills/second/SKILL.md']);
+  assert.deepEqual(result(f, 'stage').staged, ['product']);
+  const updated = readFileSync(manifest, 'utf8');
+  assert.match(updated, /^package\|product\|0\.1\.1\|/);
+  assert.ok(updated.includes(revision));
+  assert.ok(updated.includes('skill|product|skills/first/SKILL.md|Use when checking fixtures.'));
+  assert.equal(updated.match(/^skill\|product\|/gm)?.length, 2);
+  assert.ok(!existsSync(join(f.packageDir, 'skills/excluded')));
+  assert.equal(result(f).findings[0].status, 'unchanged');
+  rmSync(dir('first'), { recursive: true });
+  publish();
+  assert.throws(() => cli(f, 'stage'));
+  assert.equal(readFileSync(manifest, 'utf8'), updated);
+});

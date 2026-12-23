@@ -1,5 +1,0 @@
-package|principle-guard-the-context-window|0.1.0|-|Route bulk work away and keep only useful summaries in context.
-source|principle-guard-the-context-window|third-party|https://github.com/backnotprop/pstack|skills/principle-guard-the-context-window|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-guard-the-context-window|skills/principle-guard-the-context-window/SKILL.md|"Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
-asset|principle-guard-the-context-window|skills/principle-guard-the-context-window/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-guard-the-context-window|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

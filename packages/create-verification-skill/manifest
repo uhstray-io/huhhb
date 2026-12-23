@@ -1,8 +1,0 @@
-package|create-verification-skill|0.1.0|-|Create a project-local skill and feature map for verifying real user behavior.
-source|create-verification-skill|third-party|https://github.com/backnotprop/pstack|skills/create-verification-skill|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|create-verification-skill|skills/create-verification-skill/SKILL.md|"Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
-asset|create-verification-skill|skills/create-verification-skill/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|create-verification-skill|skills/create-verification-skill/references/feature-map-example/README.md|On-request sample index for a project feature map.
-asset|create-verification-skill|skills/create-verification-skill/references/feature-map-example/create-note.md|On-request feature map example for creating a note.
-asset|create-verification-skill|skills/create-verification-skill/references/feature-map-example/search.md|On-request feature map example for searching.
-asset|create-verification-skill|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

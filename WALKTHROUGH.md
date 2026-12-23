@@ -47,7 +47,12 @@ chat leaves the hub idle, even immediately after a search.
 | `install pstack` | No hub lookup, preview or installation |
 | `/huhhb-add install pstack` | Look up `pstack`. If listed, show a plan and wait for approval. |
 
-This example illustrates invocation. The catalog determines availability.
+Use `/huhhb-info pstack` to see all 40 skills in the package, including
+`bro`, `how` and `why`. One approval installs them together. They keep
+their individual invocation names and share a version and a pin.
+For the seven design and animation skills, use `/huhhb-info emil-design`.
+If you already have individual skills from either product installed,
+follow the [migration steps](MIGRATION.md#moving-from-individual-pstack-or-emil-skills) first.
 
 This guide uses short slash commands. In [Claude Code](https://code.claude.com/docs/en/skills),
 use the namespaced command if needed, for example `/huhhb:huhhb-add grounding`.
@@ -84,11 +89,11 @@ need a working Bash in the agent's environment even on Windows. The
 
 ## 3. Browse before installing
 
-> **You** — /huhhb-search Find me a 'unslop' design package
+> **You** — /huhhb-search ketchup-video
 
-The agent extracts `unslop` and `design` and searches the catalog. Both words
-must appear in the package name or description. This catalog currently has
-no matching package. The agent should say so and offer a broader search.
+Manager 2.5.0 searches the names of included skills as well as package IDs
+and summaries. The table lists `pstack` once. Run `/huhhb-info pstack`
+to review the entire product before deciding whether to install it.
 
 > **You** — /huhhb-search Find me a package for long sessions.
 

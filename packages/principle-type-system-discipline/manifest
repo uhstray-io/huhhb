@@ -1,5 +1,0 @@
-package|principle-type-system-discipline|0.1.0|-|Use types and compiler checks to make invalid states difficult to express.
-source|principle-type-system-discipline|third-party|https://github.com/backnotprop/pstack|skills/principle-type-system-discipline|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-type-system-discipline|skills/principle-type-system-discipline/SKILL.md|"Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas."
-asset|principle-type-system-discipline|skills/principle-type-system-discipline/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-type-system-discipline|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

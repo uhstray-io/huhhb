@@ -1,5 +1,0 @@
-package|ketchup-video|0.1.0|ketchup|Make a short subtitled video recap and list decisions waiting on the user.
-source|ketchup-video|third-party|https://github.com/backnotprop/pstack|skills/ketchup-video|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|ketchup-video|skills/ketchup-video/SKILL.md|"Catch the user up like /ketchup, with a short subtitled video of slides for what happened and the waiting calls as text under it. Use for /ketchup-video."
-asset|ketchup-video|skills/ketchup-video/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|ketchup-video|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

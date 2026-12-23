@@ -1,5 +1,0 @@
-package|bro|0.1.0|-|Restate a message in plain, jargon-free language.
-source|bro|third-party|https://github.com/backnotprop/pstack|skills/bro|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|bro|skills/bro/SKILL.md|Restate the last message in plain human language, with no jargon.
-asset|bro|skills/bro/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|bro|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

@@ -137,6 +137,8 @@ try {
     assert.match(hub('search', 'rage'), /\| rage-prompt \|/)
     assert.match(hub('search', 'RAGE', 'prompt'), /\| 1 \| rage-prompt \|/)
     assert.match(hub('search', '.*'), /0 package\(s\)/)
+    assert.match(hub('search', 'KETCHUP-VIDEO'), /\| 1 \| pstack \|/)
+    assert.match(hub('search', 'pick-ui-library'), /\| 1 \| emil-design \|/)
     assert.match(hub('info', 'evolve-suite'), /Automatic SessionStart/)
     assert.match(hub('info', 'rage-prompt'), /skills\/rage-prompt\/SKILL.md/)
     assert.match(hub('doctor'), /No project packages yet/)

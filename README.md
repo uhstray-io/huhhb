@@ -68,6 +68,26 @@ For a Windows example without hooks, try `/huhhb-search rage` followed by
 
 **[Follow the complete agent walkthrough](WALKTHROUGH.md)**
 
+## Find a skill and install its package
+
+With manager 2.5.0, search by skill name to find the package that includes
+it. For example, run these commands one at a time in your agent.
+
+| Command | Result |
+| --- | --- |
+| `/huhhb-search ketchup-video` | Find [Pstack](packages/pstack/manifest). |
+| `/huhhb-info pstack` | Review all 40 skills, supporting files and runtime requirements. |
+| `/huhhb-add pstack` | Preview the whole installation and wait for approval. |
+
+After approval, invoke `bro`, `how` or `why` individually. Use
+`/huhhb-update pstack` or `/huhhb-remove pstack` to manage them together.
+[Emil Design](packages/emil-design/manifest) works the same way for seven
+design and animation skills. Preview it with `/huhhb-info emil-design`.
+
+Already installed individual Pstack or Emil skills? Follow the
+[migration steps](MIGRATION.md#moving-from-individual-pstack-or-emil-skills)
+before installing the consolidated package.
+
 ## Guides
 
 - [Browse package sources](packages/)

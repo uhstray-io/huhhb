@@ -6,8 +6,8 @@ The project keeps the installed files and pins in Git. A checkout works
 without contacting the hub. No background job updates or retires packages.
 
 The [walkthrough](../WALKTHROUGH.md) covers the eight manager skills.
-The catalog includes the manager, individual skills and an optional
-suite. The Bash implementation targets macOS and Linux with Bash 3.2+,
+The catalog includes standalone skills, multi-skill products such as
+[Pstack](../packages/pstack/manifest), and suites of independent packages. The Bash implementation targets macOS and Linux with Bash 3.2+,
 awk, standard Unix file tools, curl and either shasum or sha256sum.
 
 ## Agent entry point
@@ -67,7 +67,7 @@ pending plan can continue an operation without a new command.
 | Action | Result |
 | --- | --- |
 | `list` | Show current packages, versions, direct dependencies and descriptions. |
-| `search memory` | Show a numbered table of names and summaries matching all literal terms in any order. |
+| `search memory` | Match all literal terms against package IDs, summaries and included skill names. Show each matching package once. |
 | `info evolve-suite` | Inspect the selected snapshot and all nested dependencies. |
 | `outdated` | Compare installed packages with the selected snapshot. Optionally provide package names. Pins stay unchanged. |
 | `doctor` | Check the project root, installation marker, lockfile dependencies and managed file hashes offline. |
@@ -77,6 +77,12 @@ pending plan can continue an operation without a new command.
 | `update huhhb` | Only for older project-local managers. Marketplace installs use the host plugin updater. |
 | `remove evolve-suite` | Keep explicit requests and everything they still require. |
 | `add grounding --ref FULL_COMMIT` | Install from a historical hub commit that contains a v2 catalog. |
+
+For example, `search pick-ui-library` returns `emil-design`. Use
+`info emil-design` to inspect every skill before `add emil-design`.
+A single `update emil-design` or `remove emil-design` applies to all seven.
+See [migration](../MIGRATION.md#moving-from-individual-pstack-or-emil-skills)
+for earlier installations with separate pins.
 
 Use `update --ref FULL_COMMIT grounding` to move an existing pin. A full hub
 commit identifies one snapshot, even if the package has since been removed.
@@ -95,8 +101,7 @@ may require restoring from Git and checking `.huhhb-installing`.
 
 With `HUHHB_SOURCE` unset, the client resolves main once through GitHub and
 reads the catalog and files at that commit. An explicit commit skips the API.
-The remote path becomes available when v2 lands on main. For branch testing,
-set `HUHHB_SOURCE` to an absolute checkout path. Local working-tree pins use
+For local testing, set `HUHHB_SOURCE` to an absolute checkout path. Local working-tree pins use
 the catalog digest. With `--ref`, local reads use Git objects instead.
 
 Each package has a [manifest](../packages/huhhb/manifest). The generated
@@ -142,6 +147,13 @@ compare each external source directory with its recorded revision, summarize
 file, attribution and automation changes, then ask which updates to prepare.
 Keep the original assets intact. Only a maintainer selects packages for removal.
 Never flag or prune packages based on usage.
+
+Run `node scripts/hub/upstream.ts check` to compare opted-in sources.
+For multi-skill imports the manifest selects the child directories to
+compare. After review, `node scripts/hub/upstream.ts stage -- pstack`
+prepares the selected product locally. Inspect the manifest, files and
+catalog together. Read the contribution guide again before merging into
+`main`.
 
 Run `bash tests/hub/bash.sh` for the offline lifecycle suite. Its fixtures use
 Git and Node for snapshot setup and JSON assertions. Neither is a runtime

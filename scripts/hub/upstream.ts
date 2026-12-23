@@ -261,7 +261,7 @@ function approvedPin(bare:string,source:Source,item:Selection):string {
     return pin;
   }
 }
-function treeAt(bare: string, commit: string, directory: string): TreeFile[] {
+function treeAt(bare: string, commit: string, directory: string, members?: Set<string>): TreeFile[] {
   const prefix = directory === '.' ? '' : `${directory.replace(/\/$/, '')}/`;
   if (!safeSourceDirectory(directory)) fail('unsafe source directory');
   const output = execFileSync('git', ['-C', bare, 'ls-tree', '-rz', '-r', '--full-tree', commit], { env, maxBuffer:128*1024*1024, stdio: ['ignore', 'pipe', 'pipe'] });
@@ -270,6 +270,10 @@ function treeAt(bare: string, commit: string, directory: string): TreeFile[] {
     const tab = record.indexOf('\t'); const meta = record.slice(0, tab).split(' '); const p = record.slice(tab + 1);
     if (!p.startsWith(prefix)) continue;
     const rel = p.slice(prefix.length);
+    if (members && !members.has(rel.split('/')[0])) {
+      if (directory !== '.' && /^(?:LICENSE|LICENCE|COPYING)(?:\..*)?$/i.test(rel)) fail('shared license requires review');
+      continue;
+    }
     if (directory === '.' && (rel === '.gitignore' || rel === '.gitattributes' || rel.startsWith('.github/'))) continue;
     if (!safeSourcePath(p) || !safePath(rel)) fail('unsafe upstream path');
     if (meta[0] === '120000' || meta[0] === '160000') fail('symlink or submodule rejected');
@@ -311,9 +315,28 @@ function metadata(bare: string, commit: string, directory: string): { license: T
     notices: notices.map((entry, i) => ({ path: entry.path, mode: '100644', oid: entry.oid, bytes: contents[i + 1] })),
   };
 }
-function packageTree(id: string, files: TreeFile[], meta: { license: TreeFile; notices: TreeFile[] }): TreeFile[] {
+// A package rooted above several skills imports only the reviewed directories.
+// Normalize both layouts to installed paths before comparing or staging bytes.
+function packageFiles(bare: string, commit: string, item: Selection, source?: Source): TreeFile[] {
+  const names = source?.rows.filter(row => row.startsWith('skill|')).map(row => {
+    const path = row.split('|')[2];
+    const name = path?.split('/')[1];
+    if (!validId(name) || path !== `skills/${name}/SKILL.md`) fail('invalid skill member');
+    return name;
+  }) ?? [];
+  const members = names.length > 1 ? new Set(names) : undefined;
+  const files = treeAt(bare, commit, item.directory, members).map(file => ({
+    ...file, path: members ? `skills/${file.path}` : `skills/${item.skill}/${file.path}`,
+  }));
+  for (const name of members ?? [item.skill]) {
+    if (!files.some(file => file.path === `skills/${name}/SKILL.md`)) fail('missing member SKILL.md');
+  }
+  return files;
+}
+
+function packageTree(files: TreeFile[], meta: { license: TreeFile; notices: TreeFile[] }): TreeFile[] {
   return [
-    ...files.map(file => ({ ...file, path: `skills/${id}/${file.path}` })),
+    ...files,
     { ...meta.license, path: 'licenses/LICENSE' },
     ...meta.notices,
   ];
@@ -417,36 +440,43 @@ function inspect(items: Selection[], sources: Source[], temp: string, resolved?:
 
       const existing = sources.find(source => source.id === item.skill);
 
-      const files = treeAt(repo.bare, repo.commit, item.directory);
-      const opening = files.find(file => file.path === 'SKILL.md');
-      if (!opening) fail('selected directory has no opening SKILL.md');
-      const currentSkill = description(opening.bytes, item.skill);
+      const files = packageFiles(repo.bare, repo.commit, item, existing);
       const meta = metadata(repo.bare, repo.commit, item.directory);
       const priorCommit = existing?.revision;
       const priorFiles = existing ? readPackage(existing) : [];
-      const oldSkillFile = priorFiles.find(file => file.path === `skills/${item.skill}/SKILL.md`);
-      const oldSkill = oldSkillFile ? description(oldSkillFile.bytes, item.skill) : { text: '', disclosure: '' };
-      const oldRow = existing?.rows.find(line => line.startsWith(`skill|${item.skill}|skills/${item.skill}/SKILL.md|`));
-      if (existing && (!oldRow || /\[embedded Stop hook:/.test(oldRow))) fail('local package drift');
-      if (existing) {
-        const catalogPath = join(root, 'catalog.txt');
-        regularFile(catalogPath, 'catalog', root);
-        const catalogRows = readFileSync(catalogPath, 'utf8').split(/\r?\n/)
-          .filter(line => line.startsWith(`skill|${item.skill}|skills/${item.skill}/SKILL.md|`));
-        const catalogDescription = catalogRows.length === 1 ? catalogRows[0].split('|')[3] : undefined;
-        const markers = catalogDescription?.match(/\[embedded Stop hook:/g) ?? [];
-        const suffix = oldSkill.disclosure && ` ${oldSkill.disclosure}`;
-        const prefix = suffix && catalogDescription?.endsWith(suffix)
-          ? catalogDescription.slice(0, -suffix.length)
-          : '';
-        if (catalogRows.length > 1 || (suffix
-          ? !catalogDescription?.endsWith(suffix) || prefix.includes('[embedded Stop hook:')
-          : markers.length > 0)) fail('local catalog drift');
+      const catalogPath = join(root, 'catalog.txt');
+      if (existing) regularFile(catalogPath, 'catalog', root);
+      const catalog = existing ? readFileSync(catalogPath, 'utf8').split(/\r?\n/) : [];
+      const disclosures: { skill: string; before: string | null; after: string | null }[] = [];
+      for (const opening of files.filter(file => /^skills\/[^/]+\/SKILL\.md$/.test(file.path))) {
+        const name = opening.path.split('/')[1];
+        const currentSkill = description(opening.bytes, name);
+        const oldSkillFile = priorFiles.find(file => file.path === `skills/${name}/SKILL.md`);
+        const oldSkill = oldSkillFile ? description(oldSkillFile.bytes, name) : { text: '', disclosure: '' };
+        const oldRow = existing?.rows.find(line => line.startsWith(`skill|${item.skill}|skills/${name}/SKILL.md|`));
+        if (existing && (!oldRow || /\[embedded Stop hook:/.test(oldRow))) fail('local package drift');
+        if (existing) {
+          const catalogRows = catalog
+            .filter(line => line.startsWith(`skill|${item.skill}|skills/${name}/SKILL.md|`));
+          const catalogDescription = catalogRows.length === 1 ? catalogRows[0].split('|')[3] : undefined;
+          const markers = catalogDescription?.match(/\[embedded Stop hook:/g) ?? [];
+          const suffix = oldSkill.disclosure && ` ${oldSkill.disclosure}`;
+          const prefix = suffix && catalogDescription?.endsWith(suffix)
+            ? catalogDescription.slice(0, -suffix.length)
+            : '';
+          if (catalogRows.length > 1 || (suffix
+            ? !catalogDescription?.endsWith(suffix) || prefix.includes('[embedded Stop hook:')
+            : markers.length > 0)) fail('local catalog drift');
+        }
+
+        if (oldSkill.disclosure !== currentSkill.disclosure) {
+          disclosures.push({ skill: name, before: oldSkill.disclosure || null, after: currentSkill.disclosure || null });
+        }
       }
 
       if (existing) {
         const pin = approvedPin(repo.bare, existing, item);
-        const baseline = packageTree(existing.id, treeAt(repo.bare, pin, existing.directory), metadata(repo.bare, pin, existing.directory));
+        const baseline = packageTree(packageFiles(repo.bare, pin, item, existing), metadata(repo.bare, pin, existing.directory));
         const expected = treeMap(baseline);
         const local = treeMap(priorFiles.filter(file => managed.get(existing.id)!.has(file.path)));
         if ([...new Set([...expected.keys(), ...local.keys()])].some(path => expected.get(path) !== local.get(path))) {
@@ -454,7 +484,7 @@ function inspect(items: Selection[], sources: Source[], temp: string, resolved?:
         }
       }
 
-      const now = treeMap(packageTree(item.skill, files, meta));
+      const now = treeMap(packageTree(files, meta));
       const old = treeMap(existing ? priorFiles.filter(file => managed.get(existing.id)!.has(file.path)) : []);
       const paths = [...new Set([...now.keys(), ...old.keys()])];
       const changed = !priorCommit || paths.some(path => now.get(path) !== old.get(path));
@@ -464,9 +494,9 @@ function inspect(items: Selection[], sources: Source[], temp: string, resolved?:
         commit: repo.commit,
         files: files.length,
         changes: paths.filter(path => now.get(path) !== old.get(path)).sort(),
-        ...(oldSkill.disclosure !== currentSkill.disclosure ? {
-          disclosureChange: { before: oldSkill.disclosure || null, after: currentSkill.disclosure || null },
-        } : {}),
+        ...(disclosures.length === 1 && disclosures[0].skill === item.skill
+          ? { disclosureChange: { before: disclosures[0].before, after: disclosures[0].after } }
+          : disclosures.length ? { disclosureChanges: disclosures } : {}),
       });
     } catch (error) {
       if (item.private) {
@@ -504,7 +534,7 @@ function managedExisting(s:Source):Set<string> {
   return new Set(s.rows
     .filter(line=>['skill','script','command','asset','config','hook','agent'].includes(line.split('|')[0]))
     .map(line=>line.split('|')[2])
-    .filter(p=>p.startsWith(`skills/${s.id}/`) || p==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(p)));
+    .filter(p=>p.startsWith('skills/') || p==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(p)));
 }
 function stage(items: Selection[], sources: Source[], temp: string, resolved?: Map<string, { commit: string; bare: string; moved?: boolean }>, inspected?: any[], preserveRetrieval = false): {staged:string[]; disclosures?:{skill:string;before:string|null;after:string|null}[]} {
   validateSelection(items);
@@ -531,12 +561,11 @@ function stage(items: Selection[], sources: Source[], temp: string, resolved?: M
     if (!resolution?.commit || !resolution.bare || resolution.commit !== finding.commit) fail('staging refused: resolved source changed');
     const bare = resolution.bare;
     const repo = resolution.commit;
-    const files = treeAt(bare, repo, item.directory);
+    const files = packageFiles(bare, repo, item, source);
     const meta = metadata(bare, repo, item.directory);
-    if (!files.some(f=>f.path==='SKILL.md')) fail('selected directory has no opening SKILL.md');
     if(source){
       const pinned=approvedPin(bare,source,item);
-      const baselineFiles = treeAt(bare, pinned, source.directory);
+      const baselineFiles = packageFiles(bare, pinned, item, source);
       const baselineMeta = metadata(bare, pinned, source.directory);
       if(hash(baselineMeta.license.bytes)!==hash(meta.license.bytes) ||
         !sameNestedLicenses(baselineFiles, files)) fail('staging refused: license change requires review');
@@ -556,22 +585,22 @@ function stage(items: Selection[], sources: Source[], temp: string, resolved?: M
       const previousFields = previous?.split('|');
       const kind = defaultKind === 'skill'
         ? 'skill'
-        : ['script', 'command', 'asset'].includes(previousFields?.[0] ?? '')
+        : ['script', 'command', 'asset', 'config'].includes(previousFields?.[0] ?? '')
           ? previousFields![0]
           : /\.(?:sh|bash)$/.test(dest) ? 'script' : 'asset';
-      if (kind === 'command' && file.mode === '100755') fail('staging refused: executable command mode requires review');
+      if (['command', 'config'].includes(kind) && file.mode === '100755') fail(`staging refused: executable ${kind} mode requires review`);
       const previousDescription = previousFields?.slice(3).join('|');
-      const rawDescription = kind === 'skill'
-        ? description(file.bytes, id).text
+      const rawDescription = kind === 'skill' && (!previousDescription || finding.changes.includes(dest))
+        ? description(file.bytes, dest.split('/')[1]).text
         : previousDescription ?? 'Upstream file';
-      const executable = dest.startsWith(`skills/${id}/`) && ['script', 'asset'].includes(kind);
+      const executable = dest.startsWith('skills/') && ['script', 'asset'].includes(kind);
       const text = executable
         ? `${file.mode === '100755' ? '[executable] ' : ''}${rawDescription.replace(/^\[executable\] /, '')}`
         : rawDescription;
       return { ...file, dest, kind, description: text };
     };
     const all = [
-      ...files.map(file => component(file, `skills/${id}/${file.path}`, file.path === 'SKILL.md' ? 'skill' : 'asset')),
+      ...files.map(file => component(file, file.path, /^skills\/[^/]+\/SKILL\.md$/.test(file.path) ? 'skill' : 'asset')),
       component(meta.license, 'licenses/LICENSE', 'asset'),
       ...meta.notices.map(file => component(file, file.path, 'asset')),
     ];
@@ -579,7 +608,7 @@ function stage(items: Selection[], sources: Source[], temp: string, resolved?: M
     const dep = existingRows.find(x=>x.startsWith(`package|${id}|`))?.split('|')[3] ?? '-';
     const summary = existingRows.find(x=>x.startsWith(`package|${id}|`))?.split('|').slice(4).join('|') ?? `Upstream ${id} skill`;
     const repoUrl = item.repository.replace(/\.git$/,'');
-    const managed=(rel:string)=>rel.startsWith(`skills/${id}/`) || rel==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(rel);
+    const managed=(rel:string)=>rel.startsWith('skills/') || rel==='licenses/LICENSE' || /^licenses\/(?:selected\/)?(?:NOTICE(?:\..+)?|.*NOTICES?\.md|ThirdPartyNoticeText\.txt)$/i.test(rel);
     const retainedRows = existingRows.filter(line => !line.startsWith(`package|${id}|`) && !line.startsWith(`source|${id}|`) && !managed(line.split('|')[2]) && !all.some(f=>line.split('|')[2]===f.dest));
     const retrieval=preserveRetrieval && source ? source.retrieval : `[daily] ${source?.retrieval.replace(/^\[daily\]\s*/, '') ?? 'Retrieve selected upstream files at the pinned commit'}`;
     const rows = [`package|${id}|${version}|${dep}|${summary}`, `source|${id}|third-party|${repoUrl}|${item.directory}|${repo}|${author}|${licenseId}|${retrieval}`, ...retainedRows];
@@ -620,7 +649,7 @@ function stage(items: Selection[], sources: Source[], temp: string, resolved?: M
     fail('staging failed and changes were rolled back');
   }
   } finally { if(!preserveWork) rmSync(work,{recursive:true,force:true}); }
-  const disclosures = findings.filter(x=>x.disclosureChange).map(x=>({skill:x.skill,...x.disclosureChange}));
+  const disclosures = findings.flatMap(x => x.disclosureChanges ?? (x.disclosureChange ? [{ skill: x.skill, ...x.disclosureChange }] : []));
   return {
     staged: findings.filter(x=>x.status!=='unchanged').map(x=>x.skill),
     ...(disclosures.length ? { disclosures } : {}),

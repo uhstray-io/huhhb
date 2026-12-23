@@ -1,0 +1,584 @@
+package|pstack|0.1.0|-|Pstack engineering principles, verification, writing and communication including bro, how, why, ketchup, sharpen, unslop, statechart and TypeScript guidance. Only the optional statechart command requires one of Node 22.18 to 22.x, Node 23.6 or later, Bun 1.1.5 or later, or Deno 2.0 or later. TLA+ may download TLC and Java through mise. Lean is pinned to v4.34.1 and may download through mise. Image rendering optionally uses Pele 1.9.0 outside the repository.
+source|pstack|third-party|https://github.com/backnotprop/pstack|skills|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Copy only the skill directories declared in this manifest at the pinned revision with the root license and notices. Review all changes together.
+skill|pstack|skills/benchmark-checklist/SKILL.md|"Vet a perf measurement (limiter, tuning, limits, errors, repeatability, relevance, and whether the work happened) before you report or act on it. Use when you run a benchmark or report a speedup or regression you measured."
+asset|pstack|skills/benchmark-checklist/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/bro/SKILL.md|Restate the last message in plain human language, with no jargon.
+asset|pstack|skills/bro/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/create-verification-skill/SKILL.md|"Generate a project-local verification skill that drives your app the way a user does — any language, framework, or platform. Use for /create-verification-skill, \"make a control skill for this repo\", or when a project has no scripted way to prove UI/CLI/service behavior."
+asset|pstack|skills/create-verification-skill/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|pstack|skills/create-verification-skill/references/feature-map-example/README.md|On-request sample index for a project feature map.
+asset|pstack|skills/create-verification-skill/references/feature-map-example/create-note.md|On-request feature map example for creating a note.
+asset|pstack|skills/create-verification-skill/references/feature-map-example/search.md|On-request feature map example for searching.
+skill|pstack|skills/how/SKILL.md|"Use for \"how does X work\", code walkthroughs before changing something, and placement / ownership / layering questions (\"where should this live\", \"which package owns this\", \"is this the right layer\"). Explains subsystem architecture, runtime flow, onboarding mental models. Use why for motivation."
+asset|pstack|skills/how/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/in-your-own-words/SKILL.md|"Restate in your own words what you think the user's goals are and what problem they're trying to solve. Use for /in-your-own-words."
+asset|pstack|skills/in-your-own-words/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/ketchup/SKILL.md|"Catch the user up on what changed in this chat since their last message, in plain words and small visuals. List every item waiting on them with what they need to decide it from the reply alone. Use for /ketchup."
+asset|pstack|skills/ketchup/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/ketchup-video/SKILL.md|"Catch the user up like /ketchup, with a short subtitled video of slides for what happened and the waiting calls as text under it. Use for /ketchup-video."
+asset|pstack|skills/ketchup-video/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/maintain-formal-verification-skill/SKILL.md|"Bring a project's formal verification back in line with the code after the code changes: find the commits that touched verified code, update the model, harness, or properties to describe the code as it is now, rerun, and say whether each failure is drift in the verification or a bug in the code. Use for /maintain-formal-verification-skill, \"is the model still true to the code\", or after merges and refactors that touched verified code without rechecking it."
+asset|pstack|skills/maintain-formal-verification-skill/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/maintain-verification-skill/SKILL.md|"Periodic pass that keeps a project's verification skill and feature map honest: parallel source readers per feature, one live session driving every feature, at most one PR of proven corrections. Use for /maintain-verification-skill or \"audit the verify skill\"."
+asset|pstack|skills/maintain-verification-skill/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-attack-the-premise/SKILL.md|"Apply when two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it."
+asset|pstack|skills/principle-attack-the-premise/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-boundary-discipline/SKILL.md|"Apply when wiring validation, error handling, or framework adapters. Concentrate guards at system boundaries (CLI, config, network, external APIs); trust internal types and keep business logic in pure functions."
+asset|pstack|skills/principle-boundary-discipline/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-build-the-lever/SKILL.md|"Apply to any non-trivial work, not just bulk work: edits, migrations, analyses, checks. Build the tool that does it or proves it (codemod, script, generator, or a skill your subagents follow) instead of working by hand. The tool is the artifact a reviewer can rerun."
+asset|pstack|skills/principle-build-the-lever/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-encode-lessons-in-structure/SKILL.md|"Apply when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text."
+asset|pstack|skills/principle-encode-lessons-in-structure/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-exhaust-the-design-space/SKILL.md|"Apply when facing a novel UI interaction or architectural decision with no precedent in the codebase. Build 2-3 competing prototypes and compare side by side before committing."
+asset|pstack|skills/principle-exhaust-the-design-space/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-experience-first/SKILL.md|"Apply when product, UX, or feature-scope tradeoffs come up. Choose user delight over implementation convenience; ship fewer polished features over more rough ones."
+asset|pstack|skills/principle-experience-first/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-explain-the-number/SKILL.md|"Apply before you measure, and before you trust, report, or act on a number you measured: a speedup, a regression, a throughput, a latency, or an eval result. Find what limits it, and rule out that it measured something other than the work you think."
+asset|pstack|skills/principle-explain-the-number/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-fix-root-causes/SKILL.md|"Apply when debugging. Trace each symptom back to the first place the system went wrong and fix it there. A guard is a fix only when the state it handles is legitimate."
+asset|pstack|skills/principle-fix-root-causes/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-foundational-thinking/SKILL.md|"Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share. Get the data structures right so downstream code becomes obvious."
+asset|pstack|skills/principle-foundational-thinking/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-guard-the-context-window/SKILL.md|"Apply when context is filling up: large outputs, long files, repeated reads, fan-out planning. Route bulk to subagents; keep summaries in the main thread, not raw payloads."
+asset|pstack|skills/principle-guard-the-context-window/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-laziness-protocol/SKILL.md|"Apply when refactoring, evaluating diff size, or tempted to add abstractions, layers, or signal threading. Bias toward deletion and the smallest change that solves the problem."
+asset|pstack|skills/principle-laziness-protocol/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-make-operations-idempotent/SKILL.md|"Apply when designing commands, lifecycle steps, or processing loops that run amid crashes, restarts, and retries. Converge to the same end state regardless of partial prior runs."
+asset|pstack|skills/principle-make-operations-idempotent/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md|"Apply when introducing a new internal API while old callers still exist. Migrate callers and delete the old API in the same wave instead of preserving compatibility layers."
+asset|pstack|skills/principle-migrate-callers-then-delete-legacy-apis/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-minimize-reader-load/SKILL.md|"Apply when reviewing or shaping code that's hard to trace. Count layers between question and answer, and hidden state in the reader's head; collapse one-caller wrappers and shrink mutable scope."
+asset|pstack|skills/principle-minimize-reader-load/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-model-the-domain/SKILL.md|"Apply when writing stateful logic, or when code branches a lot or repeats a shape assumption across files."
+asset|pstack|skills/principle-model-the-domain/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-never-block-on-the-human/SKILL.md|"Apply when tempted to ask 'should I do X?' on reversible work."
+asset|pstack|skills/principle-never-block-on-the-human/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-outcome-oriented-execution/SKILL.md|"Apply during planned rewrites and migrations with explicit phase boundaries. Converge on the target architecture; don't preserve smooth intermediate states with throwaway compatibility code."
+asset|pstack|skills/principle-outcome-oriented-execution/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-prove-it-works/SKILL.md|"Apply after completing a task, before declaring done. Verify against the real artifact (run the feature, read the actual value, inspect the diff), not a proxy, self-report, or 'it compiles.'"
+asset|pstack|skills/principle-prove-it-works/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-redesign-from-first-principles/SKILL.md|"Apply when integrating a new requirement into an existing design."
+asset|pstack|skills/principle-redesign-from-first-principles/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-separate-before-serializing-shared-state/SKILL.md|"Apply when concurrent actors might write to the same file, branch, key, or state object. Eliminate the sharing first; serialize structurally only when one shared writer is a real invariant."
+asset|pstack|skills/principle-separate-before-serializing-shared-state/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-sequence-verifiable-units/SKILL.md|"Apply to multi-step work (sweeps, migrations, runs of similar edits) and to how you stack commits and PRs. Break work into small units that each end in a verifiable state, check each before the next, and order delivery so the sequence proves itself to a reviewer."
+asset|pstack|skills/principle-sequence-verifiable-units/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-subtract-before-you-add/SKILL.md|"Apply when sequencing an addition, refactor, or rewrite. Remove dead code, redundant validators, and stub references first, then build on the simpler base."
+asset|pstack|skills/principle-subtract-before-you-add/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-test-behavior-not-implementation/SKILL.md|"Apply when you write, change, or keep a test. Assert what the code's users can observe, so that the test fails when that behavior breaks and keeps passing when only the internals change."
+asset|pstack|skills/principle-test-behavior-not-implementation/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/principle-type-system-discipline/SKILL.md|"Apply when designing types, reviewing a function signature, or writing code in any statically-typed language. Make illegal states unrepresentable, brand semantic primitives, parse external data at boundaries, exhaust variants, derive from authoritative schemas."
+asset|pstack|skills/principle-type-system-discipline/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/reframe/SKILL.md|"Teach the expert words for what the operator is building, borrow words from neighboring fields that solved the same problem, then rewrite their description with them. Use for /reframe."
+asset|pstack|skills/reframe/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/sharpen/SKILL.md|"Make a task deeper, not bigger, then rewrite the prompt. Use for /sharpen."
+asset|pstack|skills/sharpen/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/statechart/SKILL.md|"Check a TLA+ model with TLC or a Lean 4 proof and draw it as Mermaid. Report shortest bug paths for TLA+, and plain-English lemma graphs, proof trees, gaps, failing steps, native code, and custom axioms for Lean 4. Use for /statechart."
+asset|pstack|skills/statechart/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|pstack|skills/statechart/references/render.md|On-request instructions for optional chart image rendering with Pele 1.9.0 installed outside the repository.
+asset|pstack|skills/statechart/scripts/backends/cfg.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/backends/mermaid.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/backends/plain-text.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/backends/report.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/frontends/config.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/frontends/dot.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/frontends/marks.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/frontends/messages.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/frontends/spec.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/frontends/trace.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/frontends/value.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/frontends/verdict.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/frontends/view.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/ir.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/janitor.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/kill.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/Extract.lean|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/backends/lemma-chart.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/backends/mermaid.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/backends/proof-chart.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/backends/report.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/frontends/facts.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/frontends/view.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/ir.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/attribute.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/blocks.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/budget.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/check.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/contract.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/fold.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/inline.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/mark.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/reduce.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/trust.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/passes/view-lemmas.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/pipeline.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/run.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/lean/toolchain.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+config|pstack|skills/statechart/scripts/package.json|Node test configuration. Run the suite with npm --prefix <skill dir>/scripts test. The tests use the upstream fast-check dev dependency.
+asset|pstack|skills/statechart/scripts/passes/annotate.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/passes/label.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/passes/lift.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/passes/loop-check.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/passes/paths.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/passes/reach.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/passes/region-check.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/passes/regions.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/pipeline.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/run.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+script|pstack|skills/statechart/scripts/statechart|[executable] On-request POSIX shell launcher for scripts/statechart.ts. Pass a TLA+ spec or Lean file and theorem as shown in SKILL.md.
+script|pstack|skills/statechart/scripts/statechart.ts|On-request CLI entry point for checking TLA+ models and Lean theorems and writing chart output to --out.
+asset|pstack|skills/statechart/scripts/test/ConfigOracle.java|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/chart.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/charts/Braces.mmd|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/charts/Escapes.mmd|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/charts/Phases.mmd|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/cli.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/config-fuzz.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/corpus.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/corpus/Counter/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Counter/Counter.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Counter/Counter.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Counter/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Counter/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Counter/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Counter/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Counter/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/CounterAction.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/CounterAction.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterAction/verdict-3.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/CounterDeadlock.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/CounterDeadlock.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterDeadlock/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/CounterFan.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/CounterFan.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterFan/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/ChartRun.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/CounterGuard.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/CounterGuard.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterGuard/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/CounterInitPast.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/CounterInitPast.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPast/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPastHolds/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPastHolds/CounterInitPastHolds.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPastHolds/CounterInitPastHolds.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPastHolds/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPastHolds/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPastHolds/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPastHolds/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInitPastHolds/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/CounterInstance.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/CounterInstance.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/CounterSteps.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterInstance/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/CounterJump.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/CounterJump.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterJump/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterLoop/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterLoop/CounterLoop.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterLoop/CounterLoop.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterLoop/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterLoop/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterLoop/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterLoop/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterLoop/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterLoop/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/CounterOrder.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/CounterOrder.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterOrder/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/CounterRules.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/CounterRules.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/Moves.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/verdict-3.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/verdict-3.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterRules/verdict-4.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/CounterStart.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/CounterStart.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStart/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStop/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStop/CounterStop.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStop/CounterStop.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStop/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStop/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStop/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStop/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterStop/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/CounterTie.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/CounterTie.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/verdict-3.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/verdict-3.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTie/verdict-4.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/CounterTieInGraph.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/CounterTieInGraph.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterTieInGraph/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/CounterView.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/CounterView.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/verdict-3.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/verdict-3.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/verdict-4.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/CounterView/view.mjs|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/DieHard.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/DieHard.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/DieHard/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/FirstRule.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/FirstRule.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/verdict-3.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/verdict-3.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/verdict-4.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/FirstRule/verdict-4.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/HiddenClock/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/HiddenClock/HiddenClock.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/HiddenClock/HiddenClock.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/HiddenClock/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/HiddenClock/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/HiddenClock/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/HiddenClock/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/HiddenClock/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/HiddenClock/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Login/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Login/Login.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Login/Login.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Login/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Login/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Login/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Login/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Login/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Login/view.mjs|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginGuarded/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginGuarded/LoginGuarded.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginGuarded/LoginGuarded.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginGuarded/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginGuarded/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginGuarded/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginGuarded/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginGuarded/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginGuarded/view.mjs|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/LoginParallel.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/LoginParallel.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/LoginParallel/view.mjs|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/MediaPlayer.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/MediaPlayer.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayer/view.mjs|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerFixed/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerFixed/MediaPlayerFixed.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerFixed/MediaPlayerFixed.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerFixed/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerFixed/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerFixed/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerFixed/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerFixed/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerFixed/view.mjs|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/MediaPlayer.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/MediaPlayerProps.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/MediaPlayerProps.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/verdict-3.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/verdict-4.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/verdict-4.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/verdict-5.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/verdict-5.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/verdict-6.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/MediaPlayerProps/view.mjs|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/PickWorker/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/PickWorker/PickWorker.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/PickWorker/PickWorker.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/PickWorker/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/PickWorker/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/PickWorker/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/PickWorker/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/PickWorker/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/Shadow.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/Shadow.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/ShadowLib.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/ShadowSub.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/Shadow/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/SpacedNames.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/SpacedNames.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/SpacedNames/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/TwoPhase.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/TwoPhase.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhase/view.mjs|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhaseFixed/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhaseFixed/TwoPhaseFixed.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhaseFixed/TwoPhaseFixed.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhaseFixed/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhaseFixed/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhaseFixed/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhaseFixed/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhaseFixed/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TwoPhaseFixed/view.mjs|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/ChartRun.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/TypeGuard.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/TypeGuard.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/TypeGuard/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/ChartRun.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/UserNoDeadlock.cfg|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/UserNoDeadlock.tla|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/chart.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/graph.dot|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/sany.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/verdict-1.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/verdict-1.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/verdict-2.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/corpus/UserNoDeadlock/verdict-2.out|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/differential.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/drawn.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/grid/Grid.cfg|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/grid/Grid.tla|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/grid/sany.out|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+script|pstack|skills/statechart/scripts/test/java.ts|[executable] Test adapter for the on-request Node suite. STATECHART_RECORD writes Java and TLC output. STATECHART_REPLAY reads saved output. Direct runs require one variable to name a folder.
+asset|pstack|skills/statechart/scripts/test/labels.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/lean-attribute.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/lean-cli.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/BranchFold/BranchFold.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/BranchFold/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/BranchFold/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/BranchFold/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/BranchFold/proof.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/BranchFold/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Clean/Clean.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Clean/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Clean/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Clean/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Clean/proof.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Clean/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/CustomAxiom/CustomAxiom.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/CustomAxiom/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/CustomAxiom/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/CustomAxiom/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/CustomAxiom/proof.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/CustomAxiom/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/EquationArms/EquationArms.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/EquationArms/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/EquationArms/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/EquationArms/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/EquationArms/proof.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/EquationArms/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/ErrorTactic/ErrorTactic.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/ErrorTactic/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/ErrorTactic/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/ErrorTactic/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/ErrorTactic/proof.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/ErrorTactic/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/InlineSubproof/InlineSubproof.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/InlineSubproof/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/InlineSubproof/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/InlineSubproof/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/InlineSubproof/proof.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/InlineSubproof/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Mutual/Mutual.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Mutual/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Mutual/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Mutual/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Mutual/proof.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/Mutual/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/NativeDecide/NativeDecide.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/NativeDecide/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/NativeDecide/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/NativeDecide/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/NativeDecide/proof.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/NativeDecide/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/TermMode/TermMode.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/TermMode/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/TermMode/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/TermMode/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/TermMode/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/WithSorry/WithSorry.lean|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/WithSorry/expected.exit|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/WithSorry/facts.json|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/WithSorry/lemmas.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/WithSorry/proof.mmd|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-corpus/WithSorry/report.md|On-request test input or expected output used by the statechart suite.
+asset|pstack|skills/statechart/scripts/test/lean-deps.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/lean-live.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/lean-render.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/lean-steps.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/lean-view.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/messages.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/pipeline.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/plain-tlc.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/render.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/tlc-out.test.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/test/tlc.ts|On-request Node test source run with npm --prefix <skill dir>/scripts test.
+asset|pstack|skills/statechart/scripts/tsconfig.json|Implementation module loaded by scripts/statechart when the user runs the command.
+asset|pstack|skills/statechart/scripts/worker.ts|Implementation module loaded by scripts/statechart when the user runs the command.
+skill|pstack|skills/technical-writing/SKILL.md|"Layered technical-writing standard: Diátaxis structure, Google developer style sentences, STE instruction rules, Global English syntax. Use for /technical-writing or when writing or reviewing docs, RFCs, readmes, PR descriptions, or commit messages."
+asset|pstack|skills/technical-writing/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/typescript-best-practices/SKILL.md|TypeScript best practices. Use when reading or editing any .ts or .tsx file.
+asset|pstack|skills/typescript-best-practices/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|pstack|skills/typescript-best-practices/references/patterns.md|On-request TypeScript pattern reference linked from the skill.
+skill|pstack|skills/unslop/SKILL.md|Cut AI tells from any writing.
+asset|pstack|skills/unslop/agents/openai.yaml|Codex metadata that disables implicit invocation.
+skill|pstack|skills/why/SKILL.md|"Use for 'why does X work this way', 'why we picked Y', design rationale, regressions, postmortems, or data-backed thresholds. Returns a cited read on decisions and tradeoffs. Use how for runtime behavior."
+asset|pstack|skills/why/agents/openai.yaml|Codex metadata that disables implicit invocation.
+asset|pstack|licenses/LICENSE|Upstream MIT license

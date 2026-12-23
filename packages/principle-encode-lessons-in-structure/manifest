@@ -1,5 +1,0 @@
-package|principle-encode-lessons-in-structure|0.1.0|-|Turn repeated instructions into a lint, metadata rule, or runtime check.
-source|principle-encode-lessons-in-structure|third-party|https://github.com/backnotprop/pstack|skills/principle-encode-lessons-in-structure|51534cf6ba81c69ebb734fb66478adc4409b9a31|Lauren Tan|MIT|[daily] Check upstream changes with node scripts/hub/upstream.ts check. Review changed skill files, dependencies, the license, and notices before staging a reviewed immutable main commit.
-skill|principle-encode-lessons-in-structure|skills/principle-encode-lessons-in-structure/SKILL.md|"Apply when you catch yourself writing the same instruction a second time, or notice a recurring correction. Encode the rule as a lint, metadata flag, runtime check, or script instead of more text."
-asset|principle-encode-lessons-in-structure|skills/principle-encode-lessons-in-structure/agents/openai.yaml|Codex metadata that disables implicit invocation.
-asset|principle-encode-lessons-in-structure|licenses/LICENSE|Required upstream MIT license text to retain with the imported skill and supporting files.

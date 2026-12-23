@@ -1,4 +1,4 @@
-package|pr-shepherd|0.2.4|-|Manage pull requests with Git and authenticated GitHub CLI (gh)
+package|pr-shepherd|0.2.5|-|Manage pull requests with Git and authenticated GitHub CLI (gh)
 source|pr-shepherd|first-party|https://github.com/uhstray-io/huhhb|packages/pr-shepherd|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|pr-shepherd|skills/pr-shepherd/SKILL.md|Manage pull requests with Git and authenticated GitHub CLI (gh)
 asset|pr-shepherd|skills/pr-shepherd/references/dry-run.md|Reference for pr-shepherd (references/dry-run.md)

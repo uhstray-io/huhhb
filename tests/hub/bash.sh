@@ -301,6 +301,10 @@ printf '{"unrelated":true}' > .claude/settings.json
 cp .claude/settings.json "$tmp/original"
 apply add session
 node -e 'if (!require("./.claude/settings.json").unrelated) process.exit(1)'
+awk -F'|' '$1=="write" && $2==".claude/settings.json" {$0=$0 "|ordinary"} {print}' \
+  .huhhb/manifest.lock > "$tmp/legacy-lock"
+cat "$tmp/legacy-lock" > .huhhb/manifest.lock
+hub status > /dev/null
 apply remove session
 cmp "$tmp/original" .claude/settings.json
 echo '{"unrelated":true,"hooks":{}}' > .claude/settings.json

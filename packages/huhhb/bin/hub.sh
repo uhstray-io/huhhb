@@ -645,7 +645,7 @@ for agent in codex claude; do
   mkdir -p "${staged%/*}"
   base="$tmp/$agent.original"
   if row=$(awk -F'|' -v path="$dest" '$1=="base" && $2==path {print}' "$tmp/old") && [[ -n $row ]]; then
-    [[ $row != *$'\n'* ]] && grep -Fqx "write|$dest|$(hash "$dest")" "$tmp/old" || die "invalid settings base: $dest"
+    [[ $row != *$'\n'* ]] && managed "$dest" "$(hash "$dest")" || die "invalid settings base: $dest"
     IFS='|' read -r _ _ start original <<< "$row"
     if [[ $start =~ ^[1-9][0-9]*$ ]]; then
       { printf '{'; tail -c "+$start" "$dest"; } > "$base"

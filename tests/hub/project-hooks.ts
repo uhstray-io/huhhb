@@ -68,8 +68,16 @@ try {
     ...claudeBase, hooks: { PreToolUse: [guard], SessionStart: [...prior, plane] },
   })
   assert.deepEqual(JSON.parse(read(codex)), { hooks: { PreToolUse: [guard], SessionStart: [plane] } })
+  // A consumer's trailing-whitespace check must leave every locked byte intact.
+  const writes = [...read(lock).matchAll(/^write\|([^|]+)\|/gm)]
+  assert.ok(writes.length)
+  for (const path of [lock, ...writes.map(([, file]) => join(project, file))]) {
+    const bytes = readFileSync(path, 'latin1')
+    assert.ok(bytes.replace(/[ \t]+$/gm, '') === bytes, path)
+  }
   assert.match(run(['status']), /plane-work-tracking/)
   assert.match(run(['doctor']), /hashes match/)
+  console.log('ok - installed Plane bytes survive whitespace normalization and Hub verification')
   assert.match(run(add), /Already up to date/)
   assert.deepEqual(snapshot(), installed)
 

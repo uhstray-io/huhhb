@@ -141,7 +141,7 @@ The mapping for issues is:
   1. It creates the `plane` label in the repository if the label is missing.
   2. It adds the label to the issue.
   3. It conforms the resulting Plane item like any other.
-  
+
   Sessions never label the backlog in bulk.
 
 A side effect is expected. Opening a pull request moves the item to Todo, or to Backlog for a draft. If you see that after a pull request opens, the mapping is working as intended.

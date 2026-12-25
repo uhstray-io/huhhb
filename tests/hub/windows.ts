@@ -314,7 +314,8 @@ try {
   const hooks = join(project, '.codex/hooks.json')
   const base = '{\r\n  "untouched": "café"\r\n}\r\n'
   writeFileSync(settings, '{"hooks":{}}')
-  assert.match(reject('add', 'grounding'), /cannot safely combine/)
+  apply('add', 'grounding')
+  apply('remove', 'grounding')
   writeFileSync(settings, base)
   const preview = hub('add', 'grounding')
   assert.match(preview, /UserPromptSubmit\|bash .huhhb\/packages\/grounding\/hooks\/grounding-check.sh/)
@@ -338,12 +339,14 @@ try {
   assert.match(reject('add', 'grounding', '--approve', token(hub('add', 'grounding'))), /another installation/)
   rmSync(marker, { recursive: true })
   // A file obstructs the last destination after both settings files have changed.
+  const guarded = '{"hooks":{"PreToolUse":[{"matcher":"Bash","hooks":[{"type":"command","command":"echo guard"}]}]}}'
+  writeFileSync(settings, guarded)
   const obstruction = join(project, '.huhhb/packages/grounding/hooks')
   rmSync(obstruction, { recursive: true })
   writeFileSync(obstruction, 'unrelated')
   reject('add', 'grounding', '--approve', token(hub('add', 'grounding')))
   assert.equal(read(lock), cleanLock)
-  assert.equal(read(settings), base)
+  assert.equal(read(settings), guarded)
   assert.equal(read(obstruction), 'unrelated')
   assert.ok(!existsSync(hooks) && !existsSync(marker))
   assert.ok(!existsSync(join(project, '.agents/skills/grounding/SKILL.md')))
@@ -397,6 +400,7 @@ try {
   for (const row of paths) assert.ok(!existsSync(join(project, row.split('|')[1])), row)
   assert.match(hub('status'), /No installed packages/)
   console.log('Installed and removed', names.length, 'packages with', paths.length, 'managed files')
+  await import('./project-hooks.ts')
 } finally {
   rmSync(temp, { recursive: true, force: true, maxRetries: 5 })
 }

@@ -77,11 +77,11 @@ source|grounding|first-party|https://github.com/uhstray-io/huhhb|packages/ground
 skill|grounding|skills/grounding/SKILL.md|Checkpoint long sessions with an optional change-volume reminder|8d39443f2047d507739cede7aeed753989681bb69a8ae5c803b5925b61fd15f1
 asset|grounding|skills/grounding/reference.md|Reference for grounding (reference.md)|9d7959945408372cb0860e00dc4fb7467fe2023ecb5d53cd868de796fbbfed6e
 hook|grounding|hooks/grounding-check.sh|Check the changed line count when opted in|f58443a0fa3bb1a1e9cb3e75cf2502f44e432e74cb65f27049246e98bbb33454|UserPromptSubmit
-package|huhhb|2.5.0|-|Manage project packages for Codex and Claude Code
+package|huhhb|2.5.1|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
 skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|696064a7d873caaa263dc8dccf7f206e2356b154c3f5054b253bef70bf0602f8
-script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|3771e1ec650b1f3afed6ed1a4e6191a4cd257d84da0e1a9acd1ca6bd2f15ea3f
-script|huhhb|bin/hub.ps1|Agent runs bundled bin/hub.ps1 with Windows PowerShell 5.1|c0fbe40c2d9df884992776b32ebc7ba789584104fca7fb7797c7e662cdb14f16
+script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|e0fdc73de72245d7688718b70560e9a18a8712422afc64de28c528f054eb6524
+script|huhhb|bin/hub.ps1|Agent runs bundled bin/hub.ps1 with Windows PowerShell 5.1|583aa14a1cb592d4779a9acda84eb8afe6bfea411f8a92f6449dcc294333bf1b
 skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by package name, summary or included skill name|194dd813a49754ba8a42b14192588c5ce0822e6369973d886c9f477efc13c6da
 skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|2056b08922815e1657dc41ad5aebf360b1dfb7d316fd5a3d630a030c912d99a0
 skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|44be998fd1be3124c3643817e71fc11e998b6f47e83ab53b8519c16e4dc5c35c
@@ -199,9 +199,9 @@ asset|memory-setup|skills/memory-setup/reference.md|Reference for memory-setup (
 package|onboarding|0.1.2|-|Guide Codex and Claude Code setup and configuration
 source|onboarding|first-party|https://github.com/uhstray-io/huhhb|packages/onboarding|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|onboarding|skills/onboarding/SKILL.md|Guide Codex and Claude Code setup and configuration|292b1b3acec8374e7b28e49013fdb1698cfbf4ab769ea4e798bd51a5dc9a9e36
-package|plane-work-tracking|0.1.6|-|Coordinate Plane work items with repository sessions
+package|plane-work-tracking|0.1.7|-|Coordinate Plane work items with repository sessions
 source|plane-work-tracking|first-party|https://github.com/uhstray-io/huhhb|packages/plane-work-tracking|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-asset|plane-work-tracking|skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)|178457726d9cd1d2ef2dbca9071c64ccd834cba75076a90efb2946ea45ee69d4
+asset|plane-work-tracking|skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)|7395eab8011a3474629ad825961f1bd6d709f61f7904180b5ae489f82b5a66ad
 skill|plane-work-tracking|skills/plane-work-tracking/SKILL.md|Coordinate Plane work items with repository sessions|51f96d21fbb8af303e78db07cc86b278047fe79a85974db3c976346e90b98398
 hook|plane-work-tracking|hooks/plane-binding.sh|Report the bound Plane module and open work|1a13f6eb1faf9fac5492536e3a118201499d27c1750922907f01f9dca0ef7728|SessionStart
 package|pr-shepherd|0.2.5|-|Manage pull requests with Git and authenticated GitHub CLI (gh)

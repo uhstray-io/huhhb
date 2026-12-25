@@ -304,9 +304,11 @@ node -e 'if (!require("./.claude/settings.json").unrelated) process.exit(1)'
 apply remove session
 cmp "$tmp/original" .claude/settings.json
 echo '{"unrelated":true,"hooks":{}}' > .claude/settings.json
-reject hub add session
+apply add session
 grep -q unrelated .claude/settings.json
-cp "$tmp/original" .claude/settings.json
+apply remove session
+printf '{"unrelated":true,"hooks":{"SessionStart":[{"hooks":[{"type":"command","command":"echo prior guard"}]}]}}' > .claude/settings.json
+cp .claude/settings.json "$tmp/original"
 cp .huhhb/manifest.lock "$tmp/lock"
 rmdir .huhhb/packages/session/hooks
 touch .huhhb/packages/session/hooks
@@ -483,3 +485,4 @@ echo 'ok - executable mode from a disposable remote curl fixture'
 make_package cycle cycle
 reject publish
 echo 'ok - digest, existing config, linked destinations and dependency cycles'
+node "$root/tests/hub/project-hooks.ts"

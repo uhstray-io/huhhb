@@ -495,30 +495,148 @@ while IFS='|' read -r kind id source_rel _description digest event; do
   fi
 done < "$tmp/resolved"
 
-# Insert a single top-level field into an existing settings object. Record
-# the prefix length and original hash so removal restores the exact bytes.
-if [[ -s $tmp/hooks ]]; then
-  sort "$tmp/hooks" | awk -F'|' '
-    BEGIN { printf "{\"hooks\":{" }
+# Keep project JSON byte-for-byte. Record only the installed byte ranges that
+# belong to Hub so updates can start from the verified original each time.
+settings_json() {
+  local file=$1 ranges=$2
+  awk -v bytes="$(wc -c < "$file")" -v ranges="$ranges" -v record="$tmp/ranges" '
+    function fail() { exit 1 }
+    function next_token(    s) {
+      s=substr(text,pos)
+      match(s,/^[ \t\r\n]*/)
+      pos+=RLENGTH
+      s=substr(text,pos)
+      if (!length(s)) { token=""; return }
+      # Escaped Unicode is deliberately unsupported, including escaped keys.
+      if (!match(s,/^("([^"\\[:cntrl:]]|\\["\\\/bfnrt])*"|true|false|null|-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?|[][{}:,])/)) fail()
+      token=substr(s,1,RLENGTH)
+      start=pos
+      pos+=RLENGTH
+    }
+    function insert_at(at,addition,    offset) {
+      offset=at-1+added
+      result=result substr(text,cursor,at-cursor) addition
+      cursor=at
+      added+=length(addition)
+      edits=edits (edits ? "," : "") offset ":" length(addition)
+    }
+    function value(role,depth,event,    key,kind,child,seen,n,closeToken,hasHooks,cmd,type,i,extra) {
+      if (depth>64) fail()
+      kind=token
+      if (role ~ /^(root|events|group|action)$/ && kind!="{") fail()
+      if (role ~ /^(groups|actions)$/ && kind!="[") fail()
+      if (kind!="{" && kind!="[") {
+        if (!length(kind) || kind ~ /^[][,:}]/) fail()
+        next_token()
+        return
+      }
+      closeToken=(kind=="{" ? "}" : "]")
+      next_token()
+      if (token!=closeToken) while (1) {
+        child=""
+        if (kind=="{") {
+          if (substr(token,1,1)!="\"" || index(token,"\\")) fail()
+          key=substr(token,2,length(token)-2)
+          if (key in seen) fail()
+          seen[key]=1
+          next_token()
+          if (token!=":") fail()
+          next_token()
+          if (role=="root" && key=="hooks") { child="events"; hasHooks=1 }
+          if (role=="events") child="groups"
+          if (role=="group" && key=="hooks") { child="actions"; hasHooks=1 }
+          if (role=="group" && key=="matcher" && substr(token,1,1)!="\"") fail()
+          if (role=="action" && key=="type") type=token
+          if (role=="action" && key=="command") cmd=token
+        } else if (role=="groups") child="group"
+        else if (role=="actions") child="action"
+        value(child,depth+1,key)
+        n++
+        if (token!=",") break
+        next_token()
+      }
+      if (token!=closeToken) fail()
+      if (role=="action") {
+        gsub(/\\\//,"/",cmd)
+        if (type!="\"command\"" || substr(cmd,1,1)!="\"" || length(cmd)<=2 || index(cmd,".huhhb/packages/")) fail()
+      }
+      if ((role=="group" && !hasHooks) || (role=="actions" && !n)) fail()
+      if (role=="groups" && event in groups)
+        insert_at(start,(n ? "," : "") groups[event])
+      if (role=="events" || (role=="root" && !hasHooks)) {
+        for (i=1;i<=count;i++) {
+          key=names[i]
+          if (role=="events" && key in seen) continue
+          extra=extra (extra ? "," : "") "\"" key "\":[" groups[key] "]"
+        }
+        if (role=="events" && extra) insert_at(start,(n ? "," : "") extra)
+        if (role=="root") {
+          insert_at(2,"\"hooks\":{" extra "}" (n ? "," : ""))
+          edits=added+2
+        }
+      }
+      next_token()
+    }
+    FILENAME==ARGV[1] {
+      if (!ranges) {
+        key=substr($0,1,index($0,"|")-1)
+        if (!(key in groups)) names[++count]=key
+        groups[key]=groups[key] (groups[key] ? "," : "") substr($0,length(key)+2)
+      }
+      next
+    }
+    { text=text $0 "\n" }
+    END {
+      if (length(text)==bytes+1) text=substr(text,1,bytes)
+      if (length(text)!=bytes || substr(text,1,1)!="{") fail()
+      # LC_ALL=C gives byte offsets. Reject bytes outside valid UTF-8 sequences.
+      check=text
+      gsub(/[\302-\337][\200-\277]|(\340[\240-\277]|[\341-\354\356-\357][\200-\277]|\355[\200-\237])[\200-\277]|(\360[\220-\277]|[\361-\363][\200-\277]|\364[\200-\217])[\200-\277][\200-\277]/,"",check)
+      if (check ~ /[\200-\377]/) fail()
+      cursor=1
+      if (ranges) {
+        count=split(ranges,parts,",")
+        for (i=1;i<=count;i++) {
+          split(parts[i],pair,":")
+          at=pair[1]+1
+          if (at<cursor || at+pair[2]>bytes) fail()
+          result=result substr(text,cursor,at-cursor)
+          cursor=at+pair[2]
+        }
+      } else {
+        pos=1
+        next_token()
+        value("root",0)
+        if (token!="") fail()
+        print edits > record
+      }
+      printf "%s%s",result,substr(text,cursor)
+    }
+  ' "$tmp/groups" "$file"
+}
+
+prepare_groups() {
+  sort "$1" | awk -F'|' '
     {
       split($1,parts,":")
-      if (parts[1]!=event) {
-        if(event) printf "],"
-        event=parts[1]
-        printf "\"%s\":[",event
-        comma=""
-      }
-      printf "%s{",comma
+      printf "%s|{",parts[1]
       if(parts[2]) {
         gsub(/,/, "|", parts[2])
         printf "\"matcher\":\"%s\",",parts[2]
       }
-      printf "\"hooks\":[{\"type\":\"command\",\"command\":\"%s\"}]}",$2
-      comma=","
+      print "\"hooks\":[{\"type\":\"command\",\"command\":\"" $2 "\"}]}"
     }
-    END { print "]}}" }
-  ' > "$tmp/config"
+  ' > "$tmp/groups"
+}
+echo '{}' > "$tmp/empty"
+# Without a base row only a wholly generated settings file may be removed.
+if grep -Eq '^write\|\.(claude/settings|codex/hooks)\.json\|' "$tmp/old"; then
+  awk -F'|' '$1=="hook" { sub(/^@/,"",$3); print $6 "|bash .huhhb/packages/" $2 "/" $3 }' "$tmp/old" > "$tmp/previous"
+  [[ -s $tmp/previous ]] || die "untracked hook settings"
+  prepare_groups "$tmp/previous"
+  settings_json "$tmp/empty" "" > "$tmp/generated" || die "cannot verify installed settings"
 fi
+prepare_groups "$tmp/hooks"
 for agent in codex claude; do
   dest=.codex/hooks.json
   if [[ $agent == claude ]]; then dest=.claude/settings.json; fi
@@ -526,28 +644,28 @@ for agent in codex claude; do
   staged="$tmp/stage/$dest"
   mkdir -p "${staged%/*}"
   base="$tmp/$agent.original"
-  if grep -Fq "base|$dest|" "$tmp/old"; then
-    IFS='|' read -r _ _ start original < <(grep -F "base|$dest|" "$tmp/old")
-    [[ $start =~ ^[0-9]+$ ]] || die "invalid settings offset"
-    { printf '{'; tail -c "+$start" "$dest"; } > "$base"
+  if row=$(awk -F'|' -v path="$dest" '$1=="base" && $2==path {print}' "$tmp/old") && [[ -n $row ]]; then
+    [[ $row != *$'\n'* ]] && grep -Fqx "write|$dest|$(hash "$dest")" "$tmp/old" || die "invalid settings base: $dest"
+    IFS='|' read -r _ _ start original <<< "$row"
+    if [[ $start =~ ^[1-9][0-9]*$ ]]; then
+      { printf '{'; tail -c "+$start" "$dest"; } > "$base"
+    else
+      [[ $start =~ ^[1-9][0-9]*:[1-9][0-9]*(,[1-9][0-9]*:[1-9][0-9]*)*$ ]] || die "invalid settings ranges: $dest"
+      settings_json "$dest" "$start" > "$base" || die "invalid settings ranges: $dest"
+    fi
     [[ $(hash "$base") == "$original" ]] || die "cannot restore $dest"
-  elif [[ -f $dest && -s $tmp/hooks && $agents == *"$agent"* ]] &&
-       ! grep -Fq "write|$dest|" "$tmp/old"; then
+  elif grep -Fq "write|$dest|" "$tmp/old"; then
+    cmp -s "$dest" "$tmp/generated" || die "missing settings base: $dest"
+  elif [[ -f $dest && -s $tmp/hooks && $agents == *"$agent"* ]]; then
     cp "$dest" "$base"
     echo "write|$dest|$(hash "$base")" >> "$tmp/shared"
   fi
   if [[ -s $tmp/hooks && $agents == *"$agent"* ]]; then
     if [[ -f $base ]]; then
-      if [[ $(head -c 1 "$base") != '{' ]] || grep -Eq '"hooks"|\\u' "$base"; then
-        die "cannot safely combine existing hook settings in $dest"
-      fi
-      prefix=$(cat "$tmp/config")
-      prefix=${prefix%?}
-      if [[ $(tr -d '[:space:]' < "$base") != '{}' ]]; then prefix="$prefix,"; fi
-      { printf '%s' "$prefix"; tail -c +2 "$base"; } > "$staged"
-      echo "base|$dest|$((${#prefix}+1))|$(hash "$base")" >> "$tmp/new"
+      settings_json "$base" "" > "$staged" || die "cannot safely combine existing hook settings in $dest"
+      echo "base|$dest|$(cat "$tmp/ranges")|$(hash "$base")" >> "$tmp/new"
     else
-      cp "$tmp/config" "$staged"
+      settings_json "$tmp/empty" "" > "$staged" || die "cannot build $dest"
     fi
     register "$dest" "$(hash "$staged")" ordinary
   elif [[ -f $base ]]; then

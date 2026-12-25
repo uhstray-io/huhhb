@@ -117,7 +117,7 @@ and the following generated rows, sorted for stable diffs.
 | agents | Comma-separated target names |
 | pin | Package, direct or auto, hub revision |
 | write | Project path, SHA-256 of installed bytes |
-| base | Settings path, original body offset, original SHA-256 |
+| base | Settings path, original body offset or inserted byte ranges, original SHA-256 |
 
 The manager rebuilds the dependency graph from installed declarations.
 It refuses cycles, missing packages, duplicate file owners and attempts to
@@ -131,10 +131,26 @@ Its event is declared in the manifest. The manager writes the event map to
 `.codex/hooks.json` and `.claude/settings.json`. The host agent controls
 whether the project and hook are trusted. Check hooks in a disposable project.
 
-Existing JSON settings must start with an opening brace. If no hooks are
-present, the manager inserts one field and records enough information to
-restore the original bytes. Pre-existing hook definitions, Unicode escapes
-in the JSON or edits after installation require manual reconciliation.
+Manager 2.5.1 appends its command groups after existing groups for each
+event. It adds missing events at the end of the project's `hooks` object.
+Updates use the verified original settings, so repeated operations keep
+the original order and register each managed command once. Removing the
+last managed hook restores the exact original bytes.
+
+Settings must be UTF-8 JSON starting with `{`. Existing events must contain
+arrays of groups with nonempty command-hook arrays. The manager refuses
+duplicate keys, escaped keys, Unicode escapes, unsupported hook types,
+nesting beyond 64 levels and pre-existing commands that refer to
+`.huhhb/packages/`. Resolve these conflicts before installing. If settings
+change after installation, review the diff and restore the tracked version
+before updating or removing packages. Reapply project edits after removal.
+
+For a new top-level `hooks` field, the lock keeps the original numeric body
+offset. For an existing hook map, it records comma-separated `offset:length`
+pairs in ascending order. Offsets are zero-based bytes in the installed file.
+Use manager 2.5.1 or later on every host that manages these projects. Older
+managers cannot restore settings from range records.
+
 Scripts, commands, configuration and assets outside skill folders are copied
 as supporting files. Agent profiles go to `.claude/agents/*.md` or
 `.codex/agents/*.toml`. A package can require tools at invocation time even

@@ -147,7 +147,7 @@ function Read-Records([byte[]]$Bytes, [bool]$IsLock) {
                     $data.Writes.Add($id, $f[2])
                 }
                 base {
-                    if ($f.Count -ne 4 -or $id -cnotin $settings.Values -or $f[2] -notmatch '^[1-9][0-9]*$' -or
+                    if ($f.Count -ne 4 -or $id -cnotin $settings.Values -or $f[2] -notmatch '^[1-9][0-9]*(:[1-9][0-9]*(,[1-9][0-9]*:[1-9][0-9]*)*)?$' -or
                         $f[3] -cnotmatch $shaPattern) { throw "invalid settings base: $id" }
                     $data.Bases.Add($id, $f)
                 }
@@ -354,10 +354,10 @@ function Assert-LockLayout($Data) {
     if ($Data.Writes.Count -ne $count) { throw 'inconsistent lockfile: unexpected write' }
 }
 
-function Get-HookJson($Hooks) {
+function Get-HookGroups($Hooks) {
     # The validated command alphabet needs no JSON escaping. Match hub.sh's
     # event order and compact byte layout, including its matcher syntax.
-    $events = [ordered]@{}
+    $events = [Collections.Specialized.OrderedDictionary]::new([StringComparer]::Ordinal)
     $hooks.Sort([StringComparer]::Ordinal)
     foreach ($row in $hooks) {
         $trigger, $command = $row.Split('|')
@@ -366,10 +366,121 @@ function Get-HookJson($Hooks) {
         $prefix = if ($matcher) { '"matcher":"' + $matcher.Replace(',','|') + '",' } else { '' }
         $events[$event] += '{' + $prefix + '"hooks":[{"type":"command","command":"' + $command + '"}]}'
     }
+    $events
+}
+
+function Get-HookJson($Hooks) {
+    $events = Get-HookGroups $Hooks
     $groups = foreach ($event in $events.Keys) {
         '"' + $event + '":[' + ($events[$event] -join ',') + ']'
     }
     '{"hooks":{' + ($groups -join ',') + '}}'
+}
+
+# Validate without reserializing project settings. The scanner uses character
+# positions, but the shared lock always describes ranges of installed UTF-8 bytes.
+function Merge-Settings($Text, $Pending) {
+    $lex = [regex]::new('\G[ \t\r\n]*("([^"\\\x00-\x1f\x7f]|\\["\\/bfnrt])*"|true|false|null|-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?|[][{}:,]|\z)')
+    $scan = @{ Pos = 0; Cursor = 0; Added = 0; Body = ''; Ranges = @() }
+    function Fail-Settings { throw "cannot safely combine existing hook settings in $path" }
+    function Next-Token {
+        $match = $lex.Match($Text, $scan.Pos)
+        if (!$match.Success) { Fail-Settings }
+        $scan.Token = $match.Groups[1].Value
+        $scan.Start = $match.Groups[1].Index
+        $scan.Pos = $match.Index + $match.Length
+    }
+    function Insert-Text($At, $Addition) {
+        $offset = $utf8.GetByteCount($Text.Substring(0, $At)) + $scan.Added
+        $length = $utf8.GetByteCount($Addition)
+        $scan.Body += $Text.Substring($scan.Cursor, $At - $scan.Cursor) + $Addition
+        $scan.Cursor = $At
+        $scan.Added += $length
+        $scan.Ranges += "${offset}:$length"
+    }
+    function Read-Value($Role, $Depth, $EventName) {
+        if ($Depth -gt 64) { Fail-Settings }
+        $kind = $scan.Token
+        if ($Role -in 'root','events','group','action' -and $kind -ne '{') { Fail-Settings }
+        if ($Role -in 'groups','actions' -and $kind -ne '[') { Fail-Settings }
+        if ($kind -notin '{','[') {
+            if (!$kind -or $kind -in ',',':','}',']') { Fail-Settings }
+            Next-Token
+            return
+        }
+        $close = if ($kind -eq '{') { '}' } else { ']' }
+        $seen = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
+        $n = 0
+        $cmd = $type = $key = ''
+        Next-Token
+        if ($scan.Token -ne $close) {
+            while ($true) {
+                $child = ''
+                if ($kind -eq '{') {
+                    if (!$scan.Token.StartsWith('"') -or $scan.Token.Contains('\')) { Fail-Settings }
+                    $key = $scan.Token.Substring(1, $scan.Token.Length - 2)
+                    if (!$seen.Add($key)) { Fail-Settings }
+                    Next-Token
+                    if ($scan.Token -ne ':') { Fail-Settings }
+                    Next-Token
+                    if ($Role -eq 'root' -and $key -ceq 'hooks') { $child = 'events' }
+                    if ($Role -eq 'events') { $child = 'groups' }
+                    if ($Role -eq 'group' -and $key -ceq 'hooks') { $child = 'actions' }
+                    if ($Role -eq 'group' -and $key -ceq 'matcher' -and !$scan.Token.StartsWith('"')) { Fail-Settings }
+                    if ($Role -eq 'action' -and $key -ceq 'type') { $type = $scan.Token }
+                    if ($Role -eq 'action' -and $key -ceq 'command') { $cmd = $scan.Token }
+                } elseif ($Role -eq 'groups') { $child = 'group' }
+                elseif ($Role -eq 'actions') { $child = 'action' }
+                Read-Value $child ($Depth + 1) $key
+                $n++
+                if ($scan.Token -ne ',') { break }
+                Next-Token
+            }
+        }
+        if ($scan.Token -ne $close) { Fail-Settings }
+        if ($Role -eq 'action' -and ($type -cne '"command"' -or !$cmd.StartsWith('"') -or
+            $cmd.Length -le 2 -or $cmd.Replace('\/','/').Contains('.huhhb/packages/'))) { Fail-Settings }
+        if (($Role -eq 'group' -and !$seen.Contains('hooks')) -or ($Role -eq 'actions' -and !$n)) { Fail-Settings }
+        $comma = if ($n) { ',' } else { '' }
+        if ($Role -eq 'groups' -and $Pending.Contains($EventName)) {
+            Insert-Text $scan.Start ($comma + ($Pending[$EventName] -join ','))
+        }
+        if ($Role -eq 'events' -or ($Role -eq 'root' -and !$seen.Contains('hooks'))) {
+            $extra = foreach ($name in $Pending.Keys) {
+                if ($Role -eq 'events' -and $seen.Contains($name)) { continue }
+                '"' + $name + '":[' + ($Pending[$name] -join ',') + ']'
+            }
+            if ($Role -eq 'events' -and $extra) { Insert-Text $scan.Start ($comma + ($extra -join ',')) }
+            if ($Role -eq 'root') {
+                Insert-Text 1 ('"hooks":{' + ($extra -join ',') + '}' + $comma)
+                $scan.Ranges = @($scan.Added + 2)
+            }
+        }
+        Next-Token
+    }
+    if (!$Text.StartsWith('{')) { Fail-Settings }
+    Next-Token
+    Read-Value 'root' 0 ''
+    if ($scan.Token.Length) { Fail-Settings }
+    @{ Body = $scan.Body + $Text.Substring($scan.Cursor); Ranges = $scan.Ranges -join ',' }
+}
+
+function Restore-Settings([byte[]]$Current, $Ranges) {
+    if (!$Ranges.Contains(':')) {
+        $offset = [int]$Ranges - 1
+        if ($offset -ge $Current.Length) { throw "invalid settings offset: $path" }
+        return '{' + $utf8.GetString($Current, $offset, $Current.Length - $offset)
+    }
+    $cursor = 0
+    $body = ''
+    foreach ($range in $Ranges.Split(',')) {
+        $at, $length = $range.Split(':')
+        $at = [int]$at
+        if ($at -lt $cursor -or $at + [int]$length -ge $Current.Length) { throw "invalid settings ranges: $path" }
+        $body += $utf8.GetString($Current, $cursor, $at - $cursor)
+        $cursor = $at + [int]$length
+    }
+    $body + $utf8.GetString($Current, $cursor, $Current.Length - $cursor)
 }
 
 function Add-Settings {
@@ -384,9 +495,7 @@ function Add-Settings {
         if ($old.Bases[$path]) {
             $record = $old.Bases[$path]
             $current = [IO.File]::ReadAllBytes($full)
-            $offset = [int]$record[2] - 1
-            if ($offset -ge $current.Length) { throw "invalid settings offset: $path" }
-            $base = '{' + $utf8.GetString($current, $offset, $current.Length - $offset)
+            $base = Restore-Settings $current $record[2]
             if ((Get-Digest $utf8.GetBytes($base)) -cne $record[3]) { throw "cannot restore $path" }
         } elseif (!$old.Writes[$path] -and [IO.File]::Exists($full)) {
             $original = [IO.File]::ReadAllBytes($full)
@@ -395,11 +504,9 @@ function Add-Settings {
         }
         if ($useHooks) {
             if ($null -ne $base) {
-                if (!$base.StartsWith('{') -or $base -cmatch '"hooks"|\\u') { throw "cannot safely combine existing hook settings in $path" }
-                $prefix = $json.Substring(0, $json.Length - 1)
-                if ($base -notmatch '^\{\s*\}\s*$') { $prefix += ',' }
-                $body = $prefix + $base.Substring(1)
-                $rows.Add("base|$path|$($utf8.GetByteCount($prefix) + 1)|$(Get-Digest $utf8.GetBytes($base))")
+                $merged = Merge-Settings $base (Get-HookGroups $hooks)
+                $body = $merged.Body
+                $rows.Add("base|$path|$($merged.Ranges)|$(Get-Digest $utf8.GetBytes($base))")
             } else { $body = $json + "`n" }
             $stage[$path] = $utf8.GetBytes($body)
             Add-Target $path (Get-Digest $stage[$path])

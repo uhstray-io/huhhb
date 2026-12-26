@@ -80,8 +80,8 @@ hook|grounding|hooks/grounding-check.sh|Check the changed line count when opted 
 package|huhhb|2.5.2|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
 skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request|696064a7d873caaa263dc8dccf7f206e2356b154c3f5054b253bef70bf0602f8
-script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|4217747887e021ea56cd362cbf34c79048b9e95e32bbc438dff5d671839503d6
-script|huhhb|bin/hub.ps1|Agent runs bundled bin/hub.ps1 with Windows PowerShell 5.1|25797612a1489ade6aabb59f02d413436e22d63fccbaa52f486cd17454505499
+script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux|654864f7c5242c138fb96f404296bdc0434004667afd93ccaf3df32305387174
+script|huhhb|bin/hub.ps1|Agent runs bundled bin/hub.ps1 with Windows PowerShell 5.1|66b8637a9fba47716273ca909699bd55a6986fb57cd6adbba94e39c875873965
 skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by package name, summary or included skill name|194dd813a49754ba8a42b14192588c5ce0822e6369973d886c9f477efc13c6da
 skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies|2056b08922815e1657dc41ad5aebf360b1dfb7d316fd5a3d630a030c912d99a0
 skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval|44be998fd1be3124c3643817e71fc11e998b6f47e83ab53b8519c16e4dc5c35c

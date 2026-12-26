@@ -83,6 +83,10 @@ function exerciseLauncher() {
     assert.equal(result.stdout, expected, JSON.stringify({ cwd, anchor, stderr: result.stderr }))
   }
   check(project, project, 'hello root')
+  if (windows) {
+    check(temp, project.replaceAll('\\', '/'), 'hello root')
+    check(project, project.slice(0, 2) + '.')
+  }
   check(nested, project, 'hello root')
   check(temp, nested, 'hello root')
   for (const anchor of [undefined, '', '.', temp, join(temp, 'missing')]) check(project, anchor)

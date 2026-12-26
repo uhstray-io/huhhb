@@ -266,7 +266,7 @@ claude_launcher=$(cat <<'LAUNCHER'
 bash -c 'unset CDPATH GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE;
 p="$CLAUDE_PROJECT_DIR";
 printf -v backslash "\134";
-case "$p" in /*) ;; [A-Za-z]:/*|[A-Za-z]:"$backslash"*) [[ $OSTYPE == msys* ]] || exit 0;; *) exit 0;; esac;
+case "$p" in /*) ;; [A-Za-z]:/*|[A-Za-z]:"$backslash"*) [[ $OSTYPE == msys* || $OSTYPE == cygwin* ]] || exit 0;; *) exit 0;; esac;
 root=$(git -C "$p" rev-parse --show-toplevel 2>/dev/null) || exit 0;
 [[ -n $root ]] && cd -P -- "$root" 2>/dev/null && [[ . -ef "$(git rev-parse --show-toplevel 2>/dev/null)" ]] || exit 0;
 lock=.huhhb/manifest.lock;

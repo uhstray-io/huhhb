@@ -120,8 +120,12 @@ changes. If the selection is ambiguous, it asks which package you meant.
 | Package | `grounding` from Uhstray.io, MIT |
 | Skill and reference | `SKILL.md` and `reference.md` under each agent's Grounding directory |
 | Automatic event | `UserPromptSubmit` checks line counts when opted in |
-| Exact command the agent registers | `bash .huhhb/packages/grounding/hooks/grounding-check.sh` |
+| Codex command | `bash .huhhb/packages/grounding/hooks/grounding-check.sh` |
+| Claude command | Review the full `bash -c` command under `claude:` in the preview. It finds the Git worktree from `CLAUDE_PROJECT_DIR` and checks the script against `.huhhb/manifest.lock` before running it. |
 | Settings | `.codex/hooks.json` and `.claude/settings.json` |
+
+Before approving, compare both commands with the actual preview and check
+the [hook runtime requirements](docs/hub-v2.md#hook-handling).
 
 > **You** — Approve that plan.
 

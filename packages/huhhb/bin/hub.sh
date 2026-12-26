@@ -259,6 +259,27 @@ if [[ $action == status || $action == doctor ]]; then
   exit
 fi
 
+# Keep this launcher identical to hub.ps1. The validated hook path is Bash's $0.
+# Resolve only from the session anchor, before opening any managed files.
+claude_launcher=$(cat <<'LAUNCHER'
+bash -c 'unset CDPATH GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE;
+p="$CLAUDE_PROJECT_DIR";
+case "$p" in /*) ;; [A-Za-z]:/*|[A-Za-z]:\\*) [[ $OSTYPE == msys* ]] || exit 0;; *) exit 0;; esac;
+root=$(git -C "$p" rev-parse --show-toplevel 2>/dev/null) || exit 0;
+[[ -n $root ]] && cd -P -- "$root" 2>/dev/null && [[ $(git rev-parse --show-toplevel 2>/dev/null) == "$root" ]] || exit 0;
+lock=.huhhb/manifest.lock;
+[[ -f $lock && ! -L $lock && -f $0 ]] || exit 0;
+part=$0;
+while [[ $part == */* ]]; do [[ ! -L $part ]] || exit 0; part=${part%/*}; done;
+[[ ! -L $part ]] || exit 0;
+if command -v sha256sum >/dev/null; then sum=$(sha256sum < "$0") || exit 0;
+else sum=$(shasum -a 256 < "$0") || exit 0; fi;
+[[ $(grep -F "write|$0|" "$lock") == "write|$0|${sum%% *}" ]] || exit 0;
+exec bash "$PWD/$0"'
+LAUNCHER
+)
+claude_launcher=${claude_launcher//$'\n'/ }
+
 src=${HUHHB_SOURCE:-}
 repo=uhstray-io/huhhb
 fetch() {
@@ -318,7 +339,7 @@ case $action in
       END { print ""; print count+0 " package(s)" }' "$tmp/catalog" "$tmp/catalog"
     exit ;;
   info)
-    awk -F'|' -v name="$names" '
+    LAUNCHER="$claude_launcher" awk -F'|' -v name="$names" '
       function show(id,    n,i,child) {
         if (seen[id]++) return
         if (!(id in title)) { print "Package unavailable: " id > "/dev/stderr"; exit 1 }
@@ -331,7 +352,10 @@ case $action in
       }
       $1=="package" { title[$2]=$2 " " $3 " - " $5; deps[$2]=$4; next }
       $1=="source" { line=$3 " | " $7 " | " $8 " | " $4 " " $5 " @ " $6 }
-      $1=="hook" { sub(/^@/,"",$3); line="Automatic " $6 " | bash .huhhb/packages/" $2 "/" $3 " | " $4 }
+      $1=="hook" {
+        sub(/^@/,"",$3); path=".huhhb/packages/" $2 "/" $3
+        line="Automatic " $6 " | codex: bash " path " | " $4 "\n  Automatic " $6 " | claude: " ENVIRON["LAUNCHER"] " " path " | " $4
+      }
       $1!="source" && $1!="hook" { line=$1 " " $3 " | " $4 }
       { details[$2]=details[$2] "  " line ORS }
       END { show(name) }' "$tmp/catalog"
@@ -615,16 +639,21 @@ settings_json() {
   ' "$tmp/groups" "$file"
 }
 
+escaped_launcher=$(printf '%s' "$claude_launcher" | sed 's/["\\]/\\&/g')
 prepare_groups() {
-  sort "$1" | awk -F'|' '
+  sort "$1" | LAUNCHER="$escaped_launcher" awk -F'|' -v agent="$2" '
     {
       split($1,parts,":")
+      command=$2
+      if (agent=="claude") {
+        command=ENVIRON["LAUNCHER"] substr(command,5)
+      }
       printf "%s|{",parts[1]
       if(parts[2]) {
         gsub(/,/, "|", parts[2])
         printf "\"matcher\":\"%s\",",parts[2]
       }
-      print "\"hooks\":[{\"type\":\"command\",\"command\":\"" $2 "\"}]}"
+      print "\"hooks\":[{\"type\":\"command\",\"command\":\"" command "\"}]}"
     }
   ' > "$tmp/groups"
 }
@@ -633,10 +662,11 @@ echo '{}' > "$tmp/empty"
 if grep -Eq '^write\|\.(claude/settings|codex/hooks)\.json\|' "$tmp/old"; then
   awk -F'|' '$1=="hook" { sub(/^@/,"",$3); print $6 "|bash .huhhb/packages/" $2 "/" $3 }' "$tmp/old" > "$tmp/previous"
   [[ -s $tmp/previous ]] || die "untracked hook settings"
-  prepare_groups "$tmp/previous"
-  settings_json "$tmp/empty" "" > "$tmp/generated" || die "cannot verify installed settings"
+  for agent in codex claude; do
+    prepare_groups "$tmp/previous" "$agent"
+    settings_json "$tmp/empty" "" > "$tmp/generated.$agent" || die "cannot verify installed settings"
+  done
 fi
-prepare_groups "$tmp/hooks"
 for agent in codex claude; do
   dest=.codex/hooks.json
   if [[ $agent == claude ]]; then dest=.claude/settings.json; fi
@@ -655,12 +685,14 @@ for agent in codex claude; do
     fi
     [[ $(hash "$base") == "$original" ]] || die "cannot restore $dest"
   elif grep -Fq "write|$dest|" "$tmp/old"; then
-    cmp -s "$dest" "$tmp/generated" || die "missing settings base: $dest"
+    # The original Claude renderer produced the same bytes as Codex.
+    cmp -s "$dest" "$tmp/generated.$agent" || cmp -s "$dest" "$tmp/generated.codex" || die "missing settings base: $dest"
   elif [[ -f $dest && -s $tmp/hooks && $agents == *"$agent"* ]]; then
     cp "$dest" "$base"
     echo "write|$dest|$(hash "$base")" >> "$tmp/shared"
   fi
   if [[ -s $tmp/hooks && $agents == *"$agent"* ]]; then
+    prepare_groups "$tmp/hooks" "$agent"
     if [[ -f $base ]]; then
       settings_json "$base" "" > "$staged" || die "cannot safely combine existing hook settings in $dest"
       echo "base|$dest|$(cat "$tmp/ranges")|$(hash "$base")" >> "$tmp/new"
@@ -725,7 +757,12 @@ done
 if [[ -n $declarations ]]; then echo 'Embedded automation and executable helpers:'; printf '%s\n' "$declarations"; fi
 if [[ -s $tmp/hooks ]]; then
   echo 'Automatic commands after this change (trigger|command):'
-  cat "$tmp/hooks"
+  for agent in codex claude; do
+    [[ $agents == *"$agent"* ]] || continue
+    echo "$agent:"
+    if [[ $agent == codex ]]; then cat "$tmp/hooks"
+    else LAUNCHER="$claude_launcher" awk -F'|' '{ print $1 "|" ENVIRON["LAUNCHER"] substr($2,5) }' "$tmp/hooks"; fi
+  done
 fi
 stage_files() {
   local path id rel rel_name digest mode kind description automation prefix cache origin from

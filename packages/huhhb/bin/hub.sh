@@ -266,7 +266,7 @@ bash -c 'unset CDPATH GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE;
 p="$CLAUDE_PROJECT_DIR";
 case "$p" in /*) ;; [A-Za-z]:/*|[A-Za-z]:\\*) [[ $OSTYPE == msys* ]] || exit 0;; *) exit 0;; esac;
 root=$(git -C "$p" rev-parse --show-toplevel 2>/dev/null) || exit 0;
-[[ -n $root ]] && cd -P -- "$root" 2>/dev/null && [[ $(git rev-parse --show-toplevel 2>/dev/null) == "$root" ]] || exit 0;
+[[ -n $root ]] && cd -P -- "$root" 2>/dev/null && [[ . -ef "$(git rev-parse --show-toplevel 2>/dev/null)" ]] || exit 0;
 lock=.huhhb/manifest.lock;
 [[ -f $lock && ! -L $lock && -f $0 ]] || exit 0;
 part=$0;

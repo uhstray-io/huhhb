@@ -74,7 +74,9 @@ function exerciseLauncher() {
   assert.deepEqual(JSON.parse(read(codex)).hooks.SessionStart, [group('bash ' + path)])
   function check(cwd: string, anchor: string | undefined, expected = '') {
     const result = spawnSync(bash, ['-c', command], {
-      cwd, env: { ...env, CLAUDE_PROJECT_DIR: anchor }, encoding: 'utf8', input: 'hello\n', timeout: 15000,
+      // The fixture launcher skips silently. Include its branch trace on assertion failures.
+      cwd, env: { ...env, CLAUDE_PROJECT_DIR: anchor, SHELLOPTS: 'xtrace' },
+      encoding: 'utf8', input: 'hello\n', timeout: 15000,
     })
     assert.ifError(result.error)
     assert.equal(result.status, 0, result.stderr)

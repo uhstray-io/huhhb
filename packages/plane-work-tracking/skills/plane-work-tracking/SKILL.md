@@ -5,7 +5,8 @@ description: Use when starting, picking up, finishing, or switching Plane work i
 
 # Plane work tracking
 
-Plane is where work is tracked; GitHub issues and PRs sync with it both ways. A session works
+Plane is where work is tracked. GitHub issue and pull request behavior depends on each project's
+integration settings and conventions. A session works
 **one Plane work item at a time** and leaves each item complete and current before it touches the
 next. Nothing is backfilled in bulk: an item is brought up to standard when a session works it.
 
@@ -20,7 +21,7 @@ Run when asked to "set up Plane work tracking". Show every change before writing
 - [ ] `member me` (Plane MCP) returns your user. Never hard-code a member id; resolve it per session.
 - [ ] Resolve the active personal instructions file (Codex `$CODEX_HOME/AGENTS.md`, default `~/.codex/AGENTS.md`, respecting an active `AGENTS.override.md`; Claude Code `~/.claude/CLAUDE.md` or its configured equivalent). Back it up if present, then add the block below between its own markers. Replace an
       existing copy of the block; never touch the rest of the file. Show the diff, write on approval.
-- [ ] Set `HUHHB_PLANE=1` in the agent environment or use the existing Claude marker `~/.claude/plane-tracking.on`. This enables the huhhb SessionStart hook that reports the
+- [ ] Set `HUHHB_PLANE=1` in the agent environment or use the existing Claude marker `~/.claude/plane-tracking.on`. This enables the package's SessionStart hook that reports the
       worktree's binding and any open claim.
 
 ```markdown
@@ -28,8 +29,9 @@ Run when asked to "set up Plane work tracking". Show every change before writing
 In a repo with a Plane project, track work with the plane-work-tracking skill: load it before
 claiming, creating or finishing a Plane work item. One item at a time; close an item out before
 touching the next. Create new work as Plane work items, not GitHub issues. Every PR title carries
-exactly one bracketed Plane identifier, e.g. `feat(dns): handle AAAA [AC-123]`; mention other
-items without brackets. A brief to any agent that may open a PR includes that identifier.
+exactly one bracketed Plane identifier, e.g. `feat(scope): update the guide [EXAMPLE-123]`; mention
+other items without brackets, e.g. `EXAMPLE-456`. A brief to any agent that may open a PR includes
+that identifier.
 # <<< PLANE WORK TRACKING (END) <<<
 ```
 
@@ -41,7 +43,7 @@ A worktree works one Plane **module**. The binding lives in git config on the br
 |---|---|
 | `branch.<b>.planeProject` | project UUID (`project list`, match `identifier`) |
 | `branch.<b>.planeModule` | module UUID |
-| `branch.<b>.planeItem` | claimed item identifier, e.g. `AC-612` |
+| `branch.<b>.planeItem` | claimed item identifier, e.g. `EXAMPLE-123` |
 | `branch.<b>.planeItemStart` | epoch seconds of the claim (`date +%s`) |
 
 Unbound branch: propose a module and confirm with the user before recording it. In a repo synced
@@ -74,16 +76,15 @@ Copy this checklist for every item.
       that the parent owns it, and the parent's close-out does not wait for it. Never a GitHub issue, and
       never a new line in OpenSpec `tasks.md` — the sync reads only the default branch and would
       create a duplicate later. Edit `tasks.md` only when the plan's scope itself changes.
-- [ ] **PR.** Title `type(scope): summary [ID]` — the brackets make Plane link the PR *and* move the
-      item's state by the project's PR mapping. Other items: bare `ID` (link only).
+- [ ] **PR.** Title `type(scope): summary [EXAMPLE-123]` — the brackets link the PR and may move the
+      item's state under the project's configured PR mapping. Other items: bare `EXAMPLE-456` (link only).
 - [ ] **Close out** before claiming anything else, and before any branch or worktree cleanup
       (`git branch -d` deletes the binding and the start time):
   1. `work_log create`, `duration` = minutes since `planeItemStart`, one-line `description`.
-  2. `workitem_comment` with the outcome. A PR titled with `[ID]` is already attached by Plane's
-     GitHub app (a second `workitem_link create` answers 400 "URL already exists"); add a
-     `workitem_link` only for a PR or URL that carries no bracketed ID.
-  3. State: if a PR carries `[ID]`, leave it — the PR mapping owns it from then on. Set it yourself
-     only with no PR: Done (finished) or Cancelled (dropped).
+  2. Post the outcome with `workitem_comment`. Check existing links and the project's integration
+     before adding a missing PR link with `workitem_link`.
+  3. Leave state changes to a confirmed active PR mapping. Otherwise follow the project's manual
+     state process, including for PRs with a bracketed item ID. Ask the maintainer if uncertain.
   4. Update relations the work changed (unblocked items, newly found dependencies).
   5. Read back: `workitem retrieve` (assignee, priority, labels, parent), `module list_workitems`
      and `milestone list_workitems` contain it, `workitem_relation list`, `work_log list`.
@@ -104,12 +105,15 @@ and continue, or close out.
 ## GitHub issues
 
 Plane is the only tracker for new work: **never add the `github` label** to a Plane item, so no
-GitHub issue is created from Plane. The other direction is label-gated too: a GitHub issue reaches
-Plane only when it carries the **`plane`** label. When you meet an open GitHub issue that has no
-Plane item (filed by a teammate or a bot, or named in a PR), and only that one issue:
+GitHub issue is created from Plane. The other direction is label-gated too. The package default is
+the **`plane`** label, but confirm the project's GitHub-to-Plane mapping in its approved integration
+documentation and private configuration before acting. When you meet one open GitHub issue that has
+no Plane item (filed by a teammate or a bot, or named in a PR):
 
-1. `gh label list` — if the repo has no `plane` label, `gh label create plane`.
-2. `gh issue edit <n> --add-label plane`.
+1. Check the project's configured import label and label-creation policy. If they confirm the
+   package default and the label is missing, follow that policy to create it; otherwise ask the
+   project maintainer which configured label to use.
+2. Add the configured label to that issue only, following the project's approved process.
 3. Find the new item (`workitem search` with the issue title). If it has not appeared after a
    minute, tell the user: the repo's issue sync may not be configured.
 4. Conform it like any item. Never bulk-label the backlog.
@@ -123,25 +127,25 @@ Plane item (filed by a teammate or a bot, or named in a PR), and only that one i
 | `medium` | planned work in the current milestone (default) |
 | `low` | nice to have, or belongs to a later milestone |
 
-**Type labels** (one): `bug`, `enhancement`, `documentation`, `refactor`, `chore`, `test`, `ci`,
-`security`, `dependencies`. **Area labels**: the repo's own GitHub label names, per project. A
-missing label is created with exactly the GitHub name (`label create`); propose a brand-new area
-label to the user first. Label and state names are permanent keys — never rename one.
+**Type labels**: choose one from the project's approved set. Examples include `bug`, `enhancement`
+and `documentation`. **Area labels**: use the project's approved area-label names, as
+recorded in its labels and private configuration. Follow the local creation process for a missing
+label; propose a brand-new area label to the user first. Do not rename labels used as integration keys.
 
-**Milestone = release.** Title is the exact tag the work ships in (`v0.15.0`); `-dev.N`
-prereleases are not milestones. No milestone fits → propose the next version from the latest tag
-(`gh release list`) and **ask before creating it**. Name it after the tag the work will actually ship as: work out the bump from the repo's own version rule (in huhhb, the AGENTS.md Release Checklist) before naming the milestone. A batch of fixes is a patch, not a minor. If the merge gate re-bumps
-the PR to a different version, move the item to the milestone named after the final tag (remove,
-then add, then read back); never rename a milestone that other items share.
+**Milestone = release.** Title is the exact tag the work ships in; `-dev.N` prereleases are not
+milestones. No milestone fits → propose the next version from the project's latest release tag and
+**ask before creating it**. Use the project's documented version rule to work out the tag before
+naming the milestone. If the final release tag changes, move the item to the milestone named after
+that tag (remove, then add, then read back); never rename a milestone that other items share.
 
 ## Gotchas
 
 - `module`/`milestone manage_workitems` return `null` on success and there is no module or
   milestone field on `workitem update` — membership is only provable with `list_workitems`.
-- An item holds one milestone, and adding it to a second one does not move it (observed in agent-cloud, 2026-11-13). A move is: `milestone manage_workitems` `remove_ids` on the old milestone, then `add_ids` on the new one, then `list_workitems` on both.
+- An item holds one milestone, and adding it to a second one does not move it. A move is: `milestone manage_workitems` `remove_ids` on the old milestone, then `add_ids` on the new one, then `list_workitems` on both.
 - Before moving many items, list them first, subtract what has already shipped, and move only the remainder. Read each move back.
 - For a Plane write another session or a subagent made, run your own independent read before you rely on it or repeat it. A worker's read-back, or its account of how a tool behaves, is a claim, not verification.
-- Plane Releases return HTTP 402 on our plan; milestones stand in for releases.
+- If Plane Releases are unavailable in the project's workspace, follow its documented practice for using milestones as releases.
 - `work_log create` returning HTTP 404 "Worklog is not enabled for the project" means the
   project's time tracking is off. Turn it on with `project update` `is_time_tracking_enabled=true`,
   then retry. If `project update` is refused (project settings need a project admin), ask an admin
@@ -157,7 +161,7 @@ then add, then read back); never rename a milestone that other items share.
 | Thought | Reality |
 |---|---|
 | "I'll log the time at the end of the day" | The start is in git config only until the branch is cleaned up. Log at close-out. |
-| "The PR is open, I'll set the item to In Review/Done" | The bracketed PR owns the state. Setting it fights the automation. |
+| "The PR is open, I'll set the item to In Review/Done" | Check for an active state mapping first. Follow the manual process if none applies. |
 | "Quick follow-up, I'll open a GitHub issue" | New work is a Plane sub-item with `parent` set. |
 | "I'll tag it `github` so the team sees it on GitHub" | Plane is the only tracker for new work. No `github` label. |
 | "It's not part of this item, so no parent" | Found while working this item → sub-item of it. Scope doesn't change that. |

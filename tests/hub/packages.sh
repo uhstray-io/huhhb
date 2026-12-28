@@ -23,7 +23,6 @@ done < "$HUHHB_SOURCE/catalog.txt"
 hub add "${names[@]}" --prompt <<< y > "$tmp/install"
 hub status > "$tmp/status"
 diff -r .agents/skills .claude/skills
-cmp .claude/settings.json .codex/hooks.json
 node <<'JS'
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
@@ -110,6 +109,14 @@ const alteredSkill = testTmp + '/altered-typescript-skill.md'
 fs.writeFileSync(alteredSkill, scopedText + '\n')
 assert.throws(() => checkDelivered(alteredSkill), /Changed delivered skill/)
 fs.writeFileSync(testTmp + '/path-scoped-skill-name', scopedName + '\n')
+const claude = require('./.claude/settings.json')
+for (const group of Object.values(claude.hooks).flat()) {
+  for (const action of group.hooks) {
+    assert.match(action.command, /^bash -c '.*CLAUDE_PROJECT_DIR.*' \.huhhb\/packages\//)
+    action.command = 'bash ' + action.command.split(' ').at(-1)
+  }
+}
+assert.deepEqual(claude, require('./.codex/hooks.json'))
 const hooks = require('./.codex/hooks.json').hooks
 const entries = Object.values(hooks).flat().flatMap(group => group.hooks)
 assert.equal(entries.length, rows.filter(([kind]) => kind === 'hook').length)

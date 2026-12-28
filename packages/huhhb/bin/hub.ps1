@@ -15,6 +15,27 @@ $repo = 'uhstray-io/huhhb'
 $idPattern = '[a-z][a-z0-9-]*'
 $shaPattern = '^[a-f0-9]{64}$'
 
+# Build the backslash in Bash so Windows argument parsing cannot collapse it.
+# Keep this launcher identical to hub.sh, including when this file uses CRLF.
+$claudeLauncher = @'
+bash -c 'unset CDPATH GIT_DIR GIT_WORK_TREE GIT_COMMON_DIR GIT_INDEX_FILE;
+p="$CLAUDE_PROJECT_DIR";
+printf -v backslash "\134";
+case "$p" in /*) ;; [A-Za-z]:/*|[A-Za-z]:"$backslash"*) [[ $OSTYPE == msys* || $OSTYPE == cygwin* ]] || exit 0;; *) exit 0;; esac;
+root=$(git -C "$p" rev-parse --show-toplevel 2>/dev/null) || exit 0;
+[[ -n $root ]] && cd -P -- "$root" 2>/dev/null && [[ . -ef "$(git rev-parse --show-toplevel 2>/dev/null)" ]] || exit 0;
+lock=.huhhb/manifest.lock;
+[[ -f $lock && ! -L $lock && -f $0 ]] || exit 0;
+part=$0;
+while [[ $part == */* ]]; do [[ ! -L $part ]] || exit 0; part=${part%/*}; done;
+[[ ! -L $part ]] || exit 0;
+if command -v sha256sum >/dev/null; then sum=$(sha256sum < "$0") || exit 0;
+else sum=$(shasum -a 256 < "$0") || exit 0; fi;
+[[ $(grep -F "write|$0|" "$lock") == "write|$0|${sum%% *}" ]] || exit 0;
+exec bash "$PWD/$0"'
+'@
+$claudeLauncher = $claudeLauncher.Replace("`r", '').Replace("`n", ' ')
+
 function Get-Digest([byte[]]$Bytes) {
     $sha = [Security.Cryptography.SHA256]::Create()
     try { [BitConverter]::ToString($sha.ComputeHash($Bytes)).Replace('-', '').ToLowerInvariant() }
@@ -236,7 +257,11 @@ function Show-PackageInfo($Id) {
         switch ($f[0]) {
             package { }
             source { '  {0} | {1} | {2} | {3} {4} @ {5}' -f $f[2],$f[6],$f[7],$f[3],$f[4],$f[5] }
-            hook { "  Automatic $($f[5]) | bash .huhhb/packages/$Id/$($f[2].TrimStart('@')) | $($f[3])" }
+            hook {
+                $hookPath = ".huhhb/packages/$Id/$($f[2].TrimStart('@'))"
+                "  Automatic $($f[5]) | codex: bash $hookPath | $($f[3])"
+                "  Automatic $($f[5]) | claude: $claudeLauncher $hookPath | $($f[3])"
+            }
             default { "  $($f[0]) $($f[2]) | $($f[3])" }
         }
     }
@@ -339,10 +364,13 @@ function Assert-LockLayout($Data) {
     }
     $count = $files.Count
     if ($triggers.Count) {
-        $body = (Get-HookJson $triggers) + "`n"
+        # Older Claude settings without a base must match the exact Codex form.
+        $legacy = Get-Digest $utf8.GetBytes((Get-HookJson $triggers) + "`n")
         foreach ($agent in $Data.Agents.Split(',')) {
             $path = $settings[$agent]
-            if (!$Data.Writes[$path] -or (!$Data.Bases[$path] -and $Data.Writes[$path] -cne (Get-Digest $utf8.GetBytes($body)))) {
+            if (!$Data.Writes[$path]) { throw "inconsistent lockfile: $path" }
+            if (!$Data.Bases[$path] -and $Data.Writes[$path] -cne $legacy -and
+                ($agent -ne 'claude' -or $Data.Writes[$path] -cne (Get-Digest $utf8.GetBytes((Get-HookJson $triggers $agent) + "`n")))) {
                 throw "inconsistent lockfile: $path"
             }
             $count++
@@ -354,23 +382,23 @@ function Assert-LockLayout($Data) {
     if ($Data.Writes.Count -ne $count) { throw 'inconsistent lockfile: unexpected write' }
 }
 
-function Get-HookGroups($Hooks) {
-    # The validated command alphabet needs no JSON escaping. Match hub.sh's
-    # event order and compact byte layout, including its matcher syntax.
+function Get-HookGroups($Hooks, $Agent = 'codex') {
+    # Match hub.sh event order, JSON escaping and compact byte layout.
     $events = [Collections.Specialized.OrderedDictionary]::new([StringComparer]::Ordinal)
     $hooks.Sort([StringComparer]::Ordinal)
     foreach ($row in $hooks) {
         $trigger, $command = $row.Split('|')
         $event, $matcher = $trigger.Split(':')
         if (!$events.Contains($event)) { $events[$event] = @() }
+        if ($Agent -eq 'claude') { $command = $claudeLauncher + $command.Substring(4) }
         $prefix = if ($matcher) { '"matcher":"' + $matcher.Replace(',','|') + '",' } else { '' }
-        $events[$event] += '{' + $prefix + '"hooks":[{"type":"command","command":"' + $command + '"}]}'
+        $events[$event] += '{' + $prefix + '"hooks":[{"type":"command","command":"' + $command.Replace('\','\\').Replace('"','\"') + '"}]}'
     }
     $events
 }
 
-function Get-HookJson($Hooks) {
-    $events = Get-HookGroups $Hooks
+function Get-HookJson($Hooks, $Agent = 'codex') {
+    $events = Get-HookGroups $Hooks $Agent
     $groups = foreach ($event in $events.Keys) {
         '"' + $event + '":[' + ($events[$event] -join ',') + ']'
     }
@@ -484,7 +512,6 @@ function Restore-Settings([byte[]]$Current, $Ranges) {
 }
 
 function Add-Settings {
-    if ($hooks.Count) { $json = Get-HookJson $hooks }
     foreach ($agent in $settings.Keys) {
         $path = $settings[$agent]
         $useHooks = $hooks.Count -and $agents.Contains($agent)
@@ -504,10 +531,10 @@ function Add-Settings {
         }
         if ($useHooks) {
             if ($null -ne $base) {
-                $merged = Merge-Settings $base (Get-HookGroups $hooks)
+                $merged = Merge-Settings $base (Get-HookGroups $hooks $agent)
                 $body = $merged.Body
                 $rows.Add("base|$path|$($merged.Ranges)|$(Get-Digest $utf8.GetBytes($base))")
-            } else { $body = $json + "`n" }
+            } else { $body = (Get-HookJson $hooks $agent) + "`n" }
             $stage[$path] = $utf8.GetBytes($body)
             Add-Target $path (Get-Digest $stage[$path])
         } else {
@@ -586,7 +613,17 @@ function Show-Plan($Before, $After) {
     }
     if ($hooks.Count) {
         'Automatic commands after this change (trigger|command). These hooks require Bash on PATH.'
-        $hooks
+        foreach ($agent in $settings.Keys) {
+            if (!$agents.Contains($agent)) { continue }
+            "${agent}:"
+            foreach ($row in $hooks) {
+                if ($agent -eq 'codex') { $row }
+                else {
+                    $trigger, $command = $row.Split('|')
+                    "$trigger|$claudeLauncher$($command.Substring(4))"
+                }
+            }
+        }
     }
     Show-StopDisclosures $After
 }

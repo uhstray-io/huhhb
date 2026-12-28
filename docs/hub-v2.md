@@ -126,10 +126,31 @@ operation. Review it with Git and resolve the change before retrying.
 
 ## Hook handling
 
-A hook runs `bash .huhhb/packages/NAME/hooks/FILE.sh` from the project root.
-Its event is declared in the manifest. The manager writes the event map to
-`.codex/hooks.json` and `.claude/settings.json`. The host agent controls
-whether the project and hook are trusted. Check hooks in a disposable project.
+The manifest declares each hook's event. The preview shows the command
+for each target agent. The host controls project and hook trust.
+
+- Codex keeps `bash .huhhb/packages/NAME/hooks/FILE.sh` in
+  `.codex/hooks.json`. Run it from the project root.
+- For Claude, manager 2.5.2 writes a Bash launcher in `.claude/settings.json`.
+  It resolves the Git worktree containing the absolute
+  [session directory](https://code.claude.com/docs/en/hooks#reference-scripts-by-path)
+  in `CLAUDE_PROJECT_DIR`, even when the session starts in a subdirectory.
+  The launcher runs the script from that root. Changing the session's
+  working directory does not redirect the hook.
+
+Install at the Git worktree root. The Claude launcher skips the hook if
+the anchor or worktree is unavailable, a managed path is a symbolic link,
+or the script does not match its unique write record in
+`.huhhb/manifest.lock`. It uses Bash, Git, grep and either `sha256sum` or
+`shasum -a 256`. On Windows use Git Bash for hooks. The PowerShell manager
+itself does not execute hooks.
+
+Upgrade every manager that writes the project to 2.5.2 or later before
+migrating. Run `status`, preview `add` for an already direct package such as
+`add plane-work-tracking`, and review the new Claude commands. Approve the
+fresh plan to regenerate settings while keeping existing package pins.
+Run `status` and `doctor` again and commit the settings and lock together.
+Use `update` only when you also intend to change a package pin.
 
 Manager 2.5.1 appends its command groups after existing groups for each
 event. It adds missing events at the end of the project's `hooks` object.
@@ -148,8 +169,8 @@ before updating or removing packages. Reapply project edits after removal.
 For a new top-level `hooks` field, the lock keeps the original numeric body
 offset. For an existing hook map, it records comma-separated `offset:length`
 pairs in ascending order. Offsets are zero-based bytes in the installed file.
-Use manager 2.5.1 or later on every host that manages these projects. Older
-managers cannot restore settings from range records.
+For settings created entirely by Hub, the manager recognizes the exact
+legacy and current generated forms when upgrading or removing hooks.
 
 Scripts, commands, configuration and assets outside skill folders are copied
 as supporting files. Agent profiles go to `.claude/agents/*.md` or

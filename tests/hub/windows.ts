@@ -312,6 +312,16 @@ try {
 
   const settings = join(project, '.claude/settings.json')
   const hooks = join(project, '.codex/hooks.json')
+  function checkHookTargets() {
+    const events = JSON.parse(read(settings)).hooks
+    for (const groups of Object.values(events) as { hooks: { command: string }[] }[][]) {
+      for (const action of groups.flatMap(group => group.hooks)) {
+        assert.match(action.command, /^bash -c '.*CLAUDE_PROJECT_DIR.*' \.huhhb\/packages\//)
+        action.command = 'bash ' + action.command.split(' ').at(-1)
+      }
+    }
+    assert.deepEqual(events, JSON.parse(read(hooks)).hooks)
+  }
   const base = '{\r\n  "untouched": "café"\r\n}\r\n'
   writeFileSync(settings, '{"hooks":{}}')
   apply('add', 'grounding')
@@ -324,7 +334,7 @@ try {
   writeFileSync(settings, base)
   apply('add', 'grounding', 'evolve-suite')
   assert.equal(JSON.parse(read(settings)).untouched, 'café')
-  assert.deepEqual(JSON.parse(read(settings)).hooks, JSON.parse(read(hooks)).hooks)
+  checkHookTargets()
   assert.equal(read(lock).match(/^pin\|.+\|auto\|/gm)?.length, 6)
   assert.match(reject('remove', 'evolve'), /still required/)
   apply('remove', 'evolve-suite')
@@ -394,7 +404,7 @@ try {
       assert.equal(hash(readFileSync(join(project, agent, rel))), digest, rel)
     }
   }
-  assert.equal(read(settings), read(hooks))
+  checkHookTargets()
   assert.equal((read(hooks).match(/"command":/g) || []).length, rows.filter(r => r[0] === 'hook').length)
   apply('remove', ...names)
   for (const row of paths) assert.ok(!existsSync(join(project, row.split('|')[1])), row)

@@ -24,6 +24,16 @@ reject() {
 file_mode() {
   if [[ $(uname -s) == Darwin ]]; then stat -f '%Lp' "$1"; else stat -c '%a' "$1"; fi
 }
+check_session() {
+  node <<'JS'
+const assert = require('node:assert/strict')
+const claude = require('./.claude/settings.json')
+const action = claude.hooks.SessionStart[0].hooks[0]
+assert.match(action.command, /^bash -c '.*CLAUDE_PROJECT_DIR.*' \.huhhb\/packages\/session\/hooks\/start\.sh$/)
+action.command = 'bash .huhhb/packages/session/hooks/start.sh'
+assert.deepEqual(claude, require('./.codex/hooks.json'))
+JS
+}
 make_package() {
   mkdir -p "$src/packages/$1"
   cat > "$src/packages/$1/manifest" <<EOF
@@ -115,7 +125,7 @@ touch AGENTS.md
 apply add session
 grep -Fq "pin|alpha|direct|$rev" .huhhb/manifest.lock
 cmp .agents/skills/alpha/SKILL.md .claude/skills/alpha/SKILL.md
-cmp .codex/hooks.json .claude/settings.json
+check_session
 node -e 'const hooks = require("./.claude/settings.json").hooks; if (hooks.Stop) process.exit(1)'
 cd "$tmp/codex"
 touch AGENTS.override.md
@@ -203,7 +213,7 @@ echo 'ok - shared three-field writes retain pinned mode checks on both hosts'
 apply add suite other
 grep -Fq "pin|alpha|direct|$rev" .huhhb/manifest.lock
 grep -q '^pin|session|auto|' .huhhb/manifest.lock
-cmp .codex/hooks.json .claude/settings.json
+check_session
 node -e '
 const hooks = require("./.codex/hooks.json").hooks
 const command = hooks.SessionStart[0].hooks[0].command

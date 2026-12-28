@@ -2,7 +2,7 @@
 import { test, type TestContext } from "node:test";
 import assert from "node:assert/strict";
 import { execFile, spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
@@ -149,7 +149,7 @@ test("json preserves quotes, backslashes, Unicode and embedded controls only whe
 });
 
 test("cleanup retries each interrupted removal without reopening the log", t => {
-  const { cwd, env, claim, cfg, run } = fixture(t);
+  const { cwd, env, claim, cfg, run, context } = fixture(t);
   const git = run("sh", ["-c", "command -v git"]);
   writeFileSync(join(cwd, "git"), `#!/bin/sh
 if [ "$4" = "--unset" ] && [ "$5" = "$FAIL_KEY" ]; then exit 4; fi
@@ -164,6 +164,10 @@ exec "$REAL_GIT" "$@"
       PATH: cwd + ":" + env.PATH, REAL_GIT: git, FAIL_KEY: "branch." + branch + ".plane" + field,
     }));
     const partial = cfg("ItemLog");
+    if (field === "ItemLog") {
+      assert.doesNotMatch(context(), /OPEN CLAIM/);
+      assert.equal(partial, ["closing", item, start, token].join(":"));
+    }
     assert.throws(() => claim("claim", item));
     assert.throws(() => claim("begin-log", ...args, start, ""));
     assert.throws(() => claim("close", item, "wrong", token));
@@ -172,5 +176,72 @@ exec "$REAL_GIT" "$@"
     assert.equal(cfg("ItemLog"), partial);
     claim("close", ...args);
     for (const key of ["Item", "ItemStart", "ItemLog"]) assert.throws(() => cfg(key));
+  }
+});
+
+test("resume recovers a failed start or ready write only for the logged owner", t => {
+  const { cwd, env, claim, cfg, run } = fixture(t);
+  const git = run("sh", ["-c", "command -v git"]);
+  writeFileSync(join(cwd, "git"), `#!/bin/sh
+case "$FAIL_AT:$3:$4" in
+  start:*.planeItemStart:*|ready:*.planeItemLog:ready:*) exit 4 ;;
+esac
+exec "$REAL_GIT" "$@"
+`, { mode: 0o755 });
+  for (const step of ["start", "ready"]) {
+    for (const action of ["resume", "close"]) {
+      // Use a distinct old epoch so the test cannot pass by finishing in one second.
+      cfg("Item", item);
+      cfg("ItemStart", "100");
+      const [token] = claim("adopt", item, "100").split(" ");
+      const args = [item, "100", token];
+      claim("begin-log", ...args, "160", "");
+      claim("confirm-log", ...args);
+      assert.throws(() => run("bash", [script, branch, "resume", ...args], {
+        PATH: cwd + ":" + env.PATH, REAL_GIT: git, FAIL_AT: step,
+      }));
+      const partial = cfg("ItemLog");
+      const start = cfg("ItemStart");
+      assert.equal(start === "100", step === "start");
+      assert.throws(() => claim("begin-log", ...args, "160", ""));
+      assert.throws(() => claim(action, item, "101", token));
+      assert.throws(() => claim(action, item, "100", "segment.other"));
+      assert.throws(() => claim(action, "EXAMPLE-456", "100", token));
+      assert.throws(() => run("bash", [script, "other", action, ...args]));
+      assert.equal(cfg("ItemLog"), partial);
+      assert.equal(cfg("ItemStart"), start);
+      cfg("ItemStart", "999");
+      assert.throws(() => claim(action, ...args));
+      assert.equal(cfg("ItemStart"), "999");
+      cfg("ItemStart", start);
+      if (action === "resume") {
+        const [next, epoch] = claim("resume", ...args).split(" ");
+        assert.notEqual(next, token);
+        assert.equal(cfg("ItemLog"), "ready:" + next);
+        assert.equal(cfg("ItemStart"), epoch);
+        if (step === "ready") assert.equal(epoch, start);
+        assert.throws(() => claim("resume", ...args));
+        assert.throws(() => claim("close", ...args));
+        claim("begin-log", item, epoch, next, epoch, "");
+        claim("confirm-log", item, epoch, next);
+        claim("close", item, epoch, next);
+      } else {
+        claim("close", ...args);
+      }
+      for (const key of ["Item", "ItemStart", "ItemLog"]) assert.throws(() => cfg(key));
+    }
+  }
+});
+
+test("guidance covers manual host context and receipt-only close recovery", () => {
+  const dir = join(pkg, "skills/plane-work-tracking");
+  const guide = readFileSync(join(dir, "README.md"), "utf8");
+  const skill = readFileSync(join(dir, "SKILL.md"), "utf8");
+  assert.match(guide, /git config --local --get .*planeItemLog/);
+  assert.match(guide, /closing:.*segment/);
+  assert.match(skill, /--agents claude/);
+  assert.match(skill, /Codex[^.]*hook/i);
+  for (const field of ["planeProject", "planeModule", "planeItem", "planeItemStart", "planeItemLog"]) {
+    assert.ok(skill.slice(0, skill.indexOf("## The worktree binding")).includes(field));
   }
 });

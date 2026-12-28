@@ -123,6 +123,10 @@ and links before redoing close-out.
 - **Logged** (`logged:<segment>`). Skip creation even if a later step failed. Finish close-out
   or run `track resume "$item" "$start" "$segment"` to start fresh work. Save its new segment
   and start. Never log the previous interval a second time.
+- **Closing** (`closing:<item>:<start>:<segment>`). If cleanup was interrupted, verify the
+  original owner and completed read-back. Repeat only the identical `track close` command
+  using the recorded values, even if the start or item has already been cleared. Never
+  recreate a log or start a new claim to repair cleanup. Stop if the remaining fields differ.
 
 **Resuming another session.** First confirm the previous owner has stopped and reconcile
 the branch and existing logs. Never infer ownership from the signed-in user. For an older or

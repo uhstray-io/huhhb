@@ -199,11 +199,11 @@ asset|memory-setup|skills/memory-setup/reference.md|Reference for memory-setup (
 package|onboarding|0.1.2|-|Guide Codex and Claude Code setup and configuration
 source|onboarding|first-party|https://github.com/uhstray-io/huhhb|packages/onboarding|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 skill|onboarding|skills/onboarding/SKILL.md|Guide Codex and Claude Code setup and configuration|292b1b3acec8374e7b28e49013fdb1698cfbf4ab769ea4e798bd51a5dc9a9e36
-package|plane-work-tracking|0.1.9|-|Coordinate Plane work items with repository sessions
+package|plane-work-tracking|0.1.9|-|Coordinate Plane work items with repository sessions using Bash and Git
 source|plane-work-tracking|first-party|https://github.com/uhstray-io/huhhb|packages/plane-work-tracking|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
 asset|plane-work-tracking|skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)|3d3cf26c3c284bd64fc7d6da7078e61dbbf2b8944b9409795fefdb1963f1523a
-skill|plane-work-tracking|skills/plane-work-tracking/SKILL.md|Coordinate Plane work items with repository sessions|e3d46118e3f43928222bd6723b5641ee045ba0afc9df3faabc7c7f22de342039
-script|plane-work-tracking|skills/plane-work-tracking/scripts/claim.sh|Run with Bash during tracking to reserve claims and record work log progress in local Git configuration|8de55b6dc80e55390aecb2c6d2e7ee6187348b56fb733614b2529f3fb71dd280
+skill|plane-work-tracking|skills/plane-work-tracking/SKILL.md|Coordinate Plane work items with repository sessions using Bash and Git|c498e012b25a29e3df27ceb1df5d30eb5786646f52c92ee258e03235e3f45f5a
+script|plane-work-tracking|skills/plane-work-tracking/scripts/claim.sh|Run with Bash during tracking to reserve claims and record work log progress in local Git configuration|f20adf71fe1245ff02c2f14b810a5b66f50d59247f7dae1d528b2bc66952a007
 hook|plane-work-tracking|hooks/plane-binding.sh|Report the bound Plane module and open work|3b3ef0b38a806b30395b7dbaed044e568664aa675ff6a8c401b16de129f4b080|SessionStart
 package|pr-shepherd|0.2.5|-|Manage pull requests with Git and authenticated GitHub CLI (gh)
 source|pr-shepherd|first-party|https://github.com/uhstray-io/huhhb|packages/pr-shepherd|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit

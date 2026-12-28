@@ -51,14 +51,39 @@ case $action in
     exit 0 ;;
 esac
 
-[[ $# -ge 3 && $current == "$item" && $start == "$3" ]] || fail 'Item or start changed.'
+[[ $# -ge 3 ]] || fail 'Expected a start value.'
+expected=$3
+matches() { [[ $current == "$item" && $start == "$expected" ]]; }
 if [[ $action == adopt ]]; then
+  matches || fail 'Item or start changed.'
   [[ $# == 3 && -z $record ]] || fail 'Claim already has a segment.'
   new_segment
   exit 0
 fi
 token=${4:-}
 [[ $token =~ ^segment\.[A-Za-z0-9]+$ && $record == *:"$token" ]] || fail 'Segment changed.'
+
+# Keep a receipt until the last unset so a retry can verify already-cleared fields.
+if [[ $action == close && $# == 4 ]]; then
+  receipt="closing:$item:$expected:$token"
+  if [[ $record == "logged:$token" ]]; then
+    matches || fail 'Item or start changed.'
+    set_key planeItemLog "$receipt"
+  fi
+  [[ $record == "logged:$token" || $record == "$receipt" ]] || fail 'Expected a matching logged segment.'
+  [[ -z $current || $current == "$item" ]] || fail 'Item changed.'
+  if git config --local --get "$key.planeItemStart" >/dev/null; then
+    matches || fail 'Item or start changed.'
+    clear_key planeItemStart "$expected"
+  else
+    [[ $? == 1 ]] || fail 'Cannot verify start.'
+  fi
+  if [[ -n $current ]]; then clear_key planeItem "$item"; fi
+  clear_key planeItemLog "$receipt"
+  exit 0
+fi
+
+matches || fail 'Item or start changed.'
 case $action in
   begin-log)
     [[ $record == "ready:$token" && $# == 6 ]] || fail 'Log already reserved. Reconcile it before continuing.'
@@ -85,20 +110,10 @@ case $action in
     else
       set_key planeItemLog "ready:$token"
     fi ;;
-  resume|close)
+  resume)
     [[ $# == 4 && $record == "logged:$token" ]] || fail 'Confirm the log first.'
-    if [[ $action == resume ]]; then
-      start=$now
-      set_key planeItemStart "$start"
-      new_segment
-    else
-      if git config --local --get "$key.planeItemStart" >/dev/null; then
-        clear_key planeItemStart "$start"
-      else
-        [[ $? == 1 && -z $start ]] || fail 'Cannot verify start.'
-      fi
-      clear_key planeItem "$item"
-      clear_key planeItemLog "$record"
-    fi ;;
+    start=$now
+    set_key planeItemStart "$start"
+    new_segment ;;
   *) fail 'Expected claim, adopt, begin-log, confirm-log, rejected-log, resume or close.' ;;
 esac

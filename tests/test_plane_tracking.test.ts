@@ -147,3 +147,30 @@ test("json preserves quotes, backslashes, Unicode and embedded controls only whe
   assert.equal(run("sh", [hook]), "");
   assert.ok(context().includes(value));
 });
+
+test("cleanup retries each interrupted removal without reopening the log", t => {
+  const { cwd, env, claim, cfg, run } = fixture(t);
+  const git = run("sh", ["-c", "command -v git"]);
+  writeFileSync(join(cwd, "git"), `#!/bin/sh
+if [ "$4" = "--unset" ] && [ "$5" = "$FAIL_KEY" ]; then exit 4; fi
+exec "$REAL_GIT" "$@"
+`, { mode: 0o755 });
+  for (const field of ["ItemStart", "Item", "ItemLog"]) {
+    const [token, start] = claim("claim", item).split(" ");
+    const args = [item, start, token];
+    claim("begin-log", ...args, start, "");
+    claim("confirm-log", ...args);
+    assert.throws(() => run("bash", [script, branch, "close", ...args], {
+      PATH: cwd + ":" + env.PATH, REAL_GIT: git, FAIL_KEY: "branch." + branch + ".plane" + field,
+    }));
+    const partial = cfg("ItemLog");
+    assert.throws(() => claim("claim", item));
+    assert.throws(() => claim("begin-log", ...args, start, ""));
+    assert.throws(() => claim("close", item, "wrong", token));
+    assert.throws(() => claim("close", "EXAMPLE-456", start, token));
+    assert.throws(() => claim("close", item, start, "segment.other"));
+    assert.equal(cfg("ItemLog"), partial);
+    claim("close", ...args);
+    for (const key of ["Item", "ItemStart", "ItemLog"]) assert.throws(() => cfg(key));
+  }
+});

@@ -138,7 +138,7 @@ Mappings are project-specific. Treat the tables above as examples, not as a reco
 
 **Pull request titles.** Where the project uses Plane's documented reference format, a pull request title carries exactly one work item ID in square brackets at the end of the summary. For example, `feat(scope): update the guide [EXAMPLE-123]`. A bracketed ID links the item and may trigger the configured state mapping. A bare ID, such as `EXAMPLE-456` with no brackets, only creates a link. Other related items appear as bare IDs in the body. Check the project's approved pull request convention and Plane's [reference formats](https://docs.plane.so/integrations/github#reference-formats).
 
-**Close-out states.** A session sets the state by hand only where automation does not own it: Cancelled, or Done when the work has no pull request.
+**Close-out states.** Leave state changes to a confirmed active PR mapping. Otherwise follow the project's manual state process, even when a pull request names the item.
 
 ## 10. Time tracking
 
@@ -182,7 +182,7 @@ Before you move to any other item, and before any branch or worktree cleanup, wo
 
 - [ ] Log the elapsed minutes as a work log entry, with a one-line description.
 - [ ] Comment on the item with the outcome and the pull request link.
-- [ ] Set the state only where automation does not own it (Cancelled, or Done with no pull request).
+- [ ] Verify which state changes automation owns. Follow the project's manual process for the rest.
 - [ ] Bring the relations up to date.
 - [ ] Read the item back and check every field in section 4.
 - [ ] Clear `planeItem` and `planeItemStart` from the branch's git config.

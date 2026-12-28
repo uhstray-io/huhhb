@@ -81,11 +81,10 @@ Copy this checklist for every item.
 - [ ] **Close out** before claiming anything else, and before any branch or worktree cleanup
       (`git branch -d` deletes the binding and the start time):
   1. `work_log create`, `duration` = minutes since `planeItemStart`, one-line `description`.
-  2. `workitem_comment` with the outcome. A PR titled with `[ID]` is already attached by Plane's
-     GitHub app (a second `workitem_link create` answers 400 "URL already exists"); add a
-     `workitem_link` only for a PR or URL that carries no bracketed ID.
-  3. State: if a PR carries `[ID]`, leave it — the PR mapping owns it from then on. Set it yourself
-     only with no PR: Done (finished) or Cancelled (dropped).
+  2. Post the outcome with `workitem_comment`. Check existing links and the project's integration
+     before adding a missing PR link with `workitem_link`.
+  3. Leave state changes to a confirmed active PR mapping. Otherwise follow the project's manual
+     state process, including for PRs with a bracketed item ID. Ask the maintainer if uncertain.
   4. Update relations the work changed (unblocked items, newly found dependencies).
   5. Read back: `workitem retrieve` (assignee, priority, labels, parent), `module list_workitems`
      and `milestone list_workitems` contain it, `workitem_relation list`, `work_log list`.
@@ -128,8 +127,8 @@ no Plane item (filed by a teammate or a bot, or named in a PR):
 | `medium` | planned work in the current milestone (default) |
 | `low` | nice to have, or belongs to a later milestone |
 
-**Type labels** (one): `bug`, `enhancement`, `documentation`, `refactor`, `chore`, `test`, `ci`,
-`security`, `dependencies`. **Area labels**: use the project's approved area-label names, as
+**Type labels**: choose one from the project's approved set. Examples include `bug`, `enhancement`
+and `documentation`. **Area labels**: use the project's approved area-label names, as
 recorded in its labels and private configuration. Follow the local creation process for a missing
 label; propose a brand-new area label to the user first. Do not rename labels used as integration keys.
 
@@ -162,7 +161,7 @@ that tag (remove, then add, then read back); never rename a milestone that other
 | Thought | Reality |
 |---|---|
 | "I'll log the time at the end of the day" | The start is in git config only until the branch is cleaned up. Log at close-out. |
-| "The PR is open, I'll set the item to In Review/Done" | The bracketed PR owns the state. Setting it fights the automation. |
+| "The PR is open, I'll set the item to In Review/Done" | Check for an active state mapping first. Follow the manual process if none applies. |
 | "Quick follow-up, I'll open a GitHub issue" | New work is a Plane sub-item with `parent` set. |
 | "I'll tag it `github` so the team sees it on GitHub" | Plane is the only tracker for new work. No `github` label. |
 | "It's not part of this item, so no parent" | Found while working this item → sub-item of it. Scope doesn't change that. |

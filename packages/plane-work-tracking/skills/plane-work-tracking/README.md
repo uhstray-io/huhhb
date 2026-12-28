@@ -96,7 +96,7 @@ The session hook reads these keys at session start and tells the session which m
 2. Among those, use the project's task order; for OpenSpec tasks, compare task numbers numerically.
 3. If every open item is blocked, the session stops and asks. It never starts a blocked item.
 
-A branch holds one claim at a time. A session that finds a claim already recorded on its branch, left by another session or an earlier one, never overwrites it. At close-out a session clears only its own claim.
+A branch holds one claim at a time. Use the skill's `scripts/claim.sh` helper for all claim changes. It reserves the branch under a short Git-directory lock before the session changes the assignee or state. All writers must follow that protocol. If a reservation exists, verify the earlier session has stopped and reconcile its work before continuing. A shared Plane account does not identify a session.
 
 Before you write a filter for Plane, check the query syntax with the `get_pql_reference` tool of the Plane MCP server.
 
@@ -142,14 +142,9 @@ Mappings are project-specific. Treat the tables above as examples, not as a reco
 
 ## 10. Time tracking
 
-Time is wall clock. The session records the start time when it claims an item, and it logs the elapsed minutes when it leaves the item. Plane's work log takes a duration in minutes, not a start and end time, so the start time is kept in git config until close-out. Time tracking is a per-project setting in Plane. If it is off, the work log is refused. The session turns it on for that project and logs the time. If the session is not allowed to change project settings, it asks a project admin to enable time tracking and keeps the claim until it can log.
+The skill records wall-clock seconds locally and logs whole minutes in Plane. Each work interval has a unique segment ID. The helper records a pending attempt before the session sends the log with that ID. The session verifies the entry in Plane before marking it logged. A later failure in commenting or cleanup does not authorize another log. If the outcome is uncertain, preserve the claim and reconcile it. If tracking is disabled, ask the project administrator to enable it.
 
-If a session finds a claim left open by an earlier session, it first logs that earlier stretch.
-
-- It takes the later of the branch's last commit time and the newest change to an uncommitted or untracked file as the end of that stretch, rather than the present, so overnight idle time does not count as work. It does not ask you to confirm it.
-- If that end is older than the claim, or neither time can be read, the session logs the item's time estimate in minutes or hours, or 1 minute when the item has none, and names that basis in the work log.
-
-It then restarts the clock and either carries on with the item or closes it out.
+For an interrupted session, use the later available time from its last branch commit and the newest uncommitted or untracked change. Skip idle time. If either endpoint is missing, invalid or in the future, or the end precedes the start, use the item's time estimate in minutes or hours, or one minute without a time estimate. Record the basis. Confirm the earlier segment before restarting the clock or finishing close-out. See the runbook's logging and interrupted claims section for exact commands.
 
 ## 11. New work found mid-item
 
@@ -180,12 +175,12 @@ Dependencies use `blocked_by` and `blocking`. The `high` priority in section 6 i
 
 Before you move to any other item, and before any branch or worktree cleanup, work through this list.
 
-- [ ] Log the elapsed minutes as a work log entry, with a one-line description.
+- [ ] Verify one log for the segment, including its ID and time basis.
 - [ ] Comment on the item with the outcome and the pull request link.
 - [ ] Verify which state changes automation owns. Follow the project's manual process for the rest.
 - [ ] Bring the relations up to date.
 - [ ] Read the item back and check every field in section 4.
-- [ ] Clear `planeItem` and `planeItemStart` from the branch's git config.
+- [ ] Use the helper to close only the matching branch, item, start and segment after read-back.
 
 Run this checklist before any branch or worktree cleanup. `git branch -d` deletes the branch's `branch.<b>.*` config, start time included, so close-out must come first.
 
@@ -196,6 +191,6 @@ If a session ends before close-out, the next session start shows an open claim a
 1. Delete the marker file `~/.claude/plane-tracking.on`, if you enabled tracking with it. The hook stays silent when both opt-ins are off.
 2. Unset `HUHHB_PLANE` if you set it.
 3. Remove the block between the BEGIN and END markers from the personal instructions file updated during setup.
-4. Optionally, remove the branch keys with `git config --unset branch.<branch>.planeProject` and the matching `planeModule`, `planeItem` and `planeItemStart` keys. The hook ignores them while it is off.
+4. Keep outstanding claims intact. Once the helper has closed the last claim, you may remove the branch’s project and module bindings. The hook ignores them while it is off.
 
 The package hook source is `hooks/plane-binding.sh`.

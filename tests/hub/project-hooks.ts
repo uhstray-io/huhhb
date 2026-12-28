@@ -169,6 +169,25 @@ try {
     ...claudeBase, hooks: { PreToolUse: [guard], SessionStart: [...prior, anchoredPlane] },
   })
   assert.deepEqual(JSON.parse(read(codex)), { hooks: { PreToolUse: [guard], SessionStart: [plane] } })
+  // Check the actual payloads without echoing guide contents on a failure.
+  for (const name of ['README.md', 'SKILL.md']) {
+    const relative = 'skills/plane-work-tracking/' + name
+    const source = read(join(root, 'packages/plane-work-tracking', relative))
+    for (const host of ['.agents', '.claude']) {
+      const dest = host + '/' + relative
+      const guide = read(join(project, dest))
+      assert.ok(guide === source, dest + ' differs from the package')
+      assert.ok(read(lock).split('\n').includes('write|' + dest + '|' + hash(guide)), dest + ' digest')
+      assert.ok(!/\b(?!EXAMPLE-)[A-Z][A-Z0-9]+-\d+\b/.test(guide), dest + ' uses a non-example item key')
+      if (name === 'README.md') {
+        assert.ok(!/^\s*\|\s*Project\s*\|\s*Area labels?\s*\|/im.test(guide), dest + ' contains a project mapping')
+        for (const required of ['<project-key>', '<area-label>', 'private configuration']) {
+          assert.ok(guide.toLowerCase().includes(required), dest + ' needs ' + required)
+        }
+      }
+    }
+  }
+  console.log('ok - installed Plane guides use instance-neutral examples on both hosts')
   // A consumer's trailing-whitespace check must leave every locked byte intact.
   const writes = [...read(lock).matchAll(/^write\|([^|]+)\|/gm)]
   assert.ok(writes.length)

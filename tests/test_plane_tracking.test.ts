@@ -188,6 +188,8 @@ case "$FAIL_AT:$3:$4" in
 esac
 exec "$REAL_GIT" "$@"
 `, { mode: 0o755 });
+  // The interrupted process saw an earlier clock than the retry.
+  writeFileSync(join(cwd, "date"), "#!/bin/sh\necho 200\n", { mode: 0o755 });
   for (const step of ["start", "ready"]) {
     for (const action of ["resume", "close"]) {
       // Use a distinct old epoch so the test cannot pass by finishing in one second.
@@ -219,7 +221,8 @@ exec "$REAL_GIT" "$@"
         assert.notEqual(next, token);
         assert.equal(cfg("ItemLog"), "ready:" + next);
         assert.equal(cfg("ItemStart"), epoch);
-        if (step === "ready") assert.equal(epoch, start);
+        if (step === "ready") assert.equal(epoch, "200");
+        else assert.ok(Number(epoch) > 200);
         assert.throws(() => claim("resume", ...args));
         assert.throws(() => claim("close", ...args));
         claim("begin-log", item, epoch, next, epoch, "");
@@ -238,6 +241,7 @@ test("guidance covers manual host context and receipt-only close recovery", () =
   const guide = readFileSync(join(dir, "README.md"), "utf8");
   const skill = readFileSync(join(dir, "SKILL.md"), "utf8");
   assert.match(guide, /git config --local --get .*planeItemLog/);
+  assert.match(guide, /branch being deleted.*planeItemLog/);
   assert.match(guide, /closing:.*segment/);
   assert.match(skill, /--agents claude/);
   assert.match(skill, /Codex[^.]*hook/i);

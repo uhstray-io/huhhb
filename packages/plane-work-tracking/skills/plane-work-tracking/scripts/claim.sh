@@ -77,6 +77,11 @@ if [[ $record == resuming:* ]]; then
      $current == "$item" && ( $start == "$expected" || $start == "$target" ) ]] || fail 'Resume ownership changed.'
   case $action in
     resume)
+      # A failed start write must not charge the wait until retry.
+      if [[ $start == "$expected" && $target != "$now" ]]; then
+        target=$now
+        set_key planeItemLog "resuming:$target:$item:$expected:$token"
+      fi
       start=$target
       set_key planeItemStart "$start"
       new_segment

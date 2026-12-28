@@ -184,7 +184,7 @@ Before you move to any other item, and before any branch or worktree cleanup, wo
 
 Run this checklist before any branch or worktree cleanup. `git branch -d` deletes the branch's `branch.<b>.*` config, start time included, so close-out must come first.
 
-A missing reminder does not prove that cleanup finished. The hook stops reporting an open claim once the item is cleared, even if the final receipt remains. Before claiming or deleting a branch, verify the checked-out branch with `git branch --show-current` and run `git config --local --get "branch.$branch.planeItemLog"` with that branch name in `branch`.
+A missing reminder does not prove that cleanup finished. The hook stops reporting an open claim once the item is cleared, even if the final receipt remains. Before claiming, set `branch` to the verified, nonempty output of `git branch --show-current`. Before deletion, set `branch` to the name of the branch being deleted. In either case, run `git config --local --get "branch.$branch.planeItemLog"`. If a receipt remains, finish close-out on the original branch before deleting it.
 
 If only `closing:<item>:<start>:<segment>` remains, verify the original owner, log and completed read-back. Retry the identical `track close "$item" "$start" "$segment"` from [the runbook](SKILL.md) with the original values. Never create another log or clear the receipt by hand. If the common Git directory still contains `plane-claim.lock`, stop until the owner confirms no operation is active and reconciles the claim before removing a stale lock.
 

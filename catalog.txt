@@ -201,9 +201,9 @@ source|onboarding|first-party|https://github.com/uhstray-io/huhhb|packages/onboa
 skill|onboarding|skills/onboarding/SKILL.md|Guide Codex and Claude Code setup and configuration|292b1b3acec8374e7b28e49013fdb1698cfbf4ab769ea4e798bd51a5dc9a9e36
 package|plane-work-tracking|0.1.10|-|Coordinate Plane work items with repository sessions using Bash and Git
 source|plane-work-tracking|first-party|https://github.com/uhstray-io/huhhb|packages/plane-work-tracking|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-asset|plane-work-tracking|skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)|10b02e8d50e3f5a00cbc042e90409406d545ae673fc2f60e0d9530ca331b681a
-skill|plane-work-tracking|skills/plane-work-tracking/SKILL.md|Coordinate Plane work items with repository sessions using Bash and Git|3f44e1bd49fdd807f6544181c72ea0ea3daab600668f7ae5756b2aa4ecc67a17
-script|plane-work-tracking|skills/plane-work-tracking/scripts/claim.sh|Run with Bash during tracking to reserve claims and record work log progress in local Git configuration|19afecee4eafa68830980306c579c55493629d80c0394a638884c102c633eaa1
+asset|plane-work-tracking|skills/plane-work-tracking/README.md|Reference for plane-work-tracking (README.md)|43c8866019d95d61881f21e8416e3b95f8606ddc58cf6fe4386dbd8fa58372a6
+skill|plane-work-tracking|skills/plane-work-tracking/SKILL.md|Coordinate Plane work items with repository sessions using Bash and Git|939d43151bdb62a15c08f2ea92a2d4bf7c36571f5ccbcaa28c2042eab5bfba59
+script|plane-work-tracking|skills/plane-work-tracking/scripts/claim.sh|Run with Bash during tracking to reserve claims and record work log progress in local Git configuration|9f3283744adea2a10adbcfb12d976ca29f0ef2762e6cb527b0fc110f0c5d12d8
 hook|plane-work-tracking|hooks/plane-binding.sh|Report the bound Plane module and open work|3b3ef0b38a806b30395b7dbaed044e568664aa675ff6a8c401b16de129f4b080|SessionStart
 package|pr-shepherd|0.2.5|-|Manage pull requests with Git and authenticated GitHub CLI (gh)
 source|pr-shepherd|first-party|https://github.com/uhstray-io/huhhb|packages/pr-shepherd|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit

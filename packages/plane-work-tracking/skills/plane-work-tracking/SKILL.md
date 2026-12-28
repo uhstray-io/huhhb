@@ -130,7 +130,8 @@ and links before redoing close-out.
   and start. Never log the previous interval a second time.
 - **Resuming** (`resuming:<new-start>:<item>:<start>:<segment>`). Confirm the original owner
   and logged interval. Retry `track resume "$item" "$start" "$segment"` with the **original**
-  values even if the new start is already stored. To finish instead, complete outcome and
+  values. A retry uses the retry time if the original start remains and preserves a new start
+  already written. To finish instead, complete outcome and
   read-back and run `track close` with the same original arguments. Never log again or edit
   the start by hand. If the new `ready` record was written but the output was lost, read the
   new segment and start from the verified branch before continuing. Stop on any mismatch.

@@ -46,8 +46,18 @@ A worktree works one Plane **module**. The binding lives in git config on the br
 | `branch.<b>.planeItem` | claimed item identifier, e.g. `EXAMPLE-123` |
 | `branch.<b>.planeItemStart` | epoch seconds of the claim (`date +%s`) |
 
-Unbound branch: propose a module and confirm with the user before recording it. In a repo synced
-from OpenSpec, the module is the OpenSpec change (module name = change directory name). Elsewhere,
+The helper also maintains `branch.<b>.planeItemLog`, a phase and unique segment ID. Run it
+explicitly with Bash from the bound worktree. In the examples, `track` means
+`bash "$skill_dir/scripts/claim.sh" "$branch"`, where `skill_dir` is the directory containing
+this skill and `branch` is the expected branch saved at selection. Quote each argument.
+Check for `git config --fixed-value` support before claiming. All sessions must use this helper for claim
+changes. It takes a short lock in the common Git directory and never calls Plane. On failure,
+stop before any further writes. If the lock persists, have the owner verify no operation is
+active and reconcile the claim before removing a stale lock.
+
+Unbound branch: propose a module and confirm with the user before recording it.
+In a repo synced from OpenSpec, the module is the OpenSpec change (module name = change
+directory name). Elsewhere,
 one module per feature or plan phase — create it only after the user confirms the name.
 
 ## The per-item loop
@@ -58,10 +68,10 @@ Copy this checklist for every item.
       unresolved `blocked_by` relation (`workitem_relation list`), then OpenSpec task-number order
       (`1.2` before `1.10`). Read `get_pql_reference` before writing a PQL filter. If every open
       item is blocked, stop and ask the user — never start a blocked item.
-- [ ] **Claim.** First `git config --get branch.<b>.planeItem`: if a claim is already recorded
-      (another session, or an earlier one), never overwrite it — resolve it as a resumed claim
-      below or ask the user. Then `workitem manage_assignee` adds `member me`; `workitem update` sets
-      state **In Progress**; `git config branch.<b>.planeItem <ID>` and `planeItemStart $(date +%s)`.
+- [ ] **Claim.** Run `track claim "$item"` **before** changing Plane. Save the returned segment
+      ID and start seconds. Only the winner may use `workitem manage_assignee` to add `member me`
+      and `workitem update` to set **In Progress**. If either fails, retain the reservation and
+      read back the item before continuing. Never overwrite a busy or partial claim.
 - [ ] **Conform this item** (this item only — never sweep the module):
   - priority from the rubric below — never leave `none`;
   - exactly one **type** label and one or more **area** labels (`workitem manage_label`);
@@ -80,7 +90,7 @@ Copy this checklist for every item.
       item's state under the project's configured PR mapping. Other items: bare `EXAMPLE-456` (link only).
 - [ ] **Close out** before claiming anything else, and before any branch or worktree cleanup
       (`git branch -d` deletes the binding and the start time):
-  1. `work_log create`, `duration` = minutes since `planeItemStart`, one-line `description`.
+  1. Log the segment once as described below, using `date +%s` for the end of active work.
   2. Post the outcome with `workitem_comment`. Check existing links and the project's integration
      before adding a missing PR link with `workitem_link`.
   3. Leave state changes to a confirmed active PR mapping. Otherwise follow the project's manual
@@ -89,18 +99,42 @@ Copy this checklist for every item.
   5. Read back: `workitem retrieve` (assignee, priority, labels, parent), `module list_workitems`
      and `milestone list_workitems` contain it, `workitem_relation list`, `work_log list`.
      Fix anything missing and read back again.
-  6. Clear only your own claim: `git config --unset branch.<b>.planeItem '^<ID>$'` (the value
-     pattern leaves another session's claim alone), then `--unset branch.<b>.planeItemStart`.
+  6. Run `track close "$item" "$start" "$segment"` only after read-back. It checks ownership
+     under the lock and clears the start before the item. Never unset claim fields by hand.
 
-**Resumed claim** (the SessionStart hook reports an OPEN CLAIM from an earlier session): log that
-earlier segment first, without asking the user. Its end is the later of the branch's last commit
-(`git log -1 --format=%ct`) and the newest modification time of a file `git status --porcelain`
-lists (work left uncommitted or untracked), rather than now, which would count idle time. If that
-end is older than `planeItemStart`, or neither time can be read, log the item's time estimate when
-the item records one in minutes or hours (never a point or category value); with none, log 1
-minute. Name the basis (last commit, changed file, estimate, or the 1-minute floor) in the work
-log's `description`. Never ask the user how long the work took. Then reset `planeItemStart` to now
-and continue, or close out.
+### Logging and interrupted claims
+
+Keep the original branch, item, start and segment for every step. Read the branch-local
+`planeItemLog` before retrying. If ownership changed, stop. Check existing outcome comments
+and links before redoing close-out.
+
+- **Ready** (`ready:<segment>`). List the item's work logs first. With no matching entry or
+  earlier uncertain attempt, run `track begin-log "$item" "$start" "$segment" "$end" "$estimate"`.
+  Pass epoch seconds and the item's time estimate in whole minutes (convert hours, never points),
+  using an empty string for each unavailable value. Only a successful reservation permits **one**
+  `work_log create`. Use the returned minutes as `duration`. Include the returned segment ID and
+  time basis in the one-line `description`.
+- **Pending** (`pending:<minutes>:<segment>`). The reservation persists even after a timeout. Read back
+  `work_log list` across all pages. With exactly one matching entry for the item, member,
+  segment and duration, run `track confirm-log "$item" "$start" "$segment"`. On an ambiguous
+  result or missing evidence, keep the claim and stop for reconciliation. An empty list alone
+  never permits a retry. Only after a definitive rejection with no write and a verified empty
+  match may you run `track rejected-log "$item" "$start" "$segment"` and start again.
+- **Logged** (`logged:<segment>`). Skip creation even if a later step failed. Finish close-out
+  or run `track resume "$item" "$start" "$segment"` to start fresh work. Save its new segment
+  and start. Never log the previous interval a second time.
+
+**Resuming another session.** First confirm the previous owner has stopped and reconcile
+the branch and existing logs. Never infer ownership from the signed-in user. For an older or
+interrupted claim with no segment, use `track adopt "$item" "$start"` only after confirming
+no log was sent. Pass the exact stored start, or an empty string if absent. If prior logging
+is possible, stop for reconciliation. Do not reset the start before logging the earlier segment.
+
+Use the later available time from `git log -1 --format=%ct` and the newest modification of
+uncommitted or untracked files listed by `git status --porcelain`. Never count idle time up to
+now. A missing, malformed or future start or end, or an end before the start, uses the time
+estimate or a one-minute floor. Name the actual basis (commit, file, estimate or floor) in
+the log. Never ask the user to reconstruct the duration.
 
 ## GitHub issues
 
@@ -146,10 +180,8 @@ that tag (remove, then add, then read back); never rename a milestone that other
 - Before moving many items, list them first, subtract what has already shipped, and move only the remainder. Read each move back.
 - For a Plane write another session or a subagent made, run your own independent read before you rely on it or repeat it. A worker's read-back, or its account of how a tool behaves, is a claim, not verification.
 - If Plane Releases are unavailable in the project's workspace, follow its documented practice for using milestones as releases.
-- `work_log create` returning HTTP 404 "Worklog is not enabled for the project" means the
-  project's time tracking is off. Turn it on with `project update` `is_time_tracking_enabled=true`,
-  then retry. If `project update` is refused (project settings need a project admin), ask an admin
-  to enable time tracking, keep the claim and its start time, and retry later. Never skip the time log.
+- If time tracking is disabled, keep the claim and ask a project administrator to enable it.
+  Follow the pending-log rule before retrying. Never skip the log.
 - The OpenSpec sync owns which items and modules exist (keyed by `external_id`); Plane owns state,
   assignees, labels and edits. Never delete or rename a synced item or renumber a task.
 - Git stores `planeItem` keys lowercased; `git config --get` matches them case-insensitively.

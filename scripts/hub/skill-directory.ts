@@ -10,7 +10,8 @@ function summary(raw: string): string {
   }
   const [first, second] = text.split(/(?<=[.!?])\s+/)
   // Some principles lead with a trigger ("Apply when debugging.") before the action.
-  const sentence = first.startsWith('Apply ') && second ? second : first
+  const trigger = /^Apply (when|during|after|to) /.test(first)
+  const sentence = trigger && second && !second.startsWith('No hooks') ? second : first
   const line = sentence.length > 150 ? sentence.split(/: | \(/)[0] : sentence
   return line.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
     .replace(/[\\`*_\[\]~]/g, '\\$&')

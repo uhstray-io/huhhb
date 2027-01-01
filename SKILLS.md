@@ -48,7 +48,7 @@ replace `NAME` with a package name below. Run `/huhhb-info NAME` for requirement
 
 - [animation-vocabulary](packages/emil-design/skills/animation-vocabulary/SKILL.md) — Name web motion effects from user descriptions.
 - [choreograph](packages/emil-design/skills/choreograph/SKILL.md) — Coordinate related animations with the included recipes.
-- [emil-design-eng](packages/emil-design/skills/emil-design-eng/SKILL.md) — No hooks
+- [emil-design-eng](packages/emil-design/skills/emil-design-eng/SKILL.md) — Apply design engineering guidance on matching UI polish requests or explicit invocation.
 - [find-animation-opportunities](packages/emil-design/skills/find-animation-opportunities/SKILL.md) — Find restrained motion opportunities in a UI and propose exact values.
 - [improve-animations](packages/emil-design/skills/improve-animations/SKILL.md) — Audit motion and prepare implementation plans.
 - [pick-ui-library](packages/emil-design/skills/pick-ui-library/SKILL.md) — Recommend a frontend UI library on explicit request.
@@ -82,9 +82,9 @@ replace `NAME` with a package name below. Run `/huhhb-info NAME` for requirement
 - [principle-encode-lessons-in-structure](packages/pstack/skills/principle-encode-lessons-in-structure/SKILL.md) — Encode the rule as a lint, metadata flag, runtime check, or script instead of more text.
 - [principle-exhaust-the-design-space](packages/pstack/skills/principle-exhaust-the-design-space/SKILL.md) — Build 2-3 competing prototypes and compare side by side before committing.
 - [principle-experience-first](packages/pstack/skills/principle-experience-first/SKILL.md) — Choose user delight over implementation convenience; ship fewer polished features over more rough ones.
-- [principle-explain-the-number](packages/pstack/skills/principle-explain-the-number/SKILL.md) — Find what limits it, and rule out that it measured something other than the work you think.
+- [principle-explain-the-number](packages/pstack/skills/principle-explain-the-number/SKILL.md) — Apply before you measure, and before you trust, report, or act on a number you measured
 - [principle-fix-root-causes](packages/pstack/skills/principle-fix-root-causes/SKILL.md) — Trace each symptom back to the first place the system went wrong and fix it there.
-- [principle-foundational-thinking](packages/pstack/skills/principle-foundational-thinking/SKILL.md) — Get the data structures right so downstream code becomes obvious.
+- [principle-foundational-thinking](packages/pstack/skills/principle-foundational-thinking/SKILL.md) — Apply before writing logic: choosing core types and data structures, sequencing scaffold-vs-feature work, asking what concurrent actors share.
 - [principle-guard-the-context-window](packages/pstack/skills/principle-guard-the-context-window/SKILL.md) — Route bulk to subagents; keep summaries in the main thread, not raw payloads.
 - [principle-laziness-protocol](packages/pstack/skills/principle-laziness-protocol/SKILL.md) — Bias toward deletion and the smallest change that solves the problem.
 - [principle-make-operations-idempotent](packages/pstack/skills/principle-make-operations-idempotent/SKILL.md) — Converge to the same end state regardless of partial prior runs.

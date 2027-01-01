@@ -54,7 +54,7 @@ Create if missing; on brownfield, **propose a merge, don't overwrite**.
   `## Repo Memory` section is where the wiring **persists**: the store map in
   brief and the identifier→domain translate step. It belongs here, **not** in
   CLAUDE.md.
-- **CLAUDE.md** — a **one-line pointer** to AGENTS.md. If a full CLAUDE.md
+- **CLAUDE.md** — the **one line `@AGENTS.md`**, which imports it. If a full CLAUDE.md
   already exists, leave it and offer to slim it — never clobber.
 - **KICKSTART.md** — human + agent onboarding: setup, run, develop, where plans
   live.

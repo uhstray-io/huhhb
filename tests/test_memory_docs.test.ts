@@ -8,10 +8,6 @@ const REPO = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const AGENTS_FILE = join(REPO, "AGENTS.md");
 const CLAUDE_FILE = join(REPO, "CLAUDE.md");
 
-function charLen(s: string): number {
-  return Array.from(s).length;
-}
-
 describe("AGENTS.md", () => {
   const text = readFileSync(AGENTS_FILE, "utf-8");
 
@@ -44,8 +40,8 @@ describe("AGENTS.md", () => {
     assert.ok(checked > 5, "expected several paths to be checked");
   });
 
-  test("Key Files calls out CLAUDE.md as a pointer, AGENTS.md as canonical", () => {
-    assert.match(text, /`CLAUDE\.md` — a one-line pointer to this file \(AGENTS\.md is canonical\)/);
+  test("Key Files calls out CLAUDE.md as an import, AGENTS.md as canonical", () => {
+    assert.match(text, /`CLAUDE\.md` — the one line `@AGENTS\.md`, which imports this file \(AGENTS\.md is canonical\)/);
   });
 
   /* Repo-memory was repurposed as the ADR store (ADR-0004, 2026-08-02): the typed
@@ -76,33 +72,11 @@ describe("AGENTS.md", () => {
 describe("CLAUDE.md", () => {
   const text = readFileSync(CLAUDE_FILE, "utf-8");
 
-  test("is a short one-line pointer to AGENTS.md", () => {
-    const body = text.replace(/^# CLAUDE\.md\s*/, "").trim();
-    assert.ok(charLen(body) < 400, `CLAUDE.md body is ${charLen(body)} chars, expected a short pointer`);
-  });
-
-  test("links to AGENTS.md and that target exists", () => {
-    assert.match(text, /\[AGENTS\.md\]\(AGENTS\.md\)/);
+  // Claude Code loads an `@path` import, but never follows a prose link, so a
+  // file that only says "See AGENTS.md" leaves the rules unread.
+  test("is exactly the import line, and its target exists", () => {
+    assert.equal(text.replace(/\r\n/g, "\n"), "@AGENTS.md\n");
     assert.ok(existsSync(AGENTS_FILE));
-  });
-
-  test("no longer duplicates content that now lives only in AGENTS.md", () => {
-    for (const heading of [
-      "## Skill Structure",
-      "## Key Files",
-      "## Marketplace Manifest",
-      "## Onboarding",
-      "## Skill Quality Bar",
-      "## Commit & PR Conventions",
-      "## Repo Memory",
-    ]) {
-      assert.doesNotMatch(text, new RegExp(`^${heading}$`, "m"),
-        `CLAUDE.md still contains '${heading}' — should live only in AGENTS.md now`);
-    }
-  });
-
-  test("has no YAML frontmatter of its own", () => {
-    assert.doesNotMatch(text, /^---\n/);
   });
 });
 

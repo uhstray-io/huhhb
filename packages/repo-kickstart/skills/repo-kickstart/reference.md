@@ -136,7 +136,7 @@ confirm-first merge; apply nothing unprompted.
 # AGENTS.md
 
 Canonical operating instructions for AI agents (Claude Code, Codex, Gemini,
-OpenCode, …) in this repo. `CLAUDE.md` is a pointer here; keep this file the
+OpenCode, …) in this repo. `CLAUDE.md` imports it; keep this file the
 single source of truth.
 
 ## What this is
@@ -199,14 +199,13 @@ what makes them the better join key.
   decisions in `plans/architecture/`.
 ```
 
-### CLAUDE.md — one-line pointer
+### CLAUDE.md — one-line import
 ```markdown
-# CLAUDE.md
-
-See **[AGENTS.md](AGENTS.md)** — the canonical agent instructions for this repo.
+@AGENTS.md
 ```
-If a full `CLAUDE.md` already exists, **leave it**; offer to slim it to this
-pointer as a confirm-first diff.
+Claude Code loads an `@path` import but does not follow a prose link, so "See
+AGENTS.md" leaves the rules unread. If a full `CLAUDE.md` already exists, **leave
+it**; offer to slim it to this line as a confirm-first diff.
 
 ### KICKSTART.md
 ```markdown
@@ -688,7 +687,7 @@ repo-kickstart — <owner>/<repo> (<greenfield|brownfield>, <stack>)
   ---------------------------  --------------------------------------
   README links doc set         ✅ present | ➕ created | ⚠ merge proposed
   AGENTS.md (canonical)        ✅ | ➕   (Repo Memory section present)
-  CLAUDE.md (pointer)          ✅ | ➕ | ⚠ full file kept
+  CLAUDE.md (import)           ✅ | ➕ | ⚠ full file kept
   KICKSTART.md                 ✅ | ➕
   ARCHITECTURE.md              ✅ | ➕
   plans/ tree                  ✅ | ➕
@@ -722,7 +721,7 @@ alternative back, and a domain-language recall that actually returned the charte
 |------|-----------------------------|
 | README links | README mentions AGENTS.md, KICKSTART.md, ARCHITECTURE.md, plans/ |
 | AGENTS.md | file exists |
-| CLAUDE.md pointer | file exists and references AGENTS.md |
+| CLAUDE.md import | file exists and has the line `@AGENTS.md` |
 | KICKSTART / ARCHITECTURE | file exists |
 | plans tree | `plans/development/`, `plans/architecture/` and `plans/product/` exist, each with its README, and **no *active* change-index file** is present. Brownfield: a repo that had one before may keep it as a **retired artifact** — its first heading says so, nothing writes to it, and it carries no instruction to maintain it. That passes, because the failure this row guards is two live registers of one fact, not the existence of history. An index that still reads as current, or that any tool still writes, is a **fail**; migrate it by retiring it in place (status now lives in the work tracker and the PRs) rather than by deleting rows that link to past work |
 | plans/product | `plans/product/README.md` exists (content optional — inception is opt-in, never mandatory) |
@@ -747,7 +746,7 @@ consecutive run must produce **no diff**.
 | Excuse | Reality |
 |--------|---------|
 | "The repo has a README, I'll rewrite it cleanly" | It's theirs. Merge a links block; never overwrite. |
-| "CLAUDE.md should hold the full instructions" | AGENTS.md is canonical; CLAUDE.md is a one-line pointer. Two sources drift. |
+| "CLAUDE.md should hold the full instructions" | AGENTS.md is canonical; CLAUDE.md is the one line `@AGENTS.md`. Two sources drift. |
 | "I'll drop a memory log under plans/" | plans/ holds DOCUMENTS only. Experience goes to the Hindsight bank, structure to the graph, instructions to AGENTS.md. No memory of any kind under plans/, ever. |
 | "`.claude/memory/` is retired, so I'll delete/migrate it" | Retired from **routing**. The data is kept, in place. Deleting someone's history is not a kickstart — §3.4. |
 | "The re-index says it's `excluded` / the node count didn't move, so the secret is out" | Neither is evidence — `excluded` never lists the ignored path and counts drift for unrelated reasons. `.cbmignore` never retracts indexed nodes: delete_project + remove the artifact + re-index, then prove it with the file list — §3.1 step 3. |
@@ -758,7 +757,7 @@ consecutive run must produce **no diff**.
 | "Hindsight/the graph is unreachable, so the run failed" | Report `skipped — <reason>`, record the gap, and finish every other stratum. A missing prerequisite never fails the whole run. |
 | "I'll record this decision with the graph tool's ADR store" | Never — disposable index, hard-deleted on the next index, absent from the artifact. Write it to `plans/architecture/` via `repo-memory`. |
 | "This decision deserves its own ADR folder" | No second ADR directory. Ratified decisions go to `plans/architecture/` via `repo-memory`; the deliberation goes to the bank. |
-| "I'll put the memory block in CLAUDE.md" | AGENTS.md is canonical; CLAUDE.md stays a one-line pointer. Two sources drift. |
+| "I'll put the memory block in CLAUDE.md" | AGENTS.md is canonical; CLAUDE.md stays the one line `@AGENTS.md`. Two sources drift. |
 | "Branch protection is missing, I'll just enable it" | Don't configure silently — emit the ruleset command for the human and record the gap. |
 | "There's a ruleset, but I'll add classic protection to be safe" | Never recommend classic protection on top of a ruleset. A ruleset `pull_request` rule is ✅. |
 | "Second run — I'll just recreate everything" | Re-run must be a no-op. Detect, report ✅, change nothing. |

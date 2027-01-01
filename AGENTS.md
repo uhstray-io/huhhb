@@ -2,8 +2,8 @@
 
 Instructions for AI agents (Claude Code, Codex, and others) operating in this
 repository. This is the single agent-instructions file — it supersedes the
-former `AGENT.md`. Claude Code additionally reads `CLAUDE.md`, which must
-stay consistent with this file.
+former `AGENT.md`. Claude Code additionally reads `CLAUDE.md`, which holds
+only the line `@AGENTS.md` and so loads this file.
 
 ## Hub v2
 
@@ -17,7 +17,7 @@ Use the same convention for PR descriptions.
 
 ## Key Files
 
-- `CLAUDE.md` — a one-line pointer to this file (AGENTS.md is canonical).
+- `CLAUDE.md` — the one line `@AGENTS.md`, which imports this file (AGENTS.md is canonical).
 - `packages/` — complete, separately versioned package directories.
 - `packages/huhhb/manifest` — manager package example.
 - `packages/huhhb/bin/hub.sh` — Bash 3.2+ package operations.

@@ -1,6 +1,6 @@
-package|evaluate-tests|0.1.2|-|Assess repository testing, coverage and promotion checks
+package|evaluate-tests|0.1.3|-|Find gaps in a project’s tests and decide which ones to fix first
 source|evaluate-tests|first-party|https://github.com/uhstray-io/huhhb|packages/evaluate-tests|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-skill|evaluate-tests|skills/evaluate-tests/SKILL.md|Assess repository testing, coverage and promotion checks
+skill|evaluate-tests|skills/evaluate-tests/SKILL.md|Find gaps in a project’s tests and decide which ones to fix first
 asset|evaluate-tests|skills/evaluate-tests/references/drift-and-promotion.md|Reference for evaluate-tests (references/drift-and-promotion.md)
 asset|evaluate-tests|skills/evaluate-tests/references/gaps.md|Reference for evaluate-tests (references/gaps.md)
 asset|evaluate-tests|skills/evaluate-tests/references/inventory.md|Reference for evaluate-tests (references/inventory.md)

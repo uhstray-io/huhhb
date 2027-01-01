@@ -1,3 +1,3 @@
-package|evolve-status|0.1.3|evolve|Check the health of the learning workflow
+package|evolve-status|0.1.4|evolve|Check whether Evolve is saving observations and loading them in later sessions
 source|evolve-status|first-party|https://github.com/uhstray-io/huhhb|packages/evolve-status|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-skill|evolve-status|skills/evolve-status/SKILL.md|Check the health of the learning workflow
+skill|evolve-status|skills/evolve-status/SKILL.md|Check whether Evolve is saving observations and loading them in later sessions

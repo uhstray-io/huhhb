@@ -67,9 +67,17 @@ individually. Paths are relative to the package. See
 [grounding](packages/grounding/manifest) for a skill with a hook and
 [evolve-suite](packages/evolve-suite/manifest) for a collection.
 
-For first-party sources use `packages/NAME` and `self`. Regenerate and
-include the catalog with `bash scripts/hub/catalog.sh > catalog.txt`.
+For first-party sources use `packages/NAME` and `self`. Write the skill
+description as a short sentence about what someone can do with it.
+Regenerate both files from the repository root and include the changes.
+
+```bash
+bash scripts/hub/catalog.sh > catalog.txt
+node scripts/hub/skill-directory.ts > SKILLS.md
+```
+
 Review the generated diff for unexpected files or changed commands.
+Edit descriptions in the owning manifest. Leave third-party text intact.
 
 ## Source and attribution
 

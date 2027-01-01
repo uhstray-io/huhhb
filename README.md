@@ -1,5 +1,7 @@
 # huhhb
 
+**[Browse every skill by package](SKILLS.md)** to see what each one does and which package to install.
+
 Install **huhhb** once in Codex or Claude Code. Start every hub operation
 with an explicit command. Ordinary requests like “install pstack” leave
 the hub idle, even after a search. Your agent runs the manager

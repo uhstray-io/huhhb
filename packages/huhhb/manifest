@@ -1,15 +1,15 @@
-package|huhhb|2.5.2|-|Manage project packages for Codex and Claude Code
+package|huhhb|2.5.3|-|Manage project packages for Codex and Claude Code
 source|huhhb|first-party|https://github.com/uhstray-io/huhhb|packages/huhhb|self|Uhstray.io|MIT|Copy the declared files from this hub snapshot
 skill|huhhb|skills/huhhb/SKILL.md|Review and manage project packages on request
 script|huhhb|bin/hub.sh|Agent runs bundled bin/hub.sh with Bash on macOS or Linux
 script|huhhb|bin/hub.ps1|Agent runs bundled bin/hub.ps1 with Windows PowerShell 5.1
 skill|huhhb|skills/huhhb-search/SKILL.md|Find packages by package name, summary or included skill name
-skill|huhhb|skills/huhhb-info/SKILL.md|Inspect package contents and nested dependencies
+skill|huhhb|skills/huhhb-info/SKILL.md|See what a package contains and which other packages it needs
 skill|huhhb|skills/huhhb-add/SKILL.md|Preview and install packages after approval
-skill|huhhb|skills/huhhb-update/SKILL.md|Compare snapshots and explicitly update named pins
-skill|huhhb|skills/huhhb-remove/SKILL.md|Preview removal and dependency cleanup
-skill|huhhb|skills/huhhb-status/SKILL.md|Check installed versions, pins and local file hashes
-skill|huhhb|skills/huhhb-doctor/SKILL.md|Diagnose project setup and file drift offline
+skill|huhhb|skills/huhhb-update/SKILL.md|Compare installed and available versions before approving an update
+skill|huhhb|skills/huhhb-remove/SKILL.md|Preview which packages and unused dependencies will be removed
+skill|huhhb|skills/huhhb-status/SKILL.md|See installed versions and check whether local files have changed
+skill|huhhb|skills/huhhb-doctor/SKILL.md|Find setup problems and changed or missing files without going online
 config|huhhb|skills/huhhb/agents/openai.yaml|Require explicit user invocation of huhhb in Codex
 config|huhhb|skills/huhhb-add/agents/openai.yaml|Require explicit user invocation of huhhb-add in Codex
 config|huhhb|skills/huhhb-doctor/agents/openai.yaml|Require explicit user invocation of huhhb-doctor in Codex

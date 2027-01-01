@@ -40,6 +40,7 @@ matches all package files.
 set -eo pipefail
 bash tests/hub/manifest-lint.sh
 bash scripts/hub/catalog.sh | diff -u catalog.txt -
+node scripts/hub/skill-directory.ts | diff -u SKILLS.md -
 bash tests/hub/bash.sh
 bash tests/hub/packages.sh
 bash tests/hub/walkthrough.sh

@@ -1,6 +1,6 @@
-package|evolve|0.1.4|-|Run the Honcho memory workflow and session hooks with Node 22.18+
+package|evolve|0.1.5|-|Remember preferences across sessions with Honcho and session hooks using Node 22.18+
 source|evolve|first-party|https://github.com/uhstray-io/huhhb|packages/evolve|self|Uhstray.io|MIT|Use the files declared by this manifest at the selected hub commit
-skill|evolve|skills/evolve/SKILL.md|Run the Honcho memory workflow and session hooks with Node 22.18+
+skill|evolve|skills/evolve/SKILL.md|Remember preferences across sessions with Honcho and session hooks using Node 22.18+
 hook|evolve|hooks/evolve-inject.sh|Load cached context when configured|SessionStart
 hook|evolve|hooks/evolve-capture.sh|Digest the session and flush observations to configured Honcho using Node|Stop
 script|evolve|scripts/evolve/digest.ts|Node 22.18+ runtime for Evolve (digest.ts)

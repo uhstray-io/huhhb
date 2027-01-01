@@ -11,6 +11,8 @@ Use a disposable profile for integration testing.
 
 ## Change log
 
+- **2027-01-01** — Clarified the six Evolve package descriptions for the generated skill directory. The runtime and hooks are unchanged.
+
 - **2026-12-15** — Moved the runtime, hooks and guides into the Evolve package. Inventory now reads package folders or project skills. Replaced the old promotion report with an on-demand usage summary. Removed the marketplace benchmark runner and its release gates.
 
 Earlier entries describe the implementation at the time of each change.
